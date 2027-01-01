@@ -1,0 +1,2744 @@
+/* ==========================================================================
+   AI·BUFF 开放平台 — Round 2 前台交互逻辑
+   严格对齐 /api/* 契约（多规格 variants、核款隔离、状态机、白话卡片）
+   ========================================================================== */
+'use strict';
+
+(function () {
+  const ECOSYSTEMS = [
+    { id: 'all', name: '全平台', color: '#F5A623' },
+    { id: 'openai', name: 'OpenAI / Codex', color: '#10A37F' },
+    { id: 'gemini', name: 'Gemini / 反重力', color: '#2563EB' },
+    { id: 'claude', name: 'Claude', color: '#D97757' },
+    { id: 'tools', name: '工具配套', color: '#7C3AED' }
+  ];
+
+  const SCENES = {
+    chat: { feature: 'chat', label: '日常聊天' },
+    coding: { feature: 'codex', label: '写代码' },
+    topup: { feature: 'topup', label: '充自己号' },
+    pro: { feature: 'pro', label: '专业高配' }
+  };
+
+  const state = {
+    health: {
+      demoMode: false,
+      publicBaseUrl: '',
+      payContact: '请在订单页联系站长微信核对收款后发号',
+      alipayUrl: '',
+      wechatPayUrl: ''
+    },
+    user: null,
+    activeTab: 'market',
+    products: [],
+    productStats: null,
+    filters: {
+      category: 'all',
+      delivery: 'all',
+      feature: '',
+      quickPill: 'all',
+      q: '',
+      sort: 'default',
+      priceDir: 'asc'
+    },
+    draftFilters: null,
+    resources: [],
+    resourceMode: 'public',
+    resourceCategory: 'all',
+    mySubmissions: [],
+    myClaims: [],
+    orders: [],
+    orderStatusTab: 'all',
+    revealedOrderIds: new Set(),
+    expandedOrderEvents: new Set(),
+    pendingActionAfterAuth: null,
+    pendingOrderDraft: null,
+    searchTimer: null
+  };
+
+  /* ==================== 工具函数 ==================== */
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatTime(val) {
+    if (!val) return '-';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatPriceParts(num) {
+    const n = Number(num || 0);
+    const fixed = Number.isFinite(n) ? n.toFixed(2) : '0.00';
+    const [intPart, decPart] = fixed.split('.');
+    return { intPart, decPart, full: fixed };
+  }
+
+  let toastTimer = null;
+  function clearToast() {
+    clearTimeout(toastTimer);
+    const el = document.getElementById('toastEl');
+    if (el) el.classList.add('hidden');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastEl');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 2600);
+  }
+
+  function setInlineError(container, msg) {
+    if (!container) return;
+    let box = container.querySelector('.inline-error');
+    if (!msg) {
+      if (box) box.remove();
+      return;
+    }
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'inline-error';
+      container.prepend(box);
+    }
+    box.textContent = msg;
+  }
+
+  async function copyText(text, successMsg) {
+    const raw = String(text || '');
+    if (!raw) {
+      showToast('没有可复制的内容');
+      return;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(raw);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = raw;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(successMsg || '已复制到剪贴板');
+    } catch (_err) {
+      showToast('复制失败，请长按文本手动复制');
+    }
+  }
+
+  async function apiFetch(url, _options = {}) {
+    const demo = window.__AIBUFF_DEMO_DATA__ || { products: [], resources: [] };
+    const cleanUrl = String(url || '');
+    if (cleanUrl === '/api/health') {
+      return { demoMode: true, publicBaseUrl: '', payContact: '演示模式已禁用真实收款与联系方式' };
+    }
+    if (cleanUrl === '/api/auth/me') {
+      return { user: null };
+    }
+    if (cleanUrl.startsWith('/api/products/')) {
+      const idStr = decodeURIComponent(cleanUrl.slice('/api/products/'.length).split('?')[0]);
+      const found = demo.products.find((p) => String(p.id) === idStr || p.slug === idStr);
+      if (!found) throw new Error('示例商品不存在');
+      return { product: found };
+    }
+    if (cleanUrl.startsWith('/api/products')) {
+      const qs = cleanUrl.includes('?') ? cleanUrl.split('?')[1] : '';
+      const params = new URLSearchParams(qs);
+      const cat = params.get('category') || 'all';
+      const del = params.get('delivery') || 'all';
+      const feat = params.get('feature') || '';
+      const q = (params.get('q') || '').trim().toLowerCase();
+      let items = demo.products.slice();
+      if (cat !== 'all') items = items.filter((p) => p.category === cat);
+      if (del !== 'all') items = items.filter((p) => p.deliveryType === del);
+      if (feat === 'chat') items = items.filter((p) => (p.sceneTags || []).includes('日常聊天'));
+      if (feat === 'codex') items = items.filter((p) => p.codexSupport === 'full' || p.antigravitySupport === 'supported');
+      if (feat === 'topup') items = items.filter((p) => p.deliveryType === 'topup');
+      if (feat === 'pro') items = items.filter((p) => /100|200|500|Ultra|Max/i.test(String(p.usdTier || '')));
+      if (q) {
+        items = items.filter((p) => (p.name + ' ' + p.subtitle + ' ' + p.plainDesc + ' ' + p.categoryLabel).toLowerCase().includes(q));
+      }
+      return { items };
+    }
+    if (cleanUrl.startsWith('/api/resources/mine')) {
+      return { submissions: [], claims: [] };
+    }
+    if (cleanUrl.startsWith('/api/resources')) {
+      const qs = cleanUrl.includes('?') ? cleanUrl.split('?')[1] : '';
+      const params = new URLSearchParams(qs);
+      const rcat = params.get('category') || 'all';
+      let items = demo.resources.slice();
+      if (rcat !== 'all') items = items.filter((r) => r.category === rcat);
+      return { items };
+    }
+    if (cleanUrl === '/api/orders') {
+      return { items: [] };
+    }
+    throw new Error('演示预览模式已禁用真实下单、付款、登录及后台接口');
+  }
+
+  /* ==================== 字段映射（白话卡片 + 多规格） ==================== */
+  function normalizeCategory(raw) {
+    const val = String(raw || '').toLowerCase();
+    if (val.includes('openai') || val.includes('gpt') || val.includes('codex')) return 'openai';
+    if (val.includes('gemini') || val.includes('google') || val.includes('反重力')) return 'gemini';
+    if (val.includes('claude') || val.includes('anthropic')) return 'claude';
+    return 'tools';
+  }
+
+  function brandShortName(catKey) {
+    if (catKey === 'openai') return 'ChatGPT';
+    if (catKey === 'gemini') return 'Gemini';
+    if (catKey === 'claude') return 'Claude';
+    return 'AI工具';
+  }
+
+  function formatSupportBadge(supportVal, labelVal, prefix) {
+    const code = String(supportVal || '').toLowerCase();
+    const desc = String(labelVal || '').trim();
+    if (code === 'full' || code === 'supported' || supportVal === true) {
+      return { text: `${prefix} 可用`, detail: desc || '完整支持', cls: 'ok', supported: true };
+    }
+    if (code === 'partial') {
+      return { text: `${prefix} 部分可用`, detail: desc || '部分支持', cls: 'warn', supported: true };
+    }
+    if (code === 'none' || code === 'unsupported') {
+      return { text: `${prefix} 不可用`, detail: desc || '不支持', cls: 'no', supported: false };
+    }
+    if (code === 'na') {
+      return { text: `${prefix} 不适用`, detail: desc || '不适用', cls: 'no', supported: false };
+    }
+    if (!desc) return { text: `${prefix} 看说明`, detail: '见详情说明', cls: 'no', supported: false };
+    if (/不支持|不可用|不含|无|不适用/.test(desc)) return { text: `${prefix} 不可用`, detail: desc, cls: 'no', supported: false };
+    if (/部分|限|概率|需/.test(desc)) return { text: `${prefix} 部分可用`, detail: desc, cls: 'warn', supported: true };
+    return { text: `${prefix} 可用`, detail: desc, cls: 'ok', supported: true };
+  }
+
+  function normalizeStock(rawStatus, rawCount, fulfillMode, requiresManualConfirm) {
+    const s = String(rawStatus || '').trim();
+    const count = rawCount === null || rawCount === undefined ? null : Number(rawCount);
+    if (fulfillMode === 'inquiry') {
+      return { label: s || '先问客服', cls: 'manual', canOrder: false };
+    }
+    if (s.includes('售罄') || s.includes('缺货') || count === 0) {
+      return { label: '已售罄', cls: 'out', canOrder: false };
+    }
+    if (requiresManualConfirm || s.includes('人工') || s.includes('现开') || s.includes('先问')) {
+      return { label: s || '人工确认', cls: 'manual', canOrder: true };
+    }
+    if (s.includes('少') || s.includes('紧张') || (count !== null && count > 0 && count <= 5)) {
+      return { label: count !== null ? `余量少(${count})` : (s || '余量少'), cls: 'low', canOrder: true };
+    }
+    return {
+      label: count !== null && count > 0 ? `${s || '充足'}(${count})` : (s || '充足'),
+      cls: 'abundant',
+      canOrder: true
+    };
+  }
+
+  function normalizeVariant(v) {
+    const fulfillMode = v.fulfillMode || v.fulfill_mode || 'manual';
+    const deliveryType = v.deliveryType || v.delivery_type || 'account';
+    const deliveryLabel = v.deliveryLabel || v.delivery_label || (deliveryType === 'topup' ? '本人号代充' : deliveryType === 'service' ? '配套服务' : deliveryType === 'inquiry' ? '按需另询' : '成品号');
+    return {
+      id: v.id,
+      productId: v.productId || v.product_id,
+      name: v.name || '默认规格',
+      price: Number(v.price || 0),
+      deliveryType,
+      deliveryLabel,
+      fulfillMode,
+      warrantyDays: Number(v.warrantyDays ?? v.warranty_days ?? 0),
+      warrantyDesc: v.warrantyDesc || v.warranty_desc || '',
+      codexSupport: v.codexSupport || v.codex_support || 'na',
+      codexLabel: v.codexLabel || v.codex_label || '不适用',
+      antigravitySupport: v.antigravitySupport || v.antigravity_support || 'na',
+      antigravityLabel: v.antigravityLabel || v.antigravity_label || '不适用',
+      requiresTargetAccount: Boolean(v.requiresTargetAccount ?? v.requires_target_account),
+      requiresManualConfirm: Boolean(v.requiresManualConfirm ?? v.requires_manual_confirm),
+      stockCount: Number(v.stockCount ?? v.stock_count ?? 0)
+    };
+  }
+
+  function getBrandVectorSvg(catKey, slug) {
+    if (catKey === 'openai') {
+      return (
+        '<div class="brand-mark-stack">' +
+          '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M11.6 3.1a3.9 3.9 0 0 1 6.1 1.7 3.9 3.9 0 0 1 2.7 5.7 3.9 3.9 0 0 1-1.6 6.2 3.9 3.9 0 0 1-6.1 1.8 3.9 3.9 0 0 1-6-1.8 3.9 3.9 0 0 1-1.6-6.2 3.9 3.9 0 0 1 2.7-5.7 3.9 3.9 0 0 1 3.8-1.7Z"/>' +
+            '<path d="M9.4 7.7 14.6 10.7v4.6l-5.2-3V7.7Z" opacity="0.22" fill="currentColor" stroke="none"/>' +
+            '<polygon points="12,8.4 15.1,10.2 15.1,13.8 12,15.6 8.9,13.8 8.9,10.2" stroke-width="1.7"/>' +
+          '</svg>' +
+          '<span class="brand-tile-label">GPT</span>' +
+        '</div>'
+      );
+    }
+    if (catKey === 'gemini') {
+      return (
+        '<div class="brand-mark-stack">' +
+          '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">' +
+            '<path d="M11.2 2.4c.7 4.4 4.1 7.8 8.5 8.5-4.4.7-7.8 4.1-8.5 8.5-.7-4.4-4.1-7.8-8.5-8.5 4.4-.7 7.8-4.1 8.5-8.5Z"/>' +
+            '<path d="M18.6 14.2c.3 1.7 1.6 3 3.3 3.3-1.7.3-3 1.6-3.3 3.3-.3-1.7-1.6-3-3.3-3.3 1.7-.3 3-1.6 3.3-3.3Z" opacity="0.92"/>' +
+          '</svg>' +
+          '<span class="brand-tile-label">Gemini</span>' +
+        '</div>'
+      );
+    }
+    if (catKey === 'claude') {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
+    }
+    const s = String(slug || '').toLowerCase();
+    if (s.includes('kling') || s.includes('capcut') || s.includes('heygen')) {
+      return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10,9.5 16,12 10,14.5" fill="currentColor" stroke="none"/></svg>';
+    }
+    if (s.includes('canva') || s.includes('muse')) {
+      return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="10" r="1.1" fill="currentColor"/><circle cx="14.5" cy="10" r="1.1" fill="currentColor"/><circle cx="10" cy="14.5" r="1.1" fill="currentColor"/></svg>';
+    }
+    if (s.includes('verify') || s.includes('sms') || s.includes('antigravity-scan')) {
+      return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-3.5 7-9V5.5L12 3 5 5.5V13c0 5.5 7 9 7 9Z"/><polyline points="9.2 12.2 11.2 14.2 15.2 10.2"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
+  }
+
+  function getSceneBadgeMeta(p) {
+    if (p.isBlankNoMember) {
+      return {
+        cls: 'scene-blank',
+        label: '空号示意',
+        svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="3 2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
+      };
+    }
+    const tierStr = String(p.usdTier || '');
+    if (tierStr.includes('100') || tierStr.includes('200') || tierStr.includes('500') || tierStr.includes('Max') || tierStr.includes('Ultra')) {
+      return {
+        cls: 'scene-pro',
+        label: '高配算力',
+        svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="6,4 18,4 22,9.5 12,20 2,9.5"/></svg>'
+      };
+    }
+    if (p.codexSupport === 'full' || p.antigravitySupport === 'supported') {
+      return {
+        cls: 'scene-coding',
+        label: '写代码适用',
+        svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/></svg>'
+      };
+    }
+    if (p.deliveryType === 'topup') {
+      return {
+        cls: 'scene-topup',
+        label: '充自己号',
+        svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>'
+      };
+    }
+    if (p.category === 'tools') {
+      return {
+        cls: 'scene-creative',
+        label: '工具配套',
+        svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.4-2.4 1.7-2.9Z"/></svg>'
+      };
+    }
+    return {
+      cls: 'scene-chat',
+      label: '日常问答',
+      svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>'
+    };
+  }
+
+  function cleanVariantDisplayName(rawName) {
+    const s = String(rawName || '默认规格').trim();
+    const cleaned = s.replace(/（¥[\d.,]+(?:\s*[·•]\s*|\s*-\s*)?/g, (m) => (m.endsWith('·') || m.endsWith('•') || m.endsWith('-') || m.endsWith(' ') ? '（' : ''));
+    return cleaned.replace(/（\s*¥[\d.,]+\s*）/g, '').replace(/（\s*）/g, '').trim() || s;
+  }
+
+  function getDeliveryInlineHint(deliveryLabel) {
+    const d = String(deliveryLabel || '');
+    if (d.includes('代充') || d.includes('自己号') || d.includes('本人号')) {
+      return '充到你常用账号，聊天记录保留';
+    }
+    if (d.includes('配套') || d.includes('验证') || d.includes('接码')) {
+      return '用于辅助过验证或接码配合';
+    }
+    if (d.includes('另询')) {
+      return '先联系核对当日现货与方式';
+    }
+    return '给你现成新号直接登录使用';
+  }
+
+  function getWarrantyInlineHint(warrantyDesc) {
+    const w = String(warrantyDesc || '');
+    if (w.includes('双保')) {
+      return '“双保”指期内会员失效或非违规封号均按规则保障';
+    }
+    if (w.includes('仅保首登') || w.includes('首次登录')) {
+      return '“保首登”指仅保障首次能成功登录，后续不包封号';
+    }
+    if (w.includes('不保官方封号') || w.includes('不保封号')) {
+      return '保障期内会员订阅不掉，官方风控封号不在保修范围';
+    }
+    return '具体保障范围与限制以本规格实际说明为准';
+  }
+
+  function normalizeProduct(p) {
+    const catKey = normalizeCategory(p.category || p.platform || p.ecosystem);
+    const usdTier = p.usdTier || p.usd_tier || '标准档';
+    const deliveryType = p.deliveryType || p.delivery_type || 'account';
+    const delivery = p.deliveryLabel || p.delivery_label || (deliveryType === 'topup' ? '本人号代充' : deliveryType === 'service' ? '配套服务' : deliveryType === 'inquiry' ? '按需另询' : '成品号');
+    const fulfillMode = p.fulfillMode || p.fulfill_mode || 'manual';
+    const warrantyDays = Number(p.warrantyDays ?? p.warranty_days ?? 0);
+    const warrantySummary = p.warrantyDesc || p.warranty_desc || (warrantyDays ? `保${warrantyDays}天` : '见说明');
+    const limitation = p.boundaryDesc || p.boundary_desc || '';
+    const codexRaw = p.codexSupport ?? p.codex_support;
+    const codexLabel = p.codexLabel || p.codex_label;
+    const agRaw = p.antigravitySupport ?? p.antigravity_support;
+    const agLabel = p.antigravityLabel || p.antigravity_label;
+    const stockCount = p.stockCount ?? p.stock_count ?? p.availableKeysCount;
+    const requiresManualConfirm = Boolean(p.requiresManualConfirm ?? p.requires_manual_confirm);
+    const stockInfo = normalizeStock(p.stockStatus || p.stock_status, stockCount, fulfillMode, requiresManualConfirm);
+    const variants = Array.isArray(p.variants) ? p.variants.map(normalizeVariant) : [];
+    const availVariants = variants.filter((v) => v.fulfillMode !== 'inquiry' && v.price > 0 && v.stockCount > 0);
+    const purchasableVariants = availVariants.length > 0 ? availVariants : variants.filter((v) => v.fulfillMode !== 'inquiry' && v.price > 0);
+    const minVariantObj = purchasableVariants.length > 0
+      ? [...purchasableVariants].sort((a, b) => a.price - b.price)[0]
+      : null;
+    const priceNum = minVariantObj ? minVariantObj.price : Number(p.price || 0);
+    const sceneTags = Array.isArray(p.sceneTags) ? p.sceneTags : Array.isArray(p.scene_tags) ? p.scene_tags : [];
+    const showAntigravity = catKey === 'gemini' || (agRaw && agRaw !== 'na' && agLabel && agLabel !== '不适用');
+    const deliveryModeShort = fulfillMode === 'auto' ? '自动秒发' : fulfillMode === 'inquiry' ? '按需另询' : '人工处理';
+
+    const plainBadge = p.plainBadge || p.plain_badge || p.tierGroup || '热门配置';
+    const plainDesc = p.plainDesc || p.plain_desc || p.subtitle || '按需配置 · 透明边界';
+    const warrantyBadge = p.warrantyBadge || p.warranty_badge || (warrantyDays >= 30 ? '30天保' : warrantyDays > 0 ? `${warrantyDays}天保` : fulfillMode === 'inquiry' ? '另询' : '保首登');
+    const isBlankNoMember = sceneTags.some((t) => String(t).includes('空号')) || /空号|纯空白/.test(plainBadge + plainDesc + (p.badgeText || ''));
+
+    // 商品图方案 1：大品牌矢量图标 + 用途场景小插画，角标只保留交付方式与天数
+    let iconText = 'TOOL';
+    let iconBg = 'linear-gradient(135deg, #7C3AED, #5B21B6)';
+    if (catKey === 'openai') {
+      iconText = 'GPT';
+      iconBg = 'linear-gradient(135deg, #0F9D7A, #056A51)';
+    } else if (catKey === 'gemini') {
+      iconText = 'GEM';
+      iconBg = 'linear-gradient(135deg, #0EA5E9, #2563EB)';
+    } else if (catKey === 'claude') {
+      iconText = 'CLD';
+      iconBg = 'linear-gradient(135deg, #D97757, #A84D30)';
+    }
+
+    const stageDeliveryBadge = isBlankNoMember
+      ? '空号'
+      : deliveryType === 'topup'
+      ? '充自己号'
+      : deliveryType === 'service'
+      ? '配套'
+      : deliveryType === 'inquiry'
+      ? '另询'
+      : '现成号';
+
+    const tierChipText = isBlankNoMember
+      ? '无会员'
+      : String(usdTier || '').replace(/\s+/g, '') || '标准';
+    const isHighTier = String(usdTier).includes('100') || String(usdTier).includes('200') || String(usdTier).includes('500') || String(usdTier).includes('Max') || String(usdTier).includes('Ultra');
+
+    const brandSvg = getBrandVectorSvg(catKey, p.slug);
+    const sceneMeta = getSceneBadgeMeta({
+      isBlankNoMember,
+      usdTier,
+      codexSupport: codexRaw,
+      antigravitySupport: agRaw,
+      deliveryType,
+      category: catKey
+    });
+
+    const wearLabel = warrantyDays >= 30 ? '30天稳保' : warrantyDays >= 15 ? '15天双保' : fulfillMode === 'inquiry' ? '人工核价' : '保首登';
+    const wearPos = warrantyDays >= 30 ? 8 : warrantyDays >= 15 ? 20 : fulfillMode === 'inquiry' ? 62 : 42;
+
+    // 下半部白底：最多 2 个极简短标签（绝不堆长文字）
+    const cardTags = [];
+    if (isBlankNoMember) {
+      cardTags.push({ text: '⚠️空号不含会员', cls: 'danger' });
+      cardTags.push({ text: '需自充', cls: 'warn' });
+    } else {
+      if (codexRaw === 'full') cardTags.push({ text: '可写代码', cls: 'ok' });
+      else if (codexRaw === 'partial') cardTags.push({ text: '短期试写码', cls: 'warn' });
+      else if (agRaw === 'supported') cardTags.push({ text: '支持反重力', cls: 'ok' });
+      else if (sceneTags.includes('日常聊天')) cardTags.push({ text: '日常问答', cls: 'ok' });
+
+      cardTags.push({
+        text: deliveryType === 'topup' ? '充自己号' : deliveryType === 'service' ? '配套服务' : deliveryType === 'inquiry' ? '人工确认' : '现成直登',
+        cls: deliveryType === 'topup' ? 'warn' : 'no'
+      });
+    }
+
+    let stripColor = '#0D9488';
+    if (isHighTier) {
+      stripColor = '#D97706';
+    } else if (deliveryType === 'topup') {
+      stripColor = '#2563EB';
+    } else if (deliveryType === 'service') {
+      stripColor = '#7C3AED';
+    } else if (warrantyDays >= 30) {
+      stripColor = '#E11D48';
+    }
+
+    const hasMultiPrices = variants.length > 1 && new Set(variants.map((v) => v.price)).size > 1;
+
+    return {
+      raw: p,
+      id: p.id,
+      slug: p.slug || '',
+      category: catKey,
+      brandLabel: brandShortName(catKey),
+      iconText,
+      iconBg,
+      brandSvg,
+      sceneMeta,
+      tierChipText,
+      isHighTier,
+      stageTopLeft: stageDeliveryBadge,
+      wearLabel,
+      wearPos,
+      cardTags: cardTags.slice(0, 2),
+      title: p.name || p.title || '未命名配置',
+      subtitle: p.subtitle || '',
+      plainBadge,
+      plainDesc,
+      warrantyBadge,
+      sceneTags,
+      isBlankNoMember,
+      deliveryModeShort,
+      showAntigravity,
+      usdTier,
+      deliveryType,
+      delivery,
+      fulfillMode,
+      codexSupport: codexRaw,
+      antigravitySupport: agRaw,
+      price: priceNum,
+      minVariant: minVariantObj,
+      hasMultiPrices,
+      priceText: p.priceText || p.price_text || (priceNum > 0 ? `¥${priceNum}` : '按需另询'),
+      codexBadge: formatSupportBadge(codexRaw, codexLabel, 'Codex'),
+      agBadge: formatSupportBadge(agRaw, agLabel, '反重力'),
+      warrantyDays,
+      warrantySummary,
+      limitation,
+      stockInfo,
+      stockCount,
+      requiresTargetAccount: Boolean(p.requiresTargetAccount ?? p.requires_target_account),
+      requiresManualConfirm,
+      variants,
+      stripColor
+    };
+  }
+
+  function normalizeOrderStatus(raw) {
+    const s = String(raw || '').toLowerCase();
+    if (s === 'pending_pay') return { bucket: 'pending', label: '待付款', cls: 'pending' };
+    if (s === 'awaiting_verify') return { bucket: 'pending', label: '待管理员核款', cls: 'pending' };
+    if (s === 'paid_processing') return { bucket: 'processing', label: '已核款 · 待发货', cls: 'processing' };
+    if (s === 'delivered') return { bucket: 'delivered', label: '已发货', cls: 'delivered' };
+    if (s === 'aftersale') return { bucket: 'aftersale', label: '售后处理中', cls: 'aftersale' };
+    if (s === 'resolved') return { bucket: 'aftersale', label: '售后已处理', cls: 'delivered' };
+    if (s === 'refunded') return { bucket: 'aftersale', label: '已退款', cls: 'aftersale' };
+    if (s === 'cancelled') return { bucket: 'aftersale', label: '已取消', cls: 'aftersale' };
+    return { bucket: 'processing', label: raw || '处理中', cls: 'processing' };
+  }
+
+  function normalizeOrder(o) {
+    const st = normalizeOrderStatus(o.status);
+    const delivRaw = o.deliveryType || o.delivery_type || '';
+    const deliveryLabel = delivRaw === 'topup' ? '本人号代充' : delivRaw === 'service' ? '配套服务' : delivRaw === 'account' ? '成品号' : delivRaw;
+    return {
+      raw: o,
+      id: o.id,
+      orderNo: o.orderNo || o.order_no || `ORD-${o.id}`,
+      productId: o.productId || o.product_id,
+      productTitle: o.productName || o.product_name || `商品 #${o.productId || ''}`,
+      variantName: o.variantName || o.variant_name || '',
+      usdTier: o.usdTier || o.usd_tier || '',
+      deliveryType: deliveryLabel,
+      qty: Number(o.qty || 1),
+      totalPrice: Number(o.totalPrice ?? o.total_price ?? 0),
+      warrantyDesc: o.warrantyDesc || o.warranty_desc || '',
+      codexLabel: o.codexLabel || o.codex_label || '',
+      antigravityLabel: o.antigravityLabel || o.antigravity_label || '',
+      targetAccount: o.targetAccount || o.target_account || '',
+      contact: o.contact || '',
+      payNote: o.payNote || o.pay_note || '',
+      statusRaw: o.status,
+      statusBucket: st.bucket,
+      statusLabel: st.label,
+      statusCls: st.cls,
+      isDemo: Boolean(o.isDemo ?? o.is_demo),
+      deliveryPayload: o.deliveryPayload || o.delivery_payload || '',
+      aftersaleNote: o.aftersaleNote || o.aftersale_note || '',
+      events: Array.isArray(o.events) ? o.events : [],
+      createdAt: o.createdAt || o.created_at || ''
+    };
+  }
+
+  function normalizeResource(r) {
+    return {
+      raw: r,
+      id: r.id,
+      title: r.title || '未命名资源',
+      category: r.category || '指南',
+      summary: r.summary || '',
+      content: r.content !== undefined ? r.content : null,
+      extractInfo: r.extract_info ?? r.extractInfo ?? null,
+      claimedByMe: Boolean(r.claimedByMe || r.claimed_by_me),
+      claimCount: Number(r.claimCount ?? r.claim_count ?? r.claimsCount ?? 0),
+      status: r.status || 'approved',
+      rejectReason: r.rejectReason || r.reject_reason || '',
+      authorName: r.authorName || r.author_name || '官方收录',
+      createdAt: r.createdAt || r.created_at || ''
+    };
+  }
+
+  /* ==================== 抽屉控制 ==================== */
+  function openSheet(sheetId) {
+    clearToast();
+    closeAllSheets(true);
+    document.getElementById('sheetBackdrop').classList.remove('hidden');
+    const sheet = document.getElementById(sheetId);
+    if (sheet) sheet.classList.remove('hidden');
+  }
+
+  function closeAllSheets(keepBackdrop) {
+    clearToast();
+    ['filterSheet', 'detailSheet', 'genericSheet'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    if (!keepBackdrop) {
+      document.getElementById('sheetBackdrop').classList.add('hidden');
+    }
+  }
+
+  /* ==================== 健康检查与鉴权 ==================== */
+  async function fetchHealth() {
+    try {
+      const data = await apiFetch('/api/health', { method: 'GET' });
+      state.health = {
+        demoMode: Boolean(data.demoMode),
+        publicBaseUrl: String(data.publicBaseUrl || '').trim(),
+        payContact: String(data.payContact || '请在订单页联系站长微信核对收款后发号').trim(),
+        alipayUrl: String(data.alipayUrl || '').trim(),
+        wechatPayUrl: String(data.wechatPayUrl || '').trim()
+      };
+    } catch (_e) {
+      state.health = {
+        demoMode: false,
+        publicBaseUrl: '',
+        payContact: '请在订单页联系站长微信核对收款后发号',
+        alipayUrl: '',
+        wechatPayUrl: ''
+      };
+    }
+  }
+
+  async function fetchMe() {
+    try {
+      const data = await apiFetch('/api/auth/me', { method: 'GET' });
+      state.user = data.user || null;
+    } catch (_e) {
+      state.user = null;
+    }
+    updateHeaderUserUI();
+    renderProfileTab();
+  }
+
+  function updateHeaderUserUI() {
+    const labelEl = document.getElementById('headerUserLabel');
+    if (!labelEl) return;
+    labelEl.textContent = '演示版';
+  }
+
+  function openAuthModal() {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    titleEl.textContent = '演示模式说明';
+    bodyEl.innerHTML = `
+      <div class="panel-card" style="line-height:1.65;">
+        <h3 style="margin:0 0 8px;">🔒 登录 / 注册功能在隔离预览中已禁用</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin:0;">当前链接为纯静态<strong>隔离交互演示（示例数据）</strong>，不连接后端数据库，不提供登录、真实下单、付款或后台管理功能。</p>
+      </div>
+    `;
+    openSheet('genericSheet');
+  }
+
+  function buildAuthFormHtml(mode, isModal) {
+    const isReg = mode === 'register';
+    return `
+      <div class="auth-card" style="${isModal ? 'border:none;padding:0;box-shadow:none;' : ''}">
+        <div class="auth-mode-tabs">
+          <button type="button" class="amt-btn ${!isReg ? 'active' : ''}" data-auth-switch="login">账号登录</button>
+          <button type="button" class="amt-btn ${isReg ? 'active' : ''}" data-auth-switch="register">注册新账号</button>
+        </div>
+        <form data-auth-form="login" class="${isReg ? 'hidden' : ''}">
+          <div class="form-field">
+            <label>用户名</label>
+            <input type="text" class="form-input" name="username" placeholder="请输入用户名" required autocomplete="username" />
+          </div>
+          <div class="form-field">
+            <label>密码</label>
+            <input type="password" class="form-input" name="password" placeholder="请输入登录密码" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn-gold">立即登录</button>
+        </form>
+        <form data-auth-form="register" class="${!isReg ? 'hidden' : ''}">
+          <div class="form-field">
+            <label>用户名（登录凭证）</label>
+            <input type="text" class="form-input" name="username" placeholder="2-32位字母/数字/中文" required autocomplete="username" />
+          </div>
+          <div class="form-field">
+            <label>设置密码</label>
+            <input type="password" class="form-input" name="password" placeholder="至少6位密码" required autocomplete="new-password" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label>昵称</label>
+              <input type="text" class="form-input" name="nickname" placeholder="显示名称" />
+            </div>
+            <div class="form-field">
+              <label>联系方式（微信/邮箱）</label>
+              <input type="text" class="form-input" name="contact" placeholder="便于核款/售后联系" />
+            </div>
+          </div>
+          <button type="submit" class="btn-gold">注册并自动登录</button>
+        </form>
+      </div>
+    `;
+  }
+
+  function bindAuthFormHandlers(container, isModal) {
+    container.querySelectorAll('[data-auth-switch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.authSwitch;
+        container.querySelectorAll('[data-auth-switch]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.authSwitch === target);
+        });
+        container.querySelectorAll('[data-auth-form]').forEach((f) => {
+          f.classList.toggle('hidden', f.dataset.authForm !== target);
+          setInlineError(f, '');
+        });
+      });
+    });
+
+    const loginForm = container.querySelector('[data-auth-form="login"]');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setInlineError(loginForm, '');
+        const fd = new FormData(loginForm);
+        const username = String(fd.get('username') || '').trim();
+        const password = String(fd.get('password') || '');
+        if (!username || !password) {
+          setInlineError(loginForm, '请填写用户名和密码');
+          return;
+        }
+        try {
+          const data = await apiFetch('/api/auth/login', {
+            method: 'POST',
+            body: { username, password }
+          });
+          state.user = data.user;
+          updateHeaderUserUI();
+          showToast('登录成功');
+          if (isModal) closeAllSheets();
+          await refreshAuthedData();
+          if (typeof state.pendingActionAfterAuth === 'function') {
+            const cb = state.pendingActionAfterAuth;
+            state.pendingActionAfterAuth = null;
+            cb();
+          }
+        } catch (err) {
+          setInlineError(loginForm, err.message);
+        }
+      });
+    }
+
+    const regForm = container.querySelector('[data-auth-form="register"]');
+    if (regForm) {
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setInlineError(regForm, '');
+        const fd = new FormData(regForm);
+        const username = String(fd.get('username') || '').trim();
+        const password = String(fd.get('password') || '');
+        const nickname = String(fd.get('nickname') || '').trim() || username;
+        const contact = String(fd.get('contact') || '').trim();
+        if (username.length < 2 || password.length < 6) {
+          setInlineError(regForm, '用户名不少于2位且密码不少于6位');
+          return;
+        }
+        try {
+          const data = await apiFetch('/api/auth/register', {
+            method: 'POST',
+            body: { username, password, nickname, contact }
+          });
+          state.user = data.user;
+          updateHeaderUserUI();
+          showToast('注册成功，已自动登录');
+          if (isModal) closeAllSheets();
+          await refreshAuthedData();
+          if (typeof state.pendingActionAfterAuth === 'function') {
+            const cb = state.pendingActionAfterAuth;
+            state.pendingActionAfterAuth = null;
+            cb();
+          }
+        } catch (err) {
+          setInlineError(regForm, err.message);
+        }
+      });
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } catch (_e) {
+      // ignore
+    }
+    state.user = null;
+    state.orders = [];
+    state.mySubmissions = [];
+    state.myClaims = [];
+    updateHeaderUserUI();
+    updateOrdersBadge();
+    renderOrdersTab();
+    renderProfileTab();
+    await loadResources();
+    showToast('已退出登录');
+  }
+
+  async function refreshAuthedData() {
+    await Promise.all([
+      loadOrders(),
+      loadResources(),
+      loadMyResources()
+    ]);
+    renderProfileTab();
+  }
+
+  /* ==================== TAB 1: 市场页 ==================== */
+  function renderPlatformGrid() {
+    const grid = document.getElementById('platformGrid');
+    if (!grid) return;
+    grid.innerHTML = ECOSYSTEMS.map((ec) => `
+      <button type="button" class="pd-item ${state.filters.category === ec.id ? 'active' : ''}" data-ec-pick="${ec.id}">
+        <span class="pd-color" style="background:${ec.color}"></span>
+        <span>${escapeHtml(ec.name)}</span>
+      </button>
+    `).join('');
+
+    grid.querySelectorAll('[data-ec-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectCategory(btn.dataset.ecPick);
+        document.getElementById('platformDropdown').classList.add('hidden');
+        document.getElementById('platformSwitcherBtn').setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  function selectCategory(cat) {
+    state.filters.category = cat;
+    const ec = ECOSYSTEMS.find((x) => x.id === cat) || ECOSYSTEMS[0];
+    document.getElementById('currentPlatformName').textContent = ec.name;
+    document.getElementById('currentPlatformDot').style.background = ec.color;
+    renderPlatformGrid();
+    loadProducts();
+  }
+
+  async function loadProducts() {
+    const grid = document.getElementById('marketItemGrid');
+    const countEl = document.getElementById('marketResultCount');
+    const params = new URLSearchParams();
+    if (state.filters.category !== 'all') params.set('category', state.filters.category);
+    if (state.filters.delivery !== 'all') params.set('delivery', state.filters.delivery);
+    if (state.filters.feature) params.set('feature', state.filters.feature);
+    if (state.filters.q.trim()) params.set('q', state.filters.q.trim());
+    if (state.filters.sort === 'price') {
+      params.set('sort', state.filters.priceDir === 'asc' ? 'price_asc' : 'price_desc');
+    } else if (state.filters.sort !== 'default') {
+      params.set('sort', state.filters.sort);
+    }
+
+    try {
+      const data = await apiFetch(`/api/products?${params.toString()}`, { method: 'GET' });
+      const rawItems = Array.isArray(data.items) ? data.items : [];
+      state.productStats = data.stats || null;
+      state.products = rawItems.map(normalizeProduct);
+      renderProductsGrid();
+    } catch (err) {
+      if (countEl) countEl.textContent = '加载失败';
+      if (grid) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="es-icon">⚠️</div>
+            <div>加载市场数据失败：${escapeHtml(err.message)}</div>
+            <button type="button" class="btn-sm btn-sm-primary" style="margin-top:10px" id="retryProductsBtn">重新加载</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('retryProductsBtn');
+        if (retryBtn) retryBtn.addEventListener('click', loadProducts);
+      }
+    }
+  }
+
+  function getFilteredAndSortedProducts() {
+    let list = [...state.products];
+    if (state.filters.sort === 'price') {
+      list.sort((a, b) => {
+        if (a.price <= 0 && b.price > 0) return 1;
+        if (b.price <= 0 && a.price > 0) return -1;
+        return state.filters.priceDir === 'asc' ? a.price - b.price : b.price - a.price;
+      });
+    } else if (state.filters.sort === 'stock') {
+      const rank = (s) => (s.cls === 'abundant' ? 3 : s.cls === 'manual' ? 2 : s.cls === 'low' ? 1 : 0);
+      list.sort((a, b) => rank(b.stockInfo) - rank(a.stockInfo) || a.price - b.price);
+    }
+    return list;
+  }
+
+  function renderProductsGrid() {
+    const grid = document.getElementById('marketItemGrid');
+    const countEl = document.getElementById('marketResultCount');
+    if (!grid) return;
+
+    const list = getFilteredAndSortedProducts();
+    updateFilterBadgeCount();
+
+    if (countEl) {
+      countEl.textContent = `共 ${list.length} 款示例演示配置（仅展示交互）`;
+    }
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <div class="es-icon">🔍</div>
+          <div>当前筛选条件下暂无匹配商品</div>
+          <button type="button" class="btn-sm btn-sm-outline" style="margin-top:10px" id="clearFiltersInlineBtn">重置筛选条件</button>
+        </div>
+      `;
+      const btn = document.getElementById('clearFiltersInlineBtn');
+      if (btn) btn.addEventListener('click', resetAllFilters);
+      return;
+    }
+
+    grid.innerHTML = list.map((p) => {
+      const price = formatPriceParts(p.price);
+      const isInquiry = p.fulfillMode === 'inquiry' || p.price <= 0;
+      return `
+        <button type="button" class="buff-card" data-product-id="${escapeHtml(p.id)}">
+          <div class="card-rarity-strip" style="background:${p.stripColor}"></div>
+          <div class="card-stage" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 示意图">
+            <span class="stage-top-left" style="background:${p.stripColor}">${escapeHtml(p.stageTopLeft)}</span>
+            <span class="stage-top-right">${escapeHtml(p.warrantyBadge)}</span>
+            <div class="stage-visual-wrap">
+              <span class="stage-tier-chip ${p.isHighTier ? 'tier-high' : ''}">${escapeHtml(p.tierChipText)}</span>
+              <div class="stage-brand-tile ${p.isBlankNoMember ? 'is-blank' : ''}" style="background:${p.iconBg}">
+                ${p.brandSvg}
+                <span class="stage-scene-badge ${p.sceneMeta.cls}" title="${escapeHtml(p.sceneMeta.label)}">
+                  ${p.sceneMeta.svg}
+                </span>
+              </div>
+            </div>
+            <div class="wear-bar-wrap">
+              <div class="wear-bar-meta">
+                <span>${escapeHtml(p.wearLabel)}</span>
+                <span>${escapeHtml(p.deliveryModeShort)}</span>
+              </div>
+              <div class="wear-track">
+                <span class="wear-pointer" style="left:${p.wearPos}%"></span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            <div class="card-badges-row">
+              ${p.cardTags.map((t) => `<span class="mini-tag ${t.cls}">${escapeHtml(t.text)}</span>`).join('')}
+            </div>
+            <div class="card-footer">
+              ${isInquiry ? `
+                <div class="price-wrap" style="font-size:13px;">按需另询</div>
+              ` : `
+                <div class="price-wrap">
+                  <span class="price-symbol">¥</span><span class="price-int">${price.intPart}</span><span class="price-dec">.${price.decPart}${p.hasMultiPrices ? '起' : ''}</span>
+                </div>
+              `}
+              <span class="stock-pill ${p.stockInfo.cls}">${escapeHtml(p.stockInfo.label)}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-product-id]').forEach((card) => {
+      card.addEventListener('click', () => openProductDetail(card.dataset.productId));
+    });
+  }
+
+  function updateFilterBadgeCount() {
+    let n = 0;
+    if (state.filters.category !== 'all') n += 1;
+    if (state.filters.delivery !== 'all') n += 1;
+    if (state.filters.feature) n += 1;
+    const badge = document.getElementById('activeFilterCount');
+    if (badge) {
+      badge.textContent = String(n);
+      badge.classList.toggle('hidden', n === 0);
+    }
+
+    document.querySelectorAll('#quickCatsRow .qc-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.quickPill === state.filters.quickPill);
+    });
+  }
+
+  function resetAllFilters() {
+    state.filters.category = 'all';
+    state.filters.delivery = 'all';
+    state.filters.feature = '';
+    state.filters.quickPill = 'all';
+    state.filters.q = '';
+    state.filters.sort = 'default';
+    const searchInput = document.getElementById('globalSearchInput');
+    if (searchInput) searchInput.value = '';
+    document.getElementById('searchClearBtn').classList.add('hidden');
+    selectCategory('all');
+  }
+
+  function openFilterDrawer() {
+    state.draftFilters = { ...state.filters };
+    const body = document.getElementById('filterSheetBody');
+    body.innerHTML = `
+      <div class="form-field">
+        <label>AI 生态分类</label>
+        <div class="sub-filter-strip" style="padding:0;flex-wrap:wrap">
+          ${ECOSYSTEMS.map((ec) => `
+            <button type="button" class="filter-pill ${state.draftFilters.category === ec.id ? 'active' : ''}" data-df-cat="${ec.id}">${escapeHtml(ec.name)}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="form-field">
+        <label>交付方式</label>
+        <div class="sub-filter-strip" style="padding:0;flex-wrap:wrap">
+          ${[
+            { k: 'all', l: '全部交付' },
+            { k: 'account', l: '现成成品号' },
+            { k: 'topup', l: '本人号代充' },
+            { k: 'service', l: '配套服务' }
+          ].map((d) => `
+            <button type="button" class="filter-pill ${state.draftFilters.delivery === d.k ? 'active' : ''}" data-df-del="${d.k}">${escapeHtml(d.l)}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="form-field">
+        <label>用途与质保边界</label>
+        <div class="sub-filter-strip" style="padding:0;flex-wrap:wrap">
+          ${[
+            { k: '', l: '不限' },
+            { k: 'chat', l: '日常聊天' },
+            { k: 'codex', l: '可写代码(Codex)' },
+            { k: 'antigravity', l: '支持反重力' },
+            { k: 'warranty30', l: '30天稳妥保' },
+            { k: 'pro', l: '专业高配' }
+          ].map((f) => `
+            <button type="button" class="filter-pill ${state.draftFilters.feature === f.k ? 'active' : ''}" data-df-feat="${f.k}">${escapeHtml(f.l)}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-df-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.draftFilters.category = b.dataset.dfCat;
+        body.querySelectorAll('[data-df-cat]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    body.querySelectorAll('[data-df-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.draftFilters.delivery = b.dataset.dfDel;
+        body.querySelectorAll('[data-df-del]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    body.querySelectorAll('[data-df-feat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.draftFilters.feature = b.dataset.dfFeat;
+        body.querySelectorAll('[data-df-feat]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    openSheet('filterSheet');
+  }
+
+  /* ==================== BUFF 风格参考价格走势折线图 ==================== */
+  function buildReferencePriceSeries(basePrice, seedKey, rangeKey) {
+    const price = Number(basePrice || 0);
+    if (!Number.isFinite(price) || price <= 0) return [];
+    let hash = 0;
+    const seedStr = `${seedKey}:${rangeKey}`;
+    for (let i = 0; i < seedStr.length; i += 1) {
+      hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+    }
+    const counts = { '7d': 7, '30d': 10, '90d': 10 };
+    const ampMap = { '7d': 0.045, '30d': 0.09, '90d': 0.14 };
+    const n = counts[rangeKey] || 7;
+    const maxAmp = ampMap[rangeKey] || 0.06;
+    const trendBias = (Math.abs(hash) % 3 === 0 ? -0.02 : 0.035);
+    const pts = [];
+    for (let i = 0; i < n - 1; i += 1) {
+      const progress = i / (n - 1);
+      const wave = Math.sin((i + 1) * 1.45 + (hash % 7)) * maxAmp * 0.48;
+      const drift = (1 - progress) * (trendBias + maxAmp * 0.35);
+      const val = Math.max(1, price * (1 + drift + wave));
+      pts.push(Number(val.toFixed(price < 20 ? 2 : 1)));
+    }
+    pts.push(Number(price.toFixed(2)));
+    return pts;
+  }
+
+  function renderPriceChartSVG(containerEl, points, rangeKey) {
+    if (!containerEl || !points || points.length < 2) return;
+    const w = 340;
+    const h = 132;
+    const padL = 42;
+    const padR = 14;
+    const padT = 22;
+    const padB = 22;
+
+    const minVal = Math.min(...points);
+    const maxVal = Math.max(...points);
+    const span = Math.max(maxVal - minVal, Math.max(minVal * 0.05, 1));
+    const yMin = Math.max(0, minVal - span * 0.2);
+    const yMax = maxVal + span * 0.22;
+    const yRange = Math.max(yMax - yMin, 1);
+
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const decimals = maxVal < 20 ? 1 : 0;
+
+    const coords = points.map((val, i) => {
+      const x = padL + (i / (points.length - 1)) * plotW;
+      const y = padT + (1 - (val - yMin) / yRange) * plotH;
+      return { x, y, val, idx: i };
+    });
+
+    const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+    let gridHtml = '';
+    const gridLevels = 3;
+    for (let i = 0; i <= gridLevels; i += 1) {
+      const ratio = i / gridLevels;
+      const y = padT + ratio * plotH;
+      const labelVal = (yMax - ratio * yRange).toFixed(decimals);
+      gridHtml += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#EEF2F6" stroke-width="1" stroke-dasharray="${i === gridLevels ? '' : '3,3'}" />
+        <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748B">¥${labelVal}</text>
+      `;
+    }
+
+    const labelMap = {
+      '7d': ['7天前', '4天前', '当前'],
+      '30d': ['30天前', '15天前', '当前'],
+      '90d': ['90天前', '45天前', '当前']
+    };
+    const xLabels = labelMap[rangeKey] || ['起', '中', '当前'];
+    const xLabelHtml = `
+      <text x="${padL}" y="${h - 5}" text-anchor="start" font-size="9.5" fill="#64748B">${xLabels[0]}</text>
+      <text x="${(padL + plotW / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9.5" fill="#64748B">${xLabels[1]}</text>
+      <text x="${w - padR}" y="${h - 5}" text-anchor="end" font-size="9.5" fill="#64748B">${xLabels[2]}</text>
+    `;
+
+    const dotsHtml = coords.map((c, idx) => {
+      const isLast = idx === coords.length - 1;
+      return `
+        <g class="chart-pt" data-pt-idx="${idx}" style="cursor:pointer;">
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="transparent" />
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 3.8 : 2.5}" fill="${isLast ? '#E6930E' : '#2F74FF'}" stroke="#FFFFFF" stroke-width="1.5" />
+        </g>
+      `;
+    }).join('');
+
+    const formatTipVal = (v) => `¥${Number(v).toFixed(v < 100 ? 2 : 0)}`;
+    const renderTipMarkup = (c) => {
+      const txt = formatTipVal(c.val);
+      const boxW = Math.max(54, txt.length * 6.5 + 14);
+      const rx = Math.max(padL, Math.min(c.x - boxW / 2, w - padR - boxW));
+      const ry = Math.max(2, c.y - 22);
+      return `
+        <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${boxW.toFixed(1)}" height="17" rx="4" fill="#1B2331" />
+        <text x="${(rx + boxW / 2).toFixed(1)}" y="${(ry + 11.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCD34D">${txt}</text>
+      `;
+    };
+
+    const lastPt = coords[coords.length - 1];
+    containerEl.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="buffAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2F74FF" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#2F74FF" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        <path d="${areaPath}" fill="url(#buffAreaGrad)" />
+        <path d="${linePath}" fill="none" stroke="#2F74FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        ${dotsHtml}
+        <g data-chart-tip="true">${renderTipMarkup(lastPt)}</g>
+        ${xLabelHtml}
+      </svg>
+    `;
+
+    const tipGroup = containerEl.querySelector('[data-chart-tip="true"]');
+    containerEl.querySelectorAll('.chart-pt').forEach((ptEl) => {
+      ptEl.addEventListener('click', () => {
+        const idx = Number(ptEl.dataset.ptIdx);
+        const c = coords[idx];
+        if (c && tipGroup) tipGroup.innerHTML = renderTipMarkup(c);
+      });
+    });
+  }
+
+  /* ==================== 商品详情抽屉（三段式 + 多规格选择 + 价格走势图） ==================== */
+  async function openProductDetail(productId, restoredDraft = null) {
+    const titleEl = document.getElementById('detailSheetTitle');
+    const bodyEl = document.getElementById('detailSheetBody');
+    const footerEl = document.getElementById('detailSheetFooter');
+    titleEl.textContent = '配置详情';
+    bodyEl.innerHTML = '<div class="empty-state">正在读取最新规格与库存...</div>';
+    footerEl.classList.add('hidden');
+    footerEl.innerHTML = '';
+    openSheet('detailSheet');
+
+    let item = state.products.find((x) => String(x.id) === String(productId) || x.slug === String(productId));
+    try {
+      const data = await apiFetch(`/api/products/${encodeURIComponent(productId)}`, { method: 'GET' });
+      if (data && data.item) {
+        item = normalizeProduct(data.item);
+      }
+    } catch (_e) {
+      // fallback
+    }
+
+    if (!item) {
+      bodyEl.innerHTML = '<div class="empty-state">未找到该商品信息</div>';
+      return;
+    }
+
+    titleEl.textContent = `${item.brandLabel} · ${item.plainBadge}`;
+    let selectedVariant = item.variants.length > 0 ? item.variants[0] : null;
+    let chartRange = '7d';
+    let glossaryExpanded = false;
+    if (restoredDraft && restoredDraft.variantId) {
+      const matched = item.variants.find((v) => String(v.id) === String(restoredDraft.variantId));
+      if (matched) selectedVariant = matched;
+    }
+    const defaultContact = state.user ? (state.user.contact || '') : '';
+    const formState = {
+      qty: restoredDraft ? Math.max(1, Number(restoredDraft.qty || 1)) : 1,
+      contact: restoredDraft ? String(restoredDraft.contact || defaultContact) : defaultContact,
+      targetAccount: restoredDraft ? String(restoredDraft.targetAccount || '') : '',
+      warrantyAck: restoredDraft ? Boolean(restoredDraft.warrantyAck) : false
+    };
+    state.pendingOrderDraft = null;
+
+    const renderDetailContent = () => {
+      const activePrice = selectedVariant ? selectedVariant.price : item.price;
+      const activeDelivery = selectedVariant ? selectedVariant.deliveryLabel : item.delivery;
+      const activeMode = selectedVariant ? selectedVariant.fulfillMode : item.fulfillMode;
+      const activeWarrantyDesc = selectedVariant ? selectedVariant.warrantyDesc : item.warrantySummary;
+      const activeCodex = selectedVariant
+        ? formatSupportBadge(selectedVariant.codexSupport, selectedVariant.codexLabel, 'Codex')
+        : item.codexBadge;
+      const activeAg = selectedVariant
+        ? formatSupportBadge(selectedVariant.antigravitySupport, selectedVariant.antigravityLabel, '反重力')
+        : item.agBadge;
+      const showAgSpec = item.category === 'gemini' || (selectedVariant ? selectedVariant.antigravitySupport !== 'na' : item.showAntigravity);
+      const activeStockCount = selectedVariant ? selectedVariant.stockCount : item.stockCount;
+      const activeManualConfirm = selectedVariant ? selectedVariant.requiresManualConfirm : item.requiresManualConfirm;
+      const activeRequiresTarget = selectedVariant ? selectedVariant.requiresTargetAccount : item.requiresTargetAccount;
+      const activeStockInfo = normalizeStock(
+        activeMode === 'auto' && activeStockCount === 0 ? '已售罄' : item.raw.stockStatus,
+        activeStockCount,
+        activeMode,
+        activeManualConfirm
+      );
+      const isInquiry = activeMode === 'inquiry' || activePrice <= 0;
+      const priceStr = formatPriceParts(activePrice).full;
+      const minVariant = item.minVariant;
+      const minVariantName = minVariant ? cleanVariantDisplayName(minVariant.name) : '';
+      const activeVariantCleanName = selectedVariant ? cleanVariantDisplayName(selectedVariant.name) : item.title;
+
+      const prevForm = document.getElementById('orderSubmitForm');
+      if (prevForm) {
+        formState.qty = Math.max(1, Number(prevForm.querySelector('input[name="qty"]')?.value || 1));
+        formState.contact = String(prevForm.querySelector('input[name="contact"]')?.value || '');
+        formState.targetAccount = String(prevForm.querySelector('input[name="targetAccount"]')?.value || '');
+        const ackEl = prevForm.querySelector('input[name="warrantyAck"]');
+        if (ackEl && selectedVariant && ackEl.dataset.variantId === String(selectedVariant.id)) {
+          formState.warrantyAck = Boolean(ackEl.checked);
+        }
+      }
+
+      const chartPoints = !isInquiry
+        ? buildReferencePriceSeries(activePrice, `${item.slug || item.id}-${selectedVariant ? selectedVariant.id : 0}`, chartRange)
+        : [];
+      let chartSectionHtml = '';
+      if (chartPoints.length >= 2) {
+        const firstP = chartPoints[0];
+        const lastP = chartPoints[chartPoints.length - 1];
+        const diffPct = firstP > 0 ? (((lastP - firstP) / firstP) * 100).toFixed(1) : '0.0';
+        const isDown = Number(diffPct) <= 0;
+        const minHist = Math.min(...chartPoints).toFixed(activePrice < 100 ? 2 : 0);
+        const maxHist = Math.max(...chartPoints).toFixed(activePrice < 100 ? 2 : 0);
+        const avgHist = (chartPoints.reduce((a, b) => a + b, 0) / chartPoints.length).toFixed(activePrice < 100 ? 2 : 0);
+
+        chartSectionHtml = `
+          <div class="chart-section">
+            <div class="chart-head">
+              <div class="chart-title-group">
+                <span class="chart-title">价格行情走势</span>
+                <span class="chart-ref-tag">参考行情</span>
+                <span class="chart-change ${isDown ? 'down' : 'up'}">${isDown ? '↓' : '↑'} ${Math.abs(Number(diffPct))}%</span>
+              </div>
+              <div class="chart-range-tabs">
+                <button type="button" class="cr-btn ${chartRange === '7d' ? 'active' : ''}" data-chart-range="7d">7天</button>
+                <button type="button" class="cr-btn ${chartRange === '30d' ? 'active' : ''}" data-chart-range="30d">30天</button>
+                <button type="button" class="cr-btn ${chartRange === '90d' ? 'active' : ''}" data-chart-range="90d">90天</button>
+              </div>
+            </div>
+            <div class="chart-svg-wrap" id="detailPriceChart"></div>
+            <div class="chart-stats-bar">
+              <span>区间最低 <strong>¥${minHist}</strong></span>
+              <span>区间均价 <strong>¥${avgHist}</strong></span>
+              <span>区间最高 <strong>¥${maxHist}</strong></span>
+            </div>
+          </div>
+        `;
+      }
+
+      let heroPriceNoteHtml = '';
+      if (!isInquiry && item.hasMultiPrices && minVariant) {
+        if (selectedVariant && selectedVariant.id !== minVariant.id && activePrice > minVariant.price) {
+          heroPriceNoteHtml = `<div class="hero-min-note">💡 列表起价 ¥${minVariant.price.toFixed(2)} 对应「${escapeHtml(minVariantName)}」，当前默认选中推荐规格</div>`;
+        } else if (selectedVariant && selectedVariant.id === minVariant.id) {
+          heroPriceNoteHtml = `<div class="hero-min-note">✓ 当前已选本品最低起价规格（共 ${item.variants.length} 档可选）</div>`;
+        }
+      }
+
+      bodyEl.innerHTML = `
+        <div class="detail-hero-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="min-width:0;">
+              <div style="font-size:15.5px;font-weight:800;line-height:1.35;">${escapeHtml(item.title)}</div>
+              <div style="font-size:12px;color:#E2E8F0;margin-top:4px;">${escapeHtml(item.plainDesc)}</div>
+            </div>
+            <div class="hero-price-col">
+              <div class="hero-price-label">${isInquiry ? '报价方式' : '当前已选规格价'}</div>
+              <div style="font-size:20px;font-weight:900;color:#F5A623;white-space:nowrap;">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
+            </div>
+          </div>
+          <div class="detail-badges-wrap">
+            <span class="detail-badge">${escapeHtml(item.usdTier)}</span>
+            <span class="detail-badge">${escapeHtml(activeDelivery)}</span>
+            <span class="detail-badge">${escapeHtml(activeStockInfo.label)}</span>
+            ${activeManualConfirm ? '<span class="detail-badge" style="background:#B45309;">拍前先问现货</span>' : ''}
+          </div>
+          ${heroPriceNoteHtml}
+        </div>
+
+        ${item.variants.length > 0 ? `
+          <div class="form-field">
+            <label>选择具体规格档位（切换即同步价格与合计，并重置确认框）</label>
+            <div class="variants-grid">
+              ${item.variants.map((v, vIdx) => {
+                const isSel = selectedVariant && selectedVariant.id === v.id;
+                const cleanName = cleanVariantDisplayName(v.name);
+                const isLowest = minVariant && v.id === minVariant.id && item.hasMultiPrices;
+                const isRecommended = vIdx === 0 && item.hasMultiPrices && !isLowest;
+                return `
+                  <button type="button" class="variant-opt ${isSel ? 'active' : ''}" data-pick-variant="${v.id}">
+                    <div style="min-width:0;">
+                      <div class="variant-opt-name">
+                        <span>${escapeHtml(cleanName)}</span>
+                        ${isRecommended ? '<span class="variant-tag rec">推荐默认</span>' : ''}
+                        ${isLowest ? '<span class="variant-tag low">最低起价</span>' : ''}
+                      </div>
+                      <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · 余量 ${v.stockCount}</div>
+                    </div>
+                    <div class="variant-opt-price">${v.price > 0 ? `¥${Number(v.price).toFixed(2)}` : '另询'}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${chartSectionHtml}
+
+        <div class="detail-spec-grid">
+          <div class="spec-cell">
+            <div class="spec-cell-label">Codex / 写代码支持</div>
+            <div class="spec-cell-val">
+              ${escapeHtml(activeCodex.detail)}
+              <span class="term-inline-hint">“Codex”指 OpenAI 写代码插件，日常聊天不用管</span>
+            </div>
+          </div>
+          ${showAgSpec ? `
+            <div class="spec-cell">
+              <div class="spec-cell-label">反重力 (Antigravity)</div>
+              <div class="spec-cell-val">
+                ${escapeHtml(activeAg.detail)}
+                <span class="term-inline-hint">Google 桌面编程工具，普通网页版不含</span>
+              </div>
+            </div>
+          ` : ''}
+          <div class="spec-cell">
+            <div class="spec-cell-label">质保期限与范围</div>
+            <div class="spec-cell-val">
+              ${escapeHtml(activeWarrantyDesc)}
+              <span class="term-inline-hint">${escapeHtml(getWarrantyInlineHint(activeWarrantyDesc))}</span>
+            </div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-cell-label">交付方式与库存</div>
+            <div class="spec-cell-val">
+              ${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}
+              <span class="term-inline-hint">${escapeHtml(getDeliveryInlineHint(activeDelivery))}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glossary-box">
+          <button type="button" class="glossary-toggle-btn" id="toggleGlossaryBtn" aria-expanded="${glossaryExpanded ? 'true' : 'false'}">
+            <span>💡 分不清「成品号 / 代充 / 双保 / 首登」？</span>
+            <span class="glossary-toggle-pill">${glossaryExpanded ? '收起对照 ▴' : '展开对照 ▾'}</span>
+          </button>
+          <div class="glossary-body ${glossaryExpanded ? '' : 'hidden'}" id="glossaryCompareBody">
+            <div class="glossary-compare-grid">
+              <div class="glossary-col">
+                <h6>交付方式对照</h6>
+                <div><strong>成品号</strong>：给你全新账号密码直接登录，独立隔离、不用交自己邮箱。</div>
+                <div style="margin-top:4px;"><strong>本人号代充</strong>：充到你平时在用的账号，保留聊天记录（通常需旧会员已到期）。</div>
+              </div>
+              <div class="glossary-col">
+                <h6>保障方式对照</h6>
+                <div><strong>双保</strong>：质保期内非违规操作导致的会员失效或封号，均按规则售后处理。</div>
+                <div style="margin-top:4px;"><strong>仅首登 / 仅保会员</strong>：仅保首次成功登录或仅保会员不掉，官方风控封号不保。</div>
+              </div>
+            </div>
+            <div class="glossary-rule-note">
+              ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；当前规格实际支持的交付方式、编程工具权限、保障天数与赔付边界，均以上方各格及「边界与限制说明」为准。
+            </div>
+          </div>
+        </div>
+
+        ${item.limitation ? `
+          <div class="detail-block">
+            <h5>边界与限制说明</h5>
+            <div>${escapeHtml(item.limitation)}</div>
+          </div>
+        ` : ''}
+
+        ${isInquiry ? `
+          <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+            <h5>人工确认档位</h5>
+            <div>当前档位暂无固定现货价，请通过「资源广场」提交需求或联系人工核实最新现货与报价。</div>
+          </div>
+        ` : `
+          <form id="orderSubmitForm">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label>购买数量</label>
+                <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
+              </div>
+              <div class="form-field">
+                <label>联系微信 / 邮箱（必填）</label>
+                <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
+              <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
+            </div>
+
+            <label class="ack-box">
+              <input type="checkbox" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} required />
+              <span>我已阅读并确认本规格的<strong>交付方式、写代码/反重力边界与质保限制</strong>（非质保情况不赔）。</span>
+            </label>
+          </form>
+        `}
+      `;
+
+      const glossaryBtn = document.getElementById('toggleGlossaryBtn');
+      if (glossaryBtn) {
+        glossaryBtn.addEventListener('click', () => {
+          glossaryExpanded = !glossaryExpanded;
+          const gBody = document.getElementById('glossaryCompareBody');
+          if (gBody) gBody.classList.toggle('hidden', !glossaryExpanded);
+          glossaryBtn.setAttribute('aria-expanded', glossaryExpanded ? 'true' : 'false');
+          const pill = glossaryBtn.querySelector('.glossary-toggle-pill');
+          if (pill) pill.textContent = glossaryExpanded ? '收起对照 ▴' : '展开对照 ▾';
+        });
+      }
+
+      bodyEl.querySelectorAll('[data-pick-variant]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vid = Number(btn.dataset.pickVariant);
+          if (!selectedVariant || selectedVariant.id !== vid) {
+            selectedVariant = item.variants.find((v) => v.id === vid) || selectedVariant;
+            // P1: 切换子规格时强制重置清空 warrantyAck，防沿用旧规格确认
+            formState.warrantyAck = false;
+            renderDetailContent();
+          }
+        });
+      });
+
+      if (chartPoints.length >= 2) {
+        renderPriceChartSVG(document.getElementById('detailPriceChart'), chartPoints, chartRange);
+        bodyEl.querySelectorAll('[data-chart-range]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextRange = btn.dataset.chartRange;
+            if (nextRange && nextRange !== chartRange) {
+              chartRange = nextRange;
+              renderDetailContent();
+            }
+          });
+        });
+      }
+
+      footerEl.classList.remove('hidden');
+      if (isInquiry) {
+        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
+      } else if (!activeStockInfo.canOrder) {
+        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
+      } else {
+        const initTotal = (activePrice * formState.qty).toFixed(2);
+        const unitStr = Number(activePrice).toFixed(2);
+        footerEl.innerHTML = `
+          <div style="flex:1;min-width:0;">
+            <div id="orderFooterUnitLine" style="font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(activeVariantCleanName)} · ¥${unitStr} × <span id="orderQtySpan">${formState.qty}</span>
+            </div>
+            <div class="text-gold" style="font-size:17.5px;font-weight:900;">合计应付 ¥<span id="orderTotalSpan">${initTotal}</span></div>
+          </div>
+          <button type="button" class="btn-gold" style="flex:1.05;" id="fixedSubmitOrderBtn">演示提交（未开放付款）</button>
+        `;
+      }
+
+      const form = document.getElementById('orderSubmitForm');
+      const submitBtn = document.getElementById('fixedSubmitOrderBtn');
+      const qtyInput = form?.querySelector('input[name="qty"]');
+      const totalSpan = document.getElementById('orderTotalSpan');
+      const qtySpan = document.getElementById('orderQtySpan');
+      if (qtyInput && totalSpan) {
+        qtyInput.addEventListener('input', () => {
+          const q = Math.max(1, Number(qtyInput.value || 1));
+          if (qtySpan) qtySpan.textContent = String(q);
+          totalSpan.textContent = (activePrice * q).toFixed(2);
+        });
+      }
+
+      if (form && submitBtn) {
+        const doSubmit = async () => {
+          setInlineError(form, '演示预览模式：已禁用真实下单与付款，不写入数据库或收款通道。');
+          showToast('演示预览模式：已禁用真实下单与付款');
+          return;
+          setInlineError(form, '');
+          const fd = new FormData(form);
+          const qty = Math.max(1, Number(fd.get('qty') || 1));
+          const targetAccount = String(fd.get('targetAccount') || '').trim();
+          const contact = String(fd.get('contact') || '').trim();
+          const warrantyAck = Boolean(form.querySelector('input[name="warrantyAck"]')?.checked);
+
+          if (!contact) {
+            setInlineError(form, '请填写联系微信或邮箱');
+            return;
+          }
+          if (activeRequiresTarget && !targetAccount) {
+            setInlineError(form, '该规格为本人号代充/服务，必须填写目标账号（请勿填密码）');
+            return;
+          }
+          if (!warrantyAck) {
+            setInlineError(form, '请先勾选确认已阅读质保与交付边界');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          try {
+            const data = await apiFetch('/api/orders', {
+              method: 'POST',
+              body: {
+                productId: item.id,
+                variantId: selectedVariant ? selectedVariant.id : null,
+                qty,
+                targetAccount,
+                contact,
+                warrantyAck: true
+              }
+            });
+            const order = normalizeOrder(data.order || data);
+            showToast('订单已生成，请选择支付方式');
+            await loadOrders();
+            openConfirmPaySheet(order, !state.user);
+          } catch (err) {
+            setInlineError(form, err.message);
+          } finally {
+            submitBtn.disabled = false;
+          }
+        };
+
+        submitBtn.addEventListener('click', doSubmit);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          doSubmit();
+        });
+      }
+    };
+
+    renderDetailContent();
+  }
+
+  function openConfirmPaySheet(order, isGuestOrder = false) {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    const isDemoEnv = state.health.demoMode;
+    let payChannel = 'wechat';
+    let userEditedPayNote = false;
+    let customPayNote = '';
+
+    titleEl.textContent = isDemoEnv ? '选择支付方式 · 演示核款' : '选择支付方式与付款指引';
+
+    const makeDefaultNote = (ch) => {
+      const name = ch === 'alipay' ? '支付宝' : '微信支付';
+      return isDemoEnv ? `${name}演示快捷核款` : `${name}已付，请核款`;
+    };
+
+    const renderPayBody = () => {
+      const channelName = payChannel === 'alipay' ? '支付宝' : '微信支付';
+      const payUrl = payChannel === 'alipay' ? state.health.alipayUrl : state.health.wechatPayUrl;
+      const defaultNote = userEditedPayNote ? customPayNote : makeDefaultNote(payChannel);
+
+      bodyEl.innerHTML = `
+        <div class="detail-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <span>订单号：<strong>${escapeHtml(order.orderNo)}</strong></span>
+            <button type="button" class="btn-sm btn-sm-outline" style="min-height:28px;padding:2px 9px;font-size:11px;" id="copyOrderNoBtn">复制订单号</button>
+          </div>
+          <div>配置：${escapeHtml(order.productTitle)}${order.variantName ? `（${escapeHtml(order.variantName)}）` : ''} × ${order.qty}</div>
+          <div>应付金额：<strong class="text-gold" style="font-size:16px;">¥${order.totalPrice.toFixed(2)}</strong></div>
+          ${order.targetAccount ? `<div>目标账号：${escapeHtml(order.targetAccount)}</div>` : ''}
+          ${isGuestOrder || !state.user ? `<div style="margin-top:5px;font-size:11.5px;color:#1D4ED8;">💡 游客免登订单已自动保存在本机「订单」页，请保存好订单号，随时可凭订单号 + 联系方式找回。</div>` : ''}
+        </div>
+
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">选择支付方式</div>
+        <div class="pay-methods">
+          <button type="button" class="pay-opt ${payChannel === 'wechat' ? 'active' : ''}" data-pay-channel="wechat">
+            <span class="pay-opt-left">
+              <span class="pay-ico wx">微</span>
+              <span>微信支付</span>
+            </span>
+            <span class="pay-radio"></span>
+          </button>
+          <button type="button" class="pay-opt ${payChannel === 'alipay' ? 'active' : ''}" data-pay-channel="alipay">
+            <span class="pay-opt-left">
+              <span class="pay-ico ali">支</span>
+              <span>支付宝</span>
+            </span>
+            <span class="pay-radio"></span>
+          </button>
+        </div>
+
+        <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+          <h5>${isDemoEnv ? '🧪 演示模式说明' : `💳 ${channelName}付款与核款指引（预计 5~15 分钟）`}</h5>
+          <div>${isDemoEnv
+            ? '当前服务处于 <strong>DEMO_MODE=1 演示模式</strong>：点击提交后将标记为演示单并立即出库。'
+            : `<strong>收款 / 联系站长：</strong>${escapeHtml(state.health.payContact)}<br/>转账请备注订单号 <strong>${escapeHtml(order.orderNo)}</strong>，提交核对后预计 5~15 分钟完成核款。`
+          }</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+            ${payUrl ? `<a href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="btn-sm btn-sm-primary">前往${channelName}付款 ↗</a>` : ''}
+            ${!isDemoEnv ? `<button type="button" class="btn-sm btn-sm-outline" id="copyPayContactBtn">复制收款联系指引</button>` : ''}
+          </div>
+        </div>
+
+        <form id="confirmPayForm">
+          <div class="form-field">
+            <label>转账备注 / 付款说明（如：${channelName}已付，备注昵称/尾号）</label>
+            <input type="text" class="form-input" name="payNote" value="${escapeHtml(defaultNote)}" required />
+          </div>
+          <button type="submit" class="btn-gold">${isDemoEnv ? `使用${channelName}演示确认` : '我已付款，提交核对'}</button>
+        </form>
+      `;
+
+      bodyEl.querySelectorAll('[data-pay-channel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          payChannel = btn.dataset.payChannel;
+          renderPayBody();
+        });
+      });
+
+      const copyNoBtn = document.getElementById('copyOrderNoBtn');
+      if (copyNoBtn) {
+        copyNoBtn.addEventListener('click', () => copyText(order.orderNo, '订单号已复制'));
+      }
+      const copyContactBtn = document.getElementById('copyPayContactBtn');
+      if (copyContactBtn) {
+        copyContactBtn.addEventListener('click', () => copyText(state.health.payContact, '已复制收款联系指引'));
+      }
+
+      const form = document.getElementById('confirmPayForm');
+      const noteInput = form.querySelector('input[name="payNote"]');
+      if (noteInput) {
+        noteInput.addEventListener('input', () => {
+          const val = noteInput.value;
+          const isAutoDefault = val === makeDefaultNote('wechat') || val === makeDefaultNote('alipay');
+          userEditedPayNote = !isAutoDefault;
+          customPayNote = val;
+        });
+      }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setInlineError(form, '');
+        const payNote = String(new FormData(form).get('payNote') || '').trim();
+        try {
+          const data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/confirm-pay`, {
+            method: 'POST',
+            body: { payNote, payChannel }
+          });
+          const updated = normalizeOrder(data.order || data);
+          await Promise.all([loadOrders(), loadProducts()]);
+          renderPayResultSheet(updated);
+        } catch (err) {
+          setInlineError(form, err.message);
+        }
+      });
+    };
+
+    renderPayBody();
+    openSheet('genericSheet');
+  }
+
+  function renderPayResultSheet(order) {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    const hasCred = Boolean(order.deliveryPayload);
+    const isAwaiting = order.statusRaw === 'awaiting_verify';
+
+    titleEl.textContent = hasCred
+      ? '已出库交付凭证'
+      : isAwaiting
+      ? '已提交付款说明'
+      : '已确认 · 等待人工履约';
+
+    bodyEl.innerHTML = `
+      <div class="detail-block" style="background:${hasCred ? '#ECFDF5' : isAwaiting ? '#FFFBEB' : '#EFF6FF'};border-color:${hasCred ? '#A7F3D0' : isAwaiting ? '#FDE68A' : '#BFDBFE'};color:#18202C;">
+        <h5>${hasCred ? '✅ 已发放交付凭证' : isAwaiting ? '🕒 等待管理员核款' : '⏳ 已核款，等待人工履约'}</h5>
+        <div>当前状态：<strong>${escapeHtml(order.statusLabel)}</strong></div>
+        <div>订单号：${escapeHtml(order.orderNo)}</div>
+      </div>
+      ${hasCred ? `
+        <div class="cred-box">
+          <div class="cred-head">
+            <span>交付凭证</span>
+            <button type="button" class="btn-sm btn-sm-primary" id="copyPayCredBtn">一键复制凭证</button>
+          </div>
+          <div class="cred-line">${escapeHtml(order.deliveryPayload)}</div>
+        </div>
+      ` : ''}
+      <button type="button" class="btn-primary" style="width:100%" id="goOrdersTabAfterPayBtn">前往「订单」页查看进度</button>
+    `;
+    openSheet('genericSheet');
+
+    const copyBtn = document.getElementById('copyPayCredBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => copyText(order.deliveryPayload, '凭证已复制'));
+    }
+    const goBtn = document.getElementById('goOrdersTabAfterPayBtn');
+    if (goBtn) {
+      goBtn.addEventListener('click', () => {
+        closeAllSheets();
+        switchTab('orders');
+      });
+    }
+  }
+
+  /* ==================== TAB 2: 资源广场 ==================== */
+  async function loadResources() {
+    const params = new URLSearchParams();
+    if (state.resourceCategory !== 'all') params.set('category', state.resourceCategory);
+    if (state.filters.q.trim() && state.activeTab === 'resources') {
+      params.set('q', state.filters.q.trim());
+    }
+    try {
+      const data = await apiFetch(`/api/resources?${params.toString()}`, { method: 'GET' });
+      const items = Array.isArray(data.items) ? data.items : [];
+      state.resources = items.map(normalizeResource);
+      renderResourceCategories();
+      if (state.resourceMode === 'public') renderResourcesGrid();
+    } catch (err) {
+      if (state.resourceMode === 'public') {
+        document.getElementById('resourceGrid').innerHTML = `
+          <div class="empty-state">加载资源失败：${escapeHtml(err.message)}</div>
+        `;
+      }
+    }
+  }
+
+  async function loadMyResources() {
+    if (!state.user) {
+      state.mySubmissions = [];
+      state.myClaims = [];
+      if (state.resourceMode === 'mine') renderResourcesGrid();
+      return;
+    }
+    try {
+      const data = await apiFetch('/api/resources/mine', { method: 'GET' });
+      state.mySubmissions = (Array.isArray(data.submissions) ? data.submissions : []).map(normalizeResource);
+      state.myClaims = (Array.isArray(data.claims) ? data.claims : []).map(normalizeResource);
+      if (state.resourceMode === 'mine') renderResourcesGrid();
+      renderProfileTab();
+    } catch (_e) {
+      // ignore
+    }
+  }
+
+  function renderResourceCategories() {
+    const box = document.getElementById('resourceCatPills');
+    if (!box) return;
+    const cats = new Set(['all']);
+    state.resources.forEach((r) => {
+      if (r.category) cats.add(r.category);
+    });
+    box.innerHTML = Array.from(cats).map((c) => `
+      <button type="button" class="filter-pill ${state.resourceCategory === c ? 'active' : ''}" data-rcat="${escapeHtml(c)}">
+        ${c === 'all' ? '全部分类' : escapeHtml(c)}
+      </button>
+    `).join('');
+
+    box.querySelectorAll('[data-rcat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.resourceCategory = btn.dataset.rcat;
+        loadResources();
+      });
+    });
+  }
+
+  function renderResourcesGrid() {
+    const grid = document.getElementById('resourceGrid');
+    if (!grid) return;
+
+    if (state.resourceMode === 'mine') {
+      if (!state.user) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="es-icon">🔐</div>
+            <div>登录后可查看你的投稿审核进度与已领取资源</div>
+            <button type="button" class="btn-sm btn-sm-primary" style="margin-top:10px" id="resMineLoginBtn">立即登录 / 注册</button>
+          </div>
+        `;
+        document.getElementById('resMineLoginBtn').addEventListener('click', () => openAuthModal('login'));
+        return;
+      }
+
+      const subCards = state.mySubmissions.map((r) => {
+        const stMap = {
+          pending: { label: '待审核', cls: 'pending' },
+          approved: { label: '已通过', cls: 'delivered' },
+          rejected: { label: '已驳回', cls: 'aftersale' }
+        };
+        const st = stMap[r.status] || { label: r.status, cls: 'pending' };
+        return `
+          <div class="resource-card">
+            <div class="rc-head">
+              <span class="rc-cat">投稿 · ${escapeHtml(r.category)}</span>
+              <span class="oc-status ${st.cls}">${escapeHtml(st.label)}</span>
+            </div>
+            <div class="rc-title">${escapeHtml(r.title)}</div>
+            <div class="rc-summary">${escapeHtml(r.summary)}</div>
+            ${r.status === 'rejected' && r.rejectReason ? `
+              <div class="detail-block" style="margin:0;background:#FEF2F2;border-color:#FECACA;color:#B91C1C;">
+                <strong>驳回原因：</strong>${escapeHtml(r.rejectReason)}
+              </div>
+            ` : ''}
+            <div class="rc-foot">
+              <span>提交：${formatTime(r.createdAt)}</span>
+              <span>状态：${escapeHtml(st.label)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const claimCards = state.myClaims.map((r) => `
+        <div class="resource-card">
+          <div class="rc-head">
+            <span class="rc-cat">已领取 · ${escapeHtml(r.category)}</span>
+            <span class="rc-claimed-tag">已解锁正文</span>
+          </div>
+          <div class="rc-title">${escapeHtml(r.title)}</div>
+          <div class="rc-summary">${escapeHtml(r.summary)}</div>
+          <div class="rc-foot">
+            <span>已领取 ${r.claimCount} 次</span>
+            <button type="button" class="btn-sm btn-sm-primary" data-open-claimed="${escapeHtml(r.id)}">查看正文与提取码</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (!subCards && !claimCards) {
+        grid.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><div>你还没有投稿或领取记录</div></div>';
+        return;
+      }
+
+      grid.innerHTML = subCards + claimCards;
+      grid.querySelectorAll('[data-open-claimed]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.myClaims.find((x) => String(x.id) === String(btn.dataset.openClaimed));
+          if (item) openResourceDetailModal(item);
+        });
+      });
+      return;
+    }
+
+    let list = [...state.resources];
+    if (state.filters.q.trim() && state.activeTab === 'resources') {
+      const kw = state.filters.q.trim().toLowerCase();
+      list = list.filter((r) => `${r.title} ${r.summary} ${r.category}`.toLowerCase().includes(kw));
+    }
+
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="es-icon">📚</div><div>暂无匹配的公开资源</div></div>';
+      return;
+    }
+
+    grid.innerHTML = list.map((r) => `
+      <div class="resource-card">
+        <div class="rc-head">
+          <span class="rc-cat">${escapeHtml(r.category)}</span>
+          ${r.claimedByMe ? '<span class="rc-claimed-tag">✓ 已领取</span>' : `<span class="text-muted" style="font-size:11.5px;">${escapeHtml(r.authorName)}</span>`}
+        </div>
+        <div class="rc-title">${escapeHtml(r.title)}</div>
+        <div class="rc-summary">${escapeHtml(r.summary)}</div>
+        <div class="rc-foot">
+          <span>已领取 ${r.claimCount} 次</span>
+          <button type="button" class="btn-sm ${r.claimedByMe ? 'btn-sm-outline' : 'btn-sm-primary'}" data-res-id="${escapeHtml(r.id)}">
+            ${r.claimedByMe ? '查看正文/提取码' : '一键领取'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('[data-res-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const resItem = state.resources.find((x) => String(x.id) === String(btn.dataset.resId));
+        if (resItem) openResourceDetailModal(resItem);
+      });
+    });
+  }
+
+  function openResourceDetailModal(resItem) {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    titleEl.textContent = resItem.title;
+
+    const renderBody = (item) => {
+      const canReadFull = item.claimedByMe || item.content !== null;
+      bodyEl.innerHTML = `
+        <div class="detail-block">
+          <div style="margin-bottom:6px;">
+            <span class="rc-cat">${escapeHtml(item.category)}</span>
+            <span class="text-muted" style="font-size:11.5px;margin-left:6px;">来源：${escapeHtml(item.authorName)} · 已领取 ${item.claimCount} 次</span>
+          </div>
+          <div>${escapeHtml(item.summary)}</div>
+        </div>
+        ${canReadFull ? `
+          <div class="detail-block" style="background:#FFFFFF;">
+            <h5>完整正文</h5>
+            <div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(item.content || '详见下方提取信息')}</div>
+          </div>
+          <div class="cred-box">
+            <div class="cred-head">
+              <span>提取码 / 专属指引</span>
+              <button type="button" class="btn-sm btn-sm-primary" id="copyResourceExtractBtn">一键复制</button>
+            </div>
+            <div class="cred-line">${escapeHtml(item.extractInfo || '已解锁完整内容')}</div>
+          </div>
+        ` : `
+          <div class="detail-block">
+            <h5>领取后解锁完整内容</h5>
+            <div>未领取前仅展示标题与摘要；点击下方「一键免费领取」后立即展示完整正文与提取码，并记入你的领取记录。</div>
+          </div>
+          <button type="button" class="btn-gold" id="claimResourceBtn">一键免费领取并查看正文</button>
+        `}
+      `;
+
+      const copyBtn = document.getElementById('copyResourceExtractBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyText(item.extractInfo || item.content, '已复制提取信息'));
+      }
+
+      const claimBtn = document.getElementById('claimResourceBtn');
+      if (claimBtn) {
+        claimBtn.addEventListener('click', async () => {
+          showToast('演示预览模式：仅展示公开简介，已禁用真实领取');
+          return;
+          if (!state.user) {
+            showToast('请先登录后领取资源');
+            openAuthModal('login', () => openResourceDetailModal(item));
+            return;
+          }
+          try {
+            const data = await apiFetch(`/api/resources/${encodeURIComponent(item.id)}/claim`, { method: 'POST' });
+            const claimed = normalizeResource(data.resource || item);
+            claimed.claimedByMe = true;
+            claimed.extractInfo = data.extract_info ?? claimed.extractInfo;
+            showToast('领取成功，已解锁正文');
+            await Promise.all([loadResources(), loadMyResources()]);
+            renderBody(claimed);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      }
+    };
+
+    renderBody(resItem);
+    openSheet('genericSheet');
+  }
+
+  function openSubmitResourceModal() {
+    if (!state.user) {
+      showToast('请先登录后再投稿');
+      openAuthModal('login', openSubmitResourceModal);
+      return;
+    }
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    titleEl.textContent = '我要投稿 / 提交资源需求';
+    bodyEl.innerHTML = `
+      <form id="submitResourceForm">
+        <div class="form-field">
+          <label>标题</label>
+          <input type="text" class="form-input" name="title" placeholder="例如：Codex CLI 配置避坑指南 或 某工具需求" required />
+        </div>
+        <div class="form-field">
+          <label>分类</label>
+          <select class="form-select" name="category">
+            <option value="配置教程">配置教程</option>
+            <option value="避坑指南">避坑指南</option>
+            <option value="账号工具">账号工具</option>
+            <option value="需求征集">需求征集</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>一句话摘要（公开展示）</label>
+          <input type="text" class="form-input" name="summary" placeholder="简要说明内容价值或需求场景" required />
+        </div>
+        <div class="form-field">
+          <label>详细正文（领取后展示）</label>
+          <textarea class="form-textarea" name="content" placeholder="填写详细教程步骤、配置说明或资源需求" required></textarea>
+        </div>
+        <div class="form-field">
+          <label>提取码 / 附加联系方式（领取后可见，选填）</label>
+          <input type="text" class="form-input" name="extractInfo" placeholder="例如：提取步骤说明或联系备注" />
+        </div>
+        <button type="submit" class="btn-gold">提交审核（审核通过后公开展示）</button>
+      </form>
+    `;
+    openSheet('genericSheet');
+
+    const form = document.getElementById('submitResourceForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setInlineError(form, '');
+      const fd = new FormData(form);
+      try {
+        await apiFetch('/api/resources/submit', {
+          method: 'POST',
+          body: {
+            title: String(fd.get('title') || '').trim(),
+            category: String(fd.get('category') || '').trim(),
+            summary: String(fd.get('summary') || '').trim(),
+            content: String(fd.get('content') || '').trim(),
+            extractInfo: String(fd.get('extractInfo') || '').trim()
+          }
+        });
+        closeAllSheets();
+        showToast('投稿已提交，可在「我的投稿」查看审核结果');
+        state.resourceMode = 'mine';
+        document.querySelectorAll('.rm-tab').forEach((t) => t.classList.toggle('active', t.dataset.rmode === 'mine'));
+        await loadMyResources();
+        renderResourcesGrid();
+      } catch (err) {
+        setInlineError(form, err.message);
+      }
+    });
+  }
+
+  /* ==================== TAB 3: 订单页（支持游客免登查单） ==================== */
+  async function loadOrders() {
+    try {
+      const data = await apiFetch('/api/orders', { method: 'GET' });
+      const items = Array.isArray(data.items) ? data.items : [];
+      state.orders = items.map(normalizeOrder);
+      updateOrdersBadge();
+      renderOrdersTab();
+    } catch (err) {
+      if (err.status === 401) {
+        state.orders = [];
+        updateOrdersBadge();
+        renderOrdersTab();
+        return;
+      }
+      document.getElementById('ordersContainer').innerHTML = `<div class="empty-state">加载订单失败：${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function openOrderLookupModal() {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    titleEl.textContent = '订单号 + 联系方式查单';
+    bodyEl.innerHTML = `
+      <form id="orderLookupForm">
+        <div class="detail-block">
+          换设备或清理缓存后，输入下单时的<strong>订单号</strong>与预留的<strong>联系微信/邮箱</strong>即可找回并同步到本机订单页。
+        </div>
+        <div class="form-field">
+          <label>订单号（必填）</label>
+          <input type="text" class="form-input" name="orderNo" placeholder="例如：AB-20270101-XXXXXX" required />
+        </div>
+        <div class="form-field">
+          <label>下单预留联系方式（必填）</label>
+          <input type="text" class="form-input" name="contact" placeholder="微信号或邮箱" required />
+        </div>
+        <button type="submit" class="btn-gold">立即查单并同步到本机</button>
+      </form>
+    `;
+    openSheet('genericSheet');
+
+    const form = document.getElementById('orderLookupForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setInlineError(form, '');
+      const fd = new FormData(form);
+      try {
+        await apiFetch('/api/orders/lookup', {
+          method: 'POST',
+          body: {
+            orderNo: String(fd.get('orderNo') || '').trim(),
+            contact: String(fd.get('contact') || '').trim()
+          }
+        });
+        closeAllSheets();
+        showToast('查单成功，已同步到本机订单页');
+        await loadOrders();
+      } catch (err) {
+        setInlineError(form, err.message);
+      }
+    });
+  }
+
+  function updateOrdersBadge() {
+    const badge = document.getElementById('ordersTabBadge');
+    if (!badge) return;
+    const pendingCount = state.orders.filter((o) => o.statusBucket === 'pending' || o.statusBucket === 'processing').length;
+    badge.textContent = String(pendingCount);
+    badge.classList.toggle('hidden', pendingCount === 0);
+  }
+
+  function renderOrdersTab() {
+    const container = document.getElementById('ordersContainer');
+    if (!container) return;
+
+    const guestHintHtml = !state.user ? `
+      <div class="guest-sync-bar" style="grid-column:1 / -1;margin:0;">
+        <span>游客免登订单已保存在本机 · 登录账号可跨设备永久同步</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm btn-sm-outline" style="min-height:28px;padding:2px 9px;font-size:11.5px;" id="guestLookupInlineBtn">凭单号查单</button>
+          <button type="button" class="btn-sm btn-sm-primary" style="min-height:28px;padding:2px 9px;font-size:11.5px;" id="guestLoginInlineBtn">登录同步</button>
+        </div>
+      </div>
+    ` : '';
+
+    let list = [...state.orders];
+    if (state.orderStatusTab !== 'all') {
+      list = list.filter((o) => o.statusBucket === state.orderStatusTab);
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        ${guestHintHtml}
+        <div class="empty-state">
+          <div class="es-icon">📦</div>
+          <div>${!state.user ? '本机暂无游客订单，可直接免登下单或凭订单号找回' : '该状态下暂无订单'}</div>
+          <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm btn-sm-primary" id="goMarketFromOrdersBtn">去市场选购</button>
+            <button type="button" class="btn-sm btn-sm-outline" id="emptyLookupOrderBtn">凭订单号查单</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('goMarketFromOrdersBtn')?.addEventListener('click', () => switchTab('market'));
+      document.getElementById('emptyLookupOrderBtn')?.addEventListener('click', openOrderLookupModal);
+      document.getElementById('guestLookupInlineBtn')?.addEventListener('click', openOrderLookupModal);
+      document.getElementById('guestLoginInlineBtn')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
+
+    container.innerHTML = guestHintHtml + list.map((o) => {
+      const revealed = state.revealedOrderIds.has(String(o.id));
+      const maskedText = o.deliveryPayload ? '••••••••••••••••••••••••••••（点击显示明文）' : '';
+      const canPay = o.statusRaw === 'pending_pay';
+      const canCancel = o.statusRaw === 'pending_pay';
+      const isAwaitingVerify = o.statusRaw === 'awaiting_verify';
+      const isDelivered = o.statusRaw === 'delivered';
+      const canAftersale = ['paid_processing', 'delivered', 'resolved'].includes(o.statusRaw);
+      const evExpanded = state.expandedOrderEvents.has(String(o.id));
+      const visibleEvents = evExpanded ? o.events : o.events.slice(-4);
+
+      return `
+        <div class="order-card">
+          <div class="oc-head">
+            <span>${escapeHtml(o.orderNo)} · ${formatTime(o.createdAt)}${o.isDemo ? ' · 演示单' : ''}</span>
+            <span class="oc-status ${o.statusCls}">${escapeHtml(o.statusLabel)}</span>
+          </div>
+          <div class="oc-main">
+            <div>
+              <div class="oc-title">${escapeHtml(o.productTitle)}${o.variantName ? ` · ${escapeHtml(o.variantName)}` : ''}</div>
+              <div class="oc-spec">
+                ${o.usdTier ? `${escapeHtml(o.usdTier)} · ` : ''}${o.deliveryType ? `${escapeHtml(o.deliveryType)} · ` : ''}数量 ${o.qty}
+                ${o.warrantyDesc ? `<br/>质保：${escapeHtml(o.warrantyDesc)}` : ''}
+                ${o.targetAccount ? `<br/>目标账号：${escapeHtml(o.targetAccount)}` : ''}
+                ${o.contact ? `<br/>联系方式：${escapeHtml(o.contact)}` : ''}
+                ${o.payNote ? `<br/>付款备注：${escapeHtml(o.payNote)}` : ''}
+              </div>
+            </div>
+            <div class="oc-price">¥${o.totalPrice.toFixed(2)}</div>
+          </div>
+          ${isAwaitingVerify ? `
+            <div class="detail-block" style="margin-bottom:9px;background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+              <strong>🕒 等待管理员核款（预计 5~15 分钟）</strong><br/>
+              收款核对：${escapeHtml(state.health.payContact)}<br/>
+              <span style="font-size:11.5px;">提示：待付款订单可自助取消；已提交付款说明如需撤单或退款请联系站长处理。</span>
+            </div>
+          ` : ''}
+          ${o.deliveryPayload ? `
+            <div class="cred-box">
+              <div class="cred-head">
+                <span>交付凭证 / 卡密</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-sm btn-sm-outline" data-toggle-cred="${escapeHtml(o.id)}">${revealed ? '隐藏' : '显示明文'}</button>
+                  <button type="button" class="btn-sm btn-sm-primary" data-copy-cred="${escapeHtml(o.id)}">一键复制</button>
+                </div>
+              </div>
+              <div class="cred-line">${escapeHtml(revealed ? o.deliveryPayload : maskedText)}</div>
+              ${isDelivered ? `
+                <div class="cred-guide-steps">
+                  <div><strong>领号 3 步指引：</strong></div>
+                  <div>① 复制上方账号密码 → ② 打开对应官网登录 → ③ 质保期内勿改密码，异常点下方售后</div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+          ${o.aftersaleNote ? `
+            <div class="detail-block" style="margin-bottom:9px;background:#FEF2F2;border-color:#FECACA;color:#991B1B;">
+              <strong>售后说明：</strong>${escapeHtml(o.aftersaleNote)}
+            </div>
+          ` : ''}
+          ${o.events.length > 0 ? `
+            <div class="oc-events">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                <span style="font-weight:700;color:#18202C;">状态与售后记录 (${o.events.length})</span>
+                ${o.events.length > 4 ? `<button type="button" class="btn-sm btn-sm-outline" style="min-height:24px;padding:2px 8px;font-size:11px;" data-toggle-events="${escapeHtml(o.id)}">${evExpanded ? '收起记录' : `展开全部 (${o.events.length})`}</button>` : ''}
+              </div>
+              ${visibleEvents.map((ev) => `
+                <div class="oc-event-item">• ${formatTime(ev.createdAt)} · ${escapeHtml(ev.note || ev.toStatus)}</div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="oc-actions">
+            ${isAwaitingVerify ? `<button type="button" class="btn-sm btn-sm-outline" data-contact-verify="${escapeHtml(o.orderNo)}">联系客服核款</button>` : ''}
+            ${canCancel ? `<button type="button" class="btn-sm btn-sm-outline" data-cancel-order="${escapeHtml(o.id)}">取消订单</button>` : ''}
+            ${canPay ? `<button type="button" class="btn-sm btn-sm-gold" data-pay-order="${escapeHtml(o.id)}">${state.health.demoMode ? '演示核款' : '提交付款说明'}</button>` : ''}
+            ${canAftersale ? `<button type="button" class="btn-sm btn-sm-danger" data-aftersale-order="${escapeHtml(o.id)}">申请质保售后</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-toggle-events]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = String(btn.dataset.toggleEvents);
+        if (state.expandedOrderEvents.has(id)) state.expandedOrderEvents.delete(id);
+        else state.expandedOrderEvents.add(id);
+        renderOrdersTab();
+      });
+    });
+
+    document.getElementById('guestLookupInlineBtn')?.addEventListener('click', openOrderLookupModal);
+    document.getElementById('guestLoginInlineBtn')?.addEventListener('click', () => openAuthModal('login'));
+
+    container.querySelectorAll('[data-contact-verify]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('genericSheetTitle').textContent = '联系站长核款';
+        document.getElementById('genericSheetBody').innerHTML = `
+          <div class="detail-block">
+            <h5>订单号：${escapeHtml(btn.dataset.contactVerify)}</h5>
+            <div>${escapeHtml(state.health.payContact)}</div>
+          </div>
+          <button type="button" class="btn-gold" id="copyOrderVerifyContactBtn">复制联系与订单号</button>
+        `;
+        openSheet('genericSheet');
+        document.getElementById('copyOrderVerifyContactBtn').addEventListener('click', () => {
+          copyText(`${btn.dataset.contactVerify} | ${state.health.payContact}`, '已复制订单号与核款指引');
+        });
+      });
+    });
+
+    container.querySelectorAll('[data-toggle-cred]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = String(btn.dataset.toggleCred);
+        if (state.revealedOrderIds.has(id)) state.revealedOrderIds.delete(id);
+        else state.revealedOrderIds.add(id);
+        renderOrdersTab();
+      });
+    });
+
+    container.querySelectorAll('[data-copy-cred]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const order = state.orders.find((x) => String(x.id) === String(btn.dataset.copyCred));
+        if (order) copyText(order.deliveryPayload, '凭证已复制');
+      });
+    });
+
+    container.querySelectorAll('[data-pay-order]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const order = state.orders.find((x) => String(x.id) === String(btn.dataset.payOrder));
+        if (order) openConfirmPaySheet(order);
+      });
+    });
+
+    container.querySelectorAll('[data-cancel-order]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const oid = btn.dataset.cancelOrder;
+        if (!window.confirm('确认取消该待付款订单？')) return;
+        try {
+          await apiFetch(`/api/orders/${encodeURIComponent(oid)}/cancel`, {
+            method: 'POST',
+            body: { reason: '买家主动取消订单' }
+          });
+          showToast('订单已取消');
+          await loadOrders();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-aftersale-order]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const order = state.orders.find((x) => String(x.id) === String(btn.dataset.aftersaleOrder));
+        if (order) openAftersaleModal(order);
+      });
+    });
+  }
+
+  function openAftersaleModal(order) {
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    titleEl.textContent = `申请质保售后 · ${order.orderNo}`;
+    bodyEl.innerHTML = `
+      <form id="aftersaleForm">
+        <div class="detail-block">
+          <strong>订单商品：</strong>${escapeHtml(order.productTitle)}<br/>
+          请简述遇到的问题（如掉订阅、首登异常等），提交后商家会在后台核验质保边界并处理。
+        </div>
+        <div class="form-field">
+          <label>问题描述（必填）</label>
+          <textarea class="form-textarea" name="note" placeholder="例如：登录后提示订阅失效，请协助核查质保补发" required></textarea>
+        </div>
+        <button type="submit" class="btn-gold">提交质保售后申请</button>
+      </form>
+    `;
+    openSheet('genericSheet');
+
+    const form = document.getElementById('aftersaleForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setInlineError(form, '');
+      const note = String(new FormData(form).get('note') || '').trim();
+      if (!note) return;
+      try {
+        await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/aftersale`, {
+          method: 'POST',
+          body: { note }
+        });
+        closeAllSheets();
+        showToast('售后申请已提交');
+        await loadOrders();
+      } catch (err) {
+        setInlineError(form, err.message);
+      }
+    });
+  }
+
+  /* ==================== TAB 4: 我的 ==================== */
+  function handleWeChatShare() {
+    copyText(window.location.href, '已复制隔离演示链接');
+  }
+
+  function renderProfileTab() {
+    const container = document.getElementById('profileContainer');
+    if (!container) return;
+
+    const wechatCardHtml = `
+      <div class="notice-card-wechat">
+        <h4>📱 微信分享与访问提醒</h4>
+        <p>微信分享请使用部署后的公网 HTTPS 网址链接，不要直接发 .html 文件（本地文件附件在微信内无法连接后端接口与账号登录态）。</p>
+        <button type="button" class="btn-sm btn-sm-outline" id="copyShareUrlBtn">复制微信分享网址</button>
+      </div>
+    `;
+
+    if (!state.user) {
+      container.innerHTML = `
+        <div class="panel-card">
+          <h3 style="margin:0 0 8px;">🛡️ 隔离交互演示模式</h3>
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;margin:0 0 10px;">
+            本页面专为交互评审与手机端预览构建，<strong>全部使用示例数据</strong>，已彻底隔离本地数据库、历史测试订单、账号凭据与商家后台入口。
+          </p>
+          <div style="font-size:12.5px;line-height:1.7;color:var(--text-primary);background:var(--bg-page);padding:10px 12px;border-radius:10px;">
+            <div><strong>✅ 可体验交互：</strong>市场筛选、价格排序、GPT/Gemini/Claude 品牌卡、3 秒测档助手、规格切换与价格联动、公开指南简介预览。</div>
+            <div style="margin-top:4px;"><strong>🚫 已禁用功能：</strong>真实下单、付款转账、账号登录/注册、资源投稿、查单及后台管理入口。</div>
+          </div>
+        </div>
+        ${wechatCardHtml}
+      `;
+    } else {
+      const initials = (state.user.nickname || state.user.username || 'AB').slice(0, 2).toUpperCase();
+      const isAdmin = state.user.role === 'admin';
+      const subHtml = state.mySubmissions.slice(0, 3).map((s) => `
+        <div class="mini-list-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong style="font-size:13px;">${escapeHtml(s.title)}</strong>
+            <span class="oc-status ${s.status === 'approved' ? 'delivered' : s.status === 'rejected' ? 'aftersale' : 'pending'}">
+              ${s.status === 'approved' ? '已通过' : s.status === 'rejected' ? '已驳回' : '待审核'}
+            </span>
+          </div>
+          ${s.status === 'rejected' && s.rejectReason ? `<div class="text-danger" style="font-size:11.5px;margin-top:3px;">驳回原因：${escapeHtml(s.rejectReason)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const claimHtml = state.myClaims.slice(0, 3).map((c) => `
+        <div class="mini-list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:13px;">${escapeHtml(c.title)}</span>
+          <button type="button" class="btn-sm btn-sm-outline" data-profile-claim="${escapeHtml(c.id)}">查看</button>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="profile-hero-card">
+          <div class="phc-top">
+            <div class="profile-avatar">${escapeHtml(initials)}</div>
+            <div class="phc-info">
+              <div class="phc-name">
+                <span>${escapeHtml(state.user.nickname || state.user.username)}</span>
+                <span class="role-chip">${isAdmin ? '管理员' : '注册会员'}</span>
+              </div>
+              <div class="phc-meta">账号：@${escapeHtml(state.user.username)} ${state.user.contact ? `· 联系：${escapeHtml(state.user.contact)}` : ''}</div>
+            </div>
+            <button type="button" class="btn-sm btn-sm-outline" style="color:#FFFFFF;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.24);" id="logoutBtn">退出</button>
+          </div>
+          <div class="phc-stats">
+            <button type="button" class="phc-stat-item" id="profileStatOrders">
+              <strong>${state.orders.length}</strong>
+              <span>我的订单</span>
+            </button>
+            <button type="button" class="phc-stat-item" id="profileStatClaims">
+              <strong>${state.myClaims.length}</strong>
+              <span>已领资源</span>
+            </button>
+            <button type="button" class="phc-stat-item" id="profileStatSubs">
+              <strong>${state.mySubmissions.length}</strong>
+              <span>我的投稿</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-title">
+            <span>我的投稿与领取记录</span>
+            <button type="button" class="btn-sm btn-sm-outline" id="gotoMyResourcesBtn">查看全部</button>
+          </div>
+          ${subHtml || claimHtml
+            ? `${subHtml}${claimHtml}`
+            : '<div class="text-muted" style="font-size:12.5px;">暂无投稿或领取记录，可前往「资源广场」探索或投稿。</div>'
+          }
+        </div>
+
+        ${wechatCardHtml}
+        
+      `;
+
+      document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+      document.getElementById('profileStatOrders').addEventListener('click', () => switchTab('orders'));
+      const goMine = () => {
+        state.resourceMode = 'mine';
+        document.querySelectorAll('.rm-tab').forEach((t) => t.classList.toggle('active', t.dataset.rmode === 'mine'));
+        switchTab('resources');
+      };
+      document.getElementById('profileStatClaims').addEventListener('click', goMine);
+      document.getElementById('profileStatSubs').addEventListener('click', goMine);
+      document.getElementById('gotoMyResourcesBtn').addEventListener('click', goMine);
+
+      container.querySelectorAll('[data-profile-claim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.myClaims.find((x) => String(x.id) === String(btn.dataset.profileClaim));
+          if (item) openResourceDetailModal(item);
+        });
+      });
+    }
+
+    const shareBtn = document.getElementById('copyShareUrlBtn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', handleWeChatShare);
+    }
+  }
+
+  /* ==================== Tab 切换与全局事件绑定 ==================== */
+  function switchTab(tabName) {
+    clearToast();
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-view').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${tabName}`);
+    });
+    document.querySelectorAll('#mainTabbar .tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (tabName === 'resources') {
+      loadResources();
+      if (state.user) loadMyResources();
+      else renderResourcesGrid();
+    } else if (tabName === 'orders') {
+      loadOrders();
+    } else if (tabName === 'profile') {
+      if (state.user) loadMyResources();
+      renderProfileTab();
+    }
+  }
+
+  function bindGlobalEvents() {
+    document.querySelectorAll('#mainTabbar .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('headerUserBtn').addEventListener('click', () => switchTab('profile'));
+
+    const swBtn = document.getElementById('platformSwitcherBtn');
+    const dd = document.getElementById('platformDropdown');
+    swBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !willOpen);
+      swBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!dd.classList.contains('hidden') && !dd.contains(e.target) && !swBtn.contains(e.target)) {
+        dd.classList.add('hidden');
+        swBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const searchInput = document.getElementById('globalSearchInput');
+    const clearBtn = document.getElementById('searchClearBtn');
+    searchInput.addEventListener('input', () => {
+      state.filters.q = searchInput.value;
+      clearBtn.classList.toggle('hidden', !searchInput.value);
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        if (state.activeTab === 'resources') renderResourcesGrid();
+        else loadProducts();
+      }, 220);
+    });
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.filters.q = '';
+      clearBtn.classList.add('hidden');
+      if (state.activeTab === 'resources') renderResourcesGrid();
+      else loadProducts();
+    });
+
+    // 1 排横向快捷分类胶囊
+    document.querySelectorAll('#quickCatsRow .qc-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.quickPill;
+        state.filters.quickPill = key;
+        if (key === 'all') {
+          state.filters.category = 'all';
+          state.filters.delivery = 'all';
+          state.filters.feature = '';
+          selectCategory('all');
+          return;
+        }
+        if (key === 'tools') {
+          state.filters.delivery = 'all';
+          state.filters.feature = '';
+          selectCategory('tools');
+          return;
+        }
+        state.filters.category = 'all';
+        if (key === 'topup') {
+          state.filters.delivery = 'topup';
+          state.filters.feature = '';
+        } else {
+          state.filters.delivery = 'all';
+          state.filters.feature = key;
+        }
+        selectCategory('all');
+      });
+    });
+
+    document.querySelectorAll('#marketFilterBar .sf-item[data-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sort = btn.dataset.sort;
+        if (sort === 'price') {
+          if (state.filters.sort === 'price') {
+            state.filters.priceDir = state.filters.priceDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.filters.sort = 'price';
+            state.filters.priceDir = 'asc';
+          }
+          document.getElementById('priceSortArrows').textContent = state.filters.priceDir === 'asc' ? '↑' : '↓';
+        } else {
+          state.filters.sort = sort;
+          document.getElementById('priceSortArrows').textContent = '↕';
+        }
+        document.querySelectorAll('#marketFilterBar .sf-item[data-sort]').forEach((x) => {
+          x.classList.toggle('active', x.dataset.sort === state.filters.sort);
+        });
+        loadProducts();
+      });
+    });
+
+    document.getElementById('openFilterBtn').addEventListener('click', openFilterDrawer);
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      closeAllSheets();
+      resetAllFilters();
+    });
+    document.getElementById('applyFiltersBtn').addEventListener('click', () => {
+      if (state.draftFilters) {
+        state.filters.category = state.draftFilters.category;
+        state.filters.delivery = state.draftFilters.delivery;
+        state.filters.feature = state.draftFilters.feature;
+        state.filters.quickPill = 'all';
+      }
+      closeAllSheets();
+      selectCategory(state.filters.category);
+    });
+
+    const openBeginnerPicker = () => {
+      if (window.AIBuffFunWidgets && typeof window.AIBuffFunWidgets.openPicker === 'function') {
+        window.AIBuffFunWidgets.openPicker();
+      } else {
+        showToast('选档助手加载中，请稍候再试');
+      }
+    };
+    document.getElementById('marketTickerBtn').addEventListener('click', openBeginnerPicker);
+    document.getElementById('openPickerBtn').addEventListener('click', openBeginnerPicker);
+
+    document.querySelectorAll('.rm-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.resourceMode = btn.dataset.rmode;
+        document.querySelectorAll('.rm-tab').forEach((x) => x.classList.toggle('active', x === btn));
+        if (state.resourceMode === 'mine' && state.user) loadMyResources();
+        renderResourcesGrid();
+      });
+    });
+    document.getElementById('openSubmitResourceBtn').addEventListener('click', () => showToast('演示预览模式：已禁用投稿功能'));
+
+    document.querySelectorAll('#orderStatusTabs .ot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.orderStatusTab = btn.dataset.ostatus;
+        document.querySelectorAll('#orderStatusTabs .ot-btn').forEach((x) => x.classList.toggle('active', x === btn));
+        renderOrdersTab();
+      });
+    });
+    document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
+    document.getElementById('openLookupOrderBtn').addEventListener('click', () => showToast('演示预览模式：已禁用真实查单'));
+
+    document.getElementById('sheetBackdrop').addEventListener('click', () => closeAllSheets());
+    document.querySelectorAll('[data-close-sheet="true"]').forEach((btn) => {
+      btn.addEventListener('click', () => closeAllSheets());
+    });
+  }
+
+  /* ==================== 小白选型挂载与初始化 ==================== */
+  function mountBeginnerWidgets() {
+    const mountEl = document.getElementById('marketBeginnerMount');
+    if (!mountEl || !window.AIBuffFunWidgets) return;
+
+    window.AIBuffFunWidgets.mount(mountEl, {
+      mode: 'embedded',
+      defaultEmbedTab: 'none',
+      data: (window.__AIBUFF_DEMO_DATA__ && window.__AIBUFF_DEMO_DATA__.tierData) || null,
+      dataUrl: './addons/tier_guide_data.json',
+      apiUrl: '',
+      apiProducts: state.products.map((p) => p.raw || p),
+      onSelectProduct(matchedLiveProduct, tierItem) {
+        if (matchedLiveProduct && matchedLiveProduct.id != null) {
+          openProductDetail(matchedLiveProduct.id);
+          return;
+        }
+        const targetCat = tierItem?.category || 'all';
+        selectCategory(targetCat);
+        const searchInput = document.getElementById('globalSearchInput');
+        if (searchInput && tierItem?.name) {
+          searchInput.value = tierItem.name.replace(/⭐/g, '').trim();
+          state.filters.q = searchInput.value;
+          loadProducts();
+        }
+      }
+    });
+  }
+
+  async function init() {
+    renderPlatformGrid();
+    bindGlobalEvents();
+    await Promise.all([fetchHealth(), fetchMe()]);
+    await Promise.all([
+      loadProducts(),
+      loadResources(),
+      loadOrders(),
+      state.user ? loadMyResources() : Promise.resolve()
+    ]);
+    mountBeginnerWidgets();
+
+    const params = new URLSearchParams(window.location.search);
+    const directProduct = params.get('product');
+    if (directProduct) {
+      openProductDetail(directProduct);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

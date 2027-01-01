@@ -1,0 +1,2097 @@
+/* ==========================================================================
+   AI·BUFF 趣味交互前端组件样式表 (fun_widgets.css)
+   设计语言：网易 BUFF 级藏青深蓝 (#1B2331) + 清爽浅灰底 (#F2F4F7) + 纯白卡片 (#FFFFFF)
+            + 交易金橙价 (#E6930E) + L1~L4 品质识别色标
+   命名隔离：全部样式严格以 .abf- 前缀作用域隔离，零外部依赖，可安全嵌入主站
+   ========================================================================== */
+
+.abf-root,
+.abf-modal-backdrop,
+.abf-compare-dock,
+.abf-toast {
+  --abf-navy-950: #131924;
+  --abf-navy-900: #1B2331;
+  --abf-navy-800: #232E40;
+  --abf-navy-700: #2D3B52;
+
+  --abf-bg-page: #F2F4F7;
+  --abf-bg-card: #FFFFFF;
+  --abf-bg-subtle: #F7F8FA;
+
+  --abf-text-primary: #18202C;
+  --abf-text-secondary: #5B6678;
+  --abf-text-muted: #8C96A6;
+
+  --abf-border: #E8ECF2;
+  --abf-border-strong: #D5DCE6;
+
+  --abf-gold: #E6930E;
+  --abf-gold-bright: #F5A623;
+  --abf-gold-soft: #FFF7E6;
+  --abf-gold-border: #FDE2B0;
+
+  --abf-blue: #2F74FF;
+  --abf-blue-dark: #1E5CE0;
+  --abf-blue-soft: #EBF2FF;
+
+  --abf-l1: #0D9488;
+  --abf-l1-soft: #F0FDFA;
+  --abf-l2: #2563EB;
+  --abf-l2-soft: #EFF6FF;
+  --abf-l3: #7C3AED;
+  --abf-l3-soft: #F5F3FF;
+  --abf-l4: #E11D48;
+  --abf-l4-soft: #FFF1F2;
+
+  --abf-green: #10B981;
+  --abf-green-dark: #047857;
+  --abf-green-soft: #ECFDF5;
+  --abf-amber-soft: #FEF3C7;
+  --abf-amber-dark: #B45309;
+
+  --abf-radius-sm: 6px;
+  --abf-radius-md: 10px;
+  --abf-radius-lg: 14px;
+  --abf-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --abf-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
+  --abf-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.22);
+
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  color: var(--abf-text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.abf-root *,
+.abf-root *::before,
+.abf-root *::after,
+.abf-modal-backdrop *,
+.abf-modal-backdrop *::before,
+.abf-modal-backdrop *::after,
+.abf-compare-dock *,
+.abf-compare-dock *::before,
+.abf-compare-dock *::after {
+  box-sizing: border-box;
+}
+
+:where(.abf-root, .abf-modal-backdrop, .abf-compare-dock) button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.abf-root {
+  width: 100%;
+  background: var(--abf-bg-page);
+  padding-bottom: 84px;
+  overflow-x: clip;
+}
+
+.abf-root.is-embedded {
+  background: transparent;
+  padding-bottom: 0;
+}
+
+/* ==================== Embedded 紧凑嵌入模式（主站 #marketBeginnerMount） ==================== */
+.abf-embed-shell {
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border);
+  border-radius: 12px;
+  box-shadow: var(--abf-shadow-sm);
+  margin: 8px 10px 6px;
+  overflow: hidden;
+}
+
+.abf-embed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  background: linear-gradient(90deg, var(--abf-navy-900) 0%, #243045 100%);
+  color: #FFFFFF;
+}
+
+.abf-embed-lead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.abf-embed-badge {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--abf-gold-bright);
+  color: #141B26;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.abf-embed-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abf-embed-toggle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #CBD5E1;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.abf-embed-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--abf-border);
+}
+
+.abf-embed-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.abf-embed-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--abf-text-secondary);
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s;
+}
+
+.abf-embed-tab:hover {
+  border-color: var(--abf-blue);
+  color: var(--abf-blue);
+}
+
+.abf-embed-tab.active {
+  background: var(--abf-navy-900);
+  border-color: var(--abf-navy-900);
+  color: #FFFFFF;
+}
+
+.abf-embed-body {
+  padding: 10px 10px 12px;
+  background: var(--abf-bg-page);
+}
+
+.abf-embed-body .abf-quiz-card {
+  box-shadow: none;
+}
+
+.abf-embed-body .abf-thermo-wrap {
+  box-shadow: none;
+}
+
+.abf-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 顶部藏青品牌 Hero 条 ==================== */
+.abf-hero {
+  background: linear-gradient(180deg, var(--abf-navy-900) 0%, var(--abf-navy-800) 100%);
+  color: #FFFFFF;
+  padding: 14px 14px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.abf-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(245, 166, 35, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 85%, rgba(47, 116, 255, 0.14), transparent 48%);
+  pointer-events: none;
+}
+
+.abf-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.abf-hero-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.abf-hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abf-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(245, 166, 35, 0.16);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  color: #FCD34D;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.abf-hero-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.2px;
+}
+
+.abf-hero-sub {
+  font-size: 12px;
+  color: #A3B1C6;
+}
+
+.abf-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abf-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.abf-hero-btn:active {
+  transform: scale(0.97);
+}
+
+.abf-hero-btn-gold {
+  background: linear-gradient(135deg, #F5A623 0%, #E6930E 100%);
+  color: #141B26;
+  box-shadow: 0 3px 10px rgba(230, 147, 14, 0.32);
+}
+
+.abf-hero-btn-ghost {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E2E8F0;
+}
+
+.abf-hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ==================== 居中主容器与通用区块 ==================== */
+.abf-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.abf-section {
+  background: var(--abf-bg-card);
+  border: 1px solid var(--abf-border);
+  border-radius: var(--abf-radius-lg);
+  box-shadow: var(--abf-shadow-sm);
+  overflow: hidden;
+}
+
+.abf-section-plain {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.abf-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 10px;
+}
+
+.abf-sec-head-plain {
+  padding: 2px 2px 8px;
+}
+
+.abf-sec-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.abf-sec-dot {
+  width: 4px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--abf-gold);
+  flex-shrink: 0;
+}
+
+.abf-sec-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abf-sec-hint {
+  font-size: 11.5px;
+  color: var(--abf-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==================== 模块 2：3 秒测测我该买哪档 ==================== */
+.abf-quiz-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%);
+  border: 1px solid #DFE7F5;
+  border-radius: var(--abf-radius-lg);
+  box-shadow: var(--abf-shadow-sm);
+  padding: 13px 14px 14px;
+}
+
+.abf-quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.abf-quiz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--abf-navy-900);
+  color: var(--abf-gold-bright);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.abf-quiz-steps {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--abf-text-muted);
+}
+
+.abf-step-dot {
+  width: 18px;
+  height: 5px;
+  border-radius: 99px;
+  background: #DCE3EE;
+  transition: background 0.2s, width 0.2s;
+}
+
+.abf-step-dot.active {
+  background: var(--abf-gold);
+  width: 24px;
+}
+
+.abf-step-dot.done {
+  background: var(--abf-navy-900);
+}
+
+.abf-quiz-q {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--abf-text-primary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.abf-quiz-back {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--abf-blue);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.abf-quiz-back:hover {
+  background: var(--abf-blue-soft);
+}
+
+.abf-quiz-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.abf-quiz-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.abf-quiz-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--abf-border);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+
+.abf-quiz-opt:hover {
+  border-color: var(--abf-blue);
+  background: #F8FAFF;
+  box-shadow: 0 3px 10px rgba(47, 116, 255, 0.08);
+}
+
+.abf-quiz-opt:active {
+  transform: scale(0.98);
+}
+
+.abf-quiz-opt.selected {
+  border-color: var(--abf-gold);
+  background: var(--abf-gold-soft);
+}
+
+.abf-quiz-opt-main {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--abf-text-primary);
+}
+
+.abf-quiz-opt-sub {
+  font-size: 11px;
+  color: var(--abf-text-muted);
+  line-height: 1.25;
+}
+
+/* 选型结果展示 */
+.abf-quiz-result {
+  animation: abfFadeSlide 0.24s ease-out;
+}
+
+@keyframes abfFadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.abf-quiz-reason {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--abf-navy-900);
+  color: #F8FAFC;
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+.abf-quiz-reason-tag {
+  background: var(--abf-gold-bright);
+  color: #141B26;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.abf-quiz-notice {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #FEF9E7;
+  border: 1px solid #F5D06B;
+  color: #7C5205;
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.abf-quiz-picks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.abf-quiz-pick-card {
+  border: 1.5px solid #DCE5F5;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.abf-quiz-pick-card.is-primary {
+  border-color: var(--abf-gold-bright);
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%);
+  box-shadow: 0 4px 14px rgba(230, 147, 14, 0.11);
+}
+
+.abf-quiz-pick-card.is-secondary {
+  border-color: #E2E8F0;
+  background: #F8FAFC;
+}
+
+.abf-star-tag.is-gemini {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.abf-secondary-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #FFF7ED;
+  color: #B45309;
+  border: 1px solid #FED7AA;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.abf-quiz-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.abf-quiz-pick-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.abf-quiz-pick-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+}
+
+.abf-quiz-pick-price {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--abf-gold);
+  white-space: nowrap;
+}
+
+.abf-quiz-pick-line {
+  font-size: 12.5px;
+  color: var(--abf-text-secondary);
+}
+
+.abf-quiz-pick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--abf-border);
+}
+
+.abf-quiz-shift-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.abf-quiz-shift-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.abf-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--abf-border-strong);
+  background: #FFFFFF;
+  color: var(--abf-text-primary);
+  transition: all 0.14s;
+}
+
+.abf-mini-btn:hover {
+  border-color: var(--abf-blue);
+  color: var(--abf-blue);
+}
+
+.abf-mini-btn-primary {
+  background: var(--abf-navy-900);
+  border-color: var(--abf-navy-900);
+  color: #FFFFFF;
+}
+
+.abf-mini-btn-primary:hover {
+  background: var(--abf-navy-700);
+  border-color: var(--abf-navy-700);
+  color: #FFFFFF;
+}
+
+.abf-mini-btn-gold {
+  background: var(--abf-gold-soft);
+  border-color: var(--abf-gold-border);
+  color: #B46906;
+}
+
+.abf-mini-btn-gold:hover {
+  background: #FFEDC7;
+  color: #9A5804;
+}
+
+.abf-mini-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ==================== 模块 1：一眼看懂 · 价格档位天梯 ==================== */
+.abf-filter-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border);
+  border-radius: var(--abf-radius-lg);
+  box-shadow: var(--abf-shadow-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.abf-brand-rail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 1px;
+}
+
+.abf-brand-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.abf-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--abf-text-secondary);
+  background: var(--abf-bg-subtle);
+  border: 1px solid var(--abf-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s;
+}
+
+.abf-brand-pill:hover {
+  background: #EEF2F8;
+  color: var(--abf-text-primary);
+}
+
+.abf-brand-pill.active {
+  background: var(--abf-navy-900);
+  border-color: var(--abf-navy-900);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(27, 35, 49, 0.22);
+}
+
+.abf-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.abf-brand-count {
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.abf-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.abf-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.abf-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--abf-text-secondary);
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border-strong);
+  transition: all 0.14s;
+}
+
+.abf-toggle-chip:hover {
+  border-color: var(--abf-blue);
+  color: var(--abf-blue);
+}
+
+.abf-toggle-chip.active {
+  background: var(--abf-blue-soft);
+  border-color: var(--abf-blue);
+  color: var(--abf-blue-dark);
+}
+
+.abf-result-meta {
+  font-size: 11.5px;
+  color: var(--abf-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abf-reset-link {
+  color: var(--abf-blue);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+/* 天梯分层组 */
+.abf-ladder-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.abf-tier-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.abf-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.abf-group-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.abf-level-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.2px;
+  flex-shrink: 0;
+}
+
+.abf-group-cup {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+}
+
+.abf-group-rec {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--abf-gold-soft);
+  border: 1px solid var(--abf-gold-border);
+  color: #B46906;
+}
+
+.abf-group-tagline {
+  font-size: 11.5px;
+  color: var(--abf-text-muted);
+}
+
+.abf-group-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--abf-text-muted);
+  white-space: nowrap;
+}
+
+/* 天梯卡片网格：手机单列超清晰，平板2列，桌面3列 */
+.abf-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.abf-card {
+  background: var(--abf-bg-card);
+  border: 1px solid var(--abf-border);
+  border-radius: var(--abf-radius-md);
+  box-shadow: var(--abf-shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  position: relative;
+}
+
+.abf-card:hover {
+  border-color: #CFD8E6;
+  box-shadow: var(--abf-shadow-md);
+  transform: translateY(-1px);
+}
+
+.abf-card:active {
+  transform: scale(0.99);
+}
+
+.abf-card.is-compared {
+  border-color: var(--abf-blue);
+  box-shadow: 0 0 0 1.5px rgba(47, 116, 255, 0.22);
+}
+
+.abf-card-strip {
+  height: 3px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.abf-card-body {
+  padding: 11px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.abf-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.abf-card-id-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.abf-card-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.abf-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.abf-card-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+  line-height: 1.25;
+}
+
+.abf-star-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--abf-gold-soft);
+  color: #B46906;
+  border: 1px solid var(--abf-gold-border);
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.abf-official-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--abf-text-muted);
+}
+
+.abf-official-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--abf-bg-subtle);
+  border: 1px solid var(--abf-border);
+  color: var(--abf-text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.abf-brand-label {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.abf-card-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.abf-price-main {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--abf-gold);
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+}
+
+.abf-price-yen {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-right: 1px;
+}
+
+.abf-price-unit {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #B46906;
+  margin-left: 1px;
+}
+
+.abf-price-daily {
+  font-size: 11px;
+  color: var(--abf-text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.abf-card-oneliner {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2A3547;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abf-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #F1F4F8;
+  margin-top: auto;
+}
+
+.abf-tags-3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.abf-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.abf-tag-delivery {
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.abf-tag-delivery.is-own {
+  background: var(--abf-blue-soft);
+  color: var(--abf-blue-dark);
+}
+
+.abf-tag-warranty-stable {
+  background: var(--abf-green-soft);
+  color: var(--abf-green-dark);
+}
+
+.abf-tag-warranty-entry {
+  background: var(--abf-amber-soft);
+  color: var(--abf-amber-dark);
+}
+
+.abf-tag-coding-yes {
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.abf-tag-coding-no {
+  background: #F4F5F7;
+  color: #7B8798;
+}
+
+.abf-pk-chip {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--abf-border-strong);
+  background: #FFFFFF;
+  color: var(--abf-text-secondary);
+  transition: all 0.14s;
+}
+
+.abf-pk-chip:hover {
+  border-color: var(--abf-blue);
+  color: var(--abf-blue);
+}
+
+.abf-pk-chip.active {
+  background: var(--abf-blue);
+  border-color: var(--abf-blue);
+  color: #FFFFFF;
+}
+
+.abf-empty {
+  background: #FFFFFF;
+  border: 1px dashed var(--abf-border-strong);
+  border-radius: var(--abf-radius-lg);
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--abf-text-secondary);
+}
+
+.abf-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--abf-text-primary);
+  margin-bottom: 6px;
+}
+
+/* ==================== 模块 3：AI 回本 / 省钱温度计 ==================== */
+.abf-thermo-wrap {
+  background: linear-gradient(155deg, var(--abf-navy-900) 0%, #1E293B 100%);
+  color: #FFFFFF;
+  border-radius: var(--abf-radius-lg);
+  padding: 14px;
+  box-shadow: var(--abf-shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.abf-thermo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.abf-thermo-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.abf-thermo-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--abf-navy-800);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 6px 28px 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  max-width: 100%;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #F5A623 50%), linear-gradient(135deg, #F5A623 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.abf-thermo-select:focus {
+  outline: none;
+  border-color: var(--abf-gold-bright);
+}
+
+.abf-thermo-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.abf-thermo-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.abf-thermo-label {
+  font-size: 11px;
+  color: #9FB0C8;
+}
+
+.abf-thermo-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--abf-gold-bright);
+  line-height: 1.15;
+}
+
+.abf-thermo-val.is-green {
+  color: #34D399;
+}
+
+.abf-thermo-val.is-blue {
+  color: #60A5FA;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.abf-thermo-fun {
+  font-size: 11.5px;
+  color: #D6E0EE;
+}
+
+/* 温度计可视化条 */
+.abf-gauge-block {
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.abf-gauge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #CBD5E1;
+  margin-bottom: 7px;
+}
+
+.abf-gauge-pct {
+  font-weight: 800;
+  color: #34D399;
+}
+
+.abf-gauge-track {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.abf-gauge-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10B981 0%, #F5A623 65%, #FB7185 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.abf-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.abf-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #E2E8F0;
+}
+
+.abf-slider-highlight {
+  color: var(--abf-gold-bright);
+  font-weight: 800;
+}
+
+.abf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.abf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--abf-gold-bright);
+  border: 3px solid #1B2331;
+  box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.45);
+  cursor: pointer;
+}
+
+.abf-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--abf-gold-bright);
+  border: 3px solid #1B2331;
+  box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.45);
+  cursor: pointer;
+}
+
+.abf-thermo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.abf-hourly-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(245, 166, 35, 0.15);
+  border: 1px solid rgba(245, 166, 35, 0.34);
+  font-size: 12.5px;
+  color: #FDE68A;
+  font-weight: 700;
+}
+
+.abf-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #F5A623 0%, #E6930E 100%);
+  color: #141B26;
+  font-size: 12.5px;
+  font-weight: 800;
+  transition: transform 0.14s ease;
+}
+
+.abf-share-btn:active {
+  transform: scale(0.97);
+}
+
+/* ==================== 模块 4：买前不踩坑 · 3 张秒懂翻牌卡 ==================== */
+.abf-flip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.abf-flip-card {
+  perspective: 900px;
+  height: 152px;
+  cursor: pointer;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+}
+
+.abf-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.abf-flip-card.is-flipped .abf-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.abf-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 12px;
+  padding: 11px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.abf-flip-front {
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border);
+  box-shadow: var(--abf-shadow-sm);
+  align-items: center;
+  text-align: center;
+}
+
+.abf-flip-front:hover {
+  border-color: #C7D4E8;
+}
+
+.abf-flip-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--abf-blue-soft);
+  color: var(--abf-blue-dark);
+}
+
+.abf-flip-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #F4F7FB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.abf-flip-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+  line-height: 1.3;
+}
+
+.abf-flip-cue {
+  font-size: 10.5px;
+  color: var(--abf-text-muted);
+}
+
+.abf-flip-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, var(--abf-navy-900) 0%, #243247 100%);
+  border: 1.5px solid rgba(245, 166, 35, 0.55);
+  color: #FFFFFF;
+  box-shadow: var(--abf-shadow-md);
+}
+
+.abf-flip-back-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--abf-gold-bright);
+}
+
+.abf-flip-back-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #F1F5F9;
+  font-weight: 500;
+}
+
+.abf-flip-back-cue {
+  font-size: 10px;
+  color: #94A3B8;
+  text-align: right;
+}
+
+/* ==================== 模块 5：底部悬浮 PK 对比栏 ==================== */
+.abf-compare-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 120%);
+  width: min(calc(100% - 20px), 680px);
+  background: rgba(27, 35, 49, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 9px 11px;
+  color: #FFFFFF;
+  box-shadow: var(--abf-shadow-lg);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.abf-compare-dock.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.abf-dock-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.abf-dock-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.abf-dock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11.5px;
+  color: #F1F5F9;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.abf-dock-chip-rm {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-size: 11px;
+  line-height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.abf-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.abf-dock-clear {
+  font-size: 11.5px;
+  color: #94A3B8;
+  padding: 5px 7px;
+}
+
+.abf-dock-clear:hover {
+  color: #FFFFFF;
+}
+
+.abf-dock-go {
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #F5A623 0%, #E6930E 100%);
+  color: #141B26;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ==================== 轻量化抽屉 / 弹窗（详情 / 选型器 / PK对比） ==================== */
+.abf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 1000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.abf-modal-backdrop.is-open {
+  display: flex;
+  animation: abfBgIn 0.18s ease-out;
+}
+
+@keyframes abfBgIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.abf-modal-sheet {
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  background: #FFFFFF;
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--abf-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: abfSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes abfSheetUp {
+  from { transform: translateY(24px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.abf-modal-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: #D5DCE6;
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+
+.abf-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--abf-border);
+  flex-shrink: 0;
+}
+
+.abf-modal-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+  margin: 0;
+}
+
+.abf-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--abf-bg-subtle);
+  color: var(--abf-text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.abf-modal-close:hover {
+  background: #E2E8F0;
+  color: var(--abf-text-primary);
+}
+
+.abf-modal-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 详情抽屉内部样式 */
+.abf-detail-hero {
+  background: linear-gradient(155deg, var(--abf-navy-900) 0%, var(--abf-navy-800) 100%);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.abf-detail-name {
+  font-size: 16.5px;
+  font-weight: 800;
+  margin: 5px 0 3px;
+}
+
+.abf-detail-one {
+  font-size: 12.5px;
+  color: #CBD5E1;
+}
+
+.abf-detail-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.abf-detail-price-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--abf-gold-bright);
+  line-height: 1.1;
+}
+
+.abf-detail-price-sub {
+  font-size: 11px;
+  color: #A3B1C6;
+  margin-top: 3px;
+}
+
+.abf-diff-box {
+  background: var(--abf-bg-subtle);
+  border: 1px solid var(--abf-border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.abf-box-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--abf-text-primary);
+}
+
+.abf-diff-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--abf-text-secondary);
+  line-height: 1.4;
+}
+
+.abf-diff-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.abf-diff-arrow.is-down {
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.abf-diff-arrow.is-up {
+  background: #F3E8FF;
+  color: #6D28D9;
+}
+
+.abf-redline-box {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.abf-redline-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #92400E;
+}
+
+.abf-redline-text {
+  font-size: 12.5px;
+  color: #78350F;
+  line-height: 1.45;
+}
+
+.abf-detail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.abf-btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.12s, background 0.14s;
+}
+
+.abf-btn-lg:active {
+  transform: scale(0.98);
+}
+
+.abf-btn-gold {
+  background: linear-gradient(135deg, #F5A623 0%, #E6930E 100%);
+  color: #141B26;
+}
+
+.abf-btn-navy {
+  background: var(--abf-navy-900);
+  color: #FFFFFF;
+}
+
+.abf-btn-outline {
+  background: #FFFFFF;
+  border: 1px solid var(--abf-border-strong);
+  color: var(--abf-text-primary);
+}
+
+.abf-btn-full {
+  grid-column: 1 / -1;
+}
+
+/* ==================== PK 对比弹层 ==================== */
+.abf-pk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--abf-border);
+  border-radius: 10px;
+}
+
+.abf-pk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.abf-pk-table th,
+.abf-pk-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--abf-border);
+  border-right: 1px solid var(--abf-border);
+  vertical-align: top;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
+.abf-pk-boundary {
+  color: #64748B;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.abf-pk-table .abf-tag {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.32;
+  text-align: left;
+}
+
+.abf-pk-table th:last-child,
+.abf-pk-table td:last-child {
+  border-right: none;
+}
+
+.abf-pk-table tr:last-child td {
+  border-bottom: none;
+}
+
+.abf-pk-label-col {
+  width: 68px;
+  background: var(--abf-bg-subtle);
+  color: var(--abf-text-secondary);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.abf-pk-th {
+  background: var(--abf-navy-900);
+  color: #FFFFFF;
+  text-align: left;
+  position: relative;
+}
+
+.abf-pk-th-name {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-top: 4px;
+  padding-right: 18px;
+}
+
+.abf-pk-th-rm {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #CBD5E1;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.abf-pk-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--abf-gold);
+}
+
+.abf-pk-best {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--abf-green-soft);
+  color: var(--abf-green-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==================== 轻提示 Toast（顶部安全区，绝不遮挡底栏与弹窗按钮） ==================== */
+.abf-toast {
+  position: fixed;
+  left: 50%;
+  top: max(14px, env(safe-area-inset-top));
+  transform: translate(-50%, -14px);
+  background: rgba(19, 25, 36, 0.95);
+  color: #FFFFFF;
+  padding: 9px 15px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  z-index: 1200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abf-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==================== 响应式增强（平板 / 桌面 1280px） ==================== */
+@media (min-width: 640px) {
+  .abf-container {
+    padding: 16px 18px 0;
+    gap: 16px;
+  }
+
+  .abf-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .abf-quiz-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .abf-quiz-pick-card.is-secondary {
+    grid-column: 1 / -1;
+  }
+
+  .abf-flip-grid {
+    gap: 12px;
+  }
+
+  .abf-flip-card {
+    height: 146px;
+  }
+
+  .abf-flip-title {
+    font-size: 14px;
+  }
+
+  .abf-flip-back-text {
+    font-size: 13px;
+  }
+
+  .abf-modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .abf-modal-sheet {
+    border-radius: 16px;
+    max-height: 84vh;
+  }
+
+  .abf-modal-handle {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .abf-hero {
+    padding: 18px 22px;
+  }
+
+  .abf-hero-title {
+    font-size: 19px;
+  }
+
+  .abf-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .abf-quiz-grid-2 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .abf-thermo-wrap {
+    padding: 18px 20px;
+  }
+}
+
+@media (max-width: 390px) {
+  .abf-quiz-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .abf-flip-face {
+    padding: 9px 7px;
+  }
+
+  .abf-flip-title {
+    font-size: 11.5px;
+  }
+
+  .abf-flip-back-text {
+    font-size: 11px;
+    line-height: 1.38;
+  }
+
+  .abf-pk-label-col {
+    width: 56px;
+    font-size: 10.5px;
+  }
+}
