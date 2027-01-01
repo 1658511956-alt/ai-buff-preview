@@ -882,8 +882,17 @@
     }, 60000);
   }
 
+  let payCountdownTimer = null;
+  function stopPaySheetTimers() {
+    if (payCountdownTimer) {
+      clearInterval(payCountdownTimer);
+      payCountdownTimer = null;
+    }
+  }
+
   function closeAllSheets(keepBackdrop) {
     clearToast();
+    stopPaySheetTimers();
     closePresalesModal();
     ['filterSheet', 'detailSheet', 'genericSheet'].forEach((id) => {
       const el = document.getElementById(id);
@@ -2407,38 +2416,24 @@
             return;
           }
 
-          const finalTotal = (activePrice * formState.qty).toFixed(2);
+          const finalTotalNum = Number((activePrice * formState.qty).toFixed(2));
+          const rndCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+          const previewOrder = {
+            id: `preview-${rndCode}`,
+            orderNo: `AB-20270101-${rndCode}`,
+            productTitle: item.title,
+            variantName: activeVariantCleanName,
+            qty: formState.qty,
+            totalPrice: finalTotalNum,
+            contact: formState.contact.trim(),
+            targetAccount: formState.targetAccount.trim(),
+            warrantyDesc: warrantyDurationText,
+            statusRaw: 'pending_pay',
+            statusLabel: '待付款',
+            deliveryPayload: ''
+          };
           closePresalesModal();
-          const gTitle = document.getElementById('genericSheetTitle');
-          const gBody = document.getElementById('genericSheetBody');
-          if (gTitle && gBody) {
-            const extraContactHtml = formState.contact.trim()
-              ? `<div>联系方式：<strong>${escapeHtml(formState.contact.trim())}</strong>${formState.targetAccount.trim() ? ` · 目标/备注：<strong>${escapeHtml(formState.targetAccount.trim())}</strong>` : ''}</div>`
-              : '';
-            gTitle.textContent = '已确认售前售后须知 · 付款说明';
-            gBody.innerHTML = `
-              <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
-                <h5>✅ 售前售后须知与边界已确认</h5>
-                <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
-                <div>应付金额：<strong>¥${finalTotal}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
-                ${extraContactHtml}
-              </div>
-              <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
-                <h5>📌 当前为公开报价预览版</h5>
-                <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
-              </div>
-              <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
-            `;
-            openSheet('genericSheet');
-            const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
-            if (cpBtn) {
-              cpBtn.addEventListener('click', () => {
-                const extraStr = formState.contact.trim() ? `，联系：${formState.contact.trim()}` : '';
-                const targetStr = formState.targetAccount.trim() ? `，目标/备注：${formState.targetAccount.trim()}` : '';
-                copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${finalTotal}${extraStr}${targetStr}，已阅售前售后须知与质保边界）`, '已复制档位信息，可直接发给客服');
-              });
-            }
-          }
+          openConfirmPaySheet(previewOrder, true);
         };
 
         const confirmPayBtn = document.getElementById('confirmNoticePayBtn');
@@ -2528,74 +2523,152 @@
     renderDetailContent();
   }
 
+  function buildPayBrandSvg(channel) {
+    if (channel === 'alipay') {
+      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.6 14.3c-1.8-.6-3.7-1.4-4.7-1.9.7-1.3 1.3-2.9 1.6-4.4H12V6.4h4.4V5.1H12V3h-1.8v2.1H5.8v1.3h4.4V8H6.5v1.3h6.9c-.3 1-.7 2-1.2 2.9-1.7-.7-3.4-1.1-4.8-1.1-2.2 0-3.7 1.2-3.7 3 0 1.9 1.6 3.1 3.9 3.1 2 0 3.7-.9 5-2.3 1.7.9 4.2 2 6.8 3.1l.9-1.8c-.5-.2-1.1-.4-1.7-.9Zm-11 .9c-1.4 0-2.2-.6-2.2-1.5 0-1 .9-1.6 2.3-1.6 1.1 0 2.3.4 3.6 1-1 1.4-2.3 2.1-3.7 2.1Z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.4 4 2 6.8 2 10.2c0 2 1.1 3.7 2.9 4.9l-.7 2.3 2.6-1.3c.9.2 1.8.4 2.7.4.3 0 .6 0 .9-.1-.2-.6-.4-1.2-.4-1.9 0-3.1 2.9-5.6 6.5-5.6.3 0 .6 0 .9.1C16.7 6.1 13.4 4 9.5 4Zm-2.6 5.1c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1Zm5.2 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1Zm4.4 1c-3.1 0-5.5 2-5.5 4.5s2.5 4.5 5.5 4.5c.7 0 1.4-.1 2.1-.3l2 1-.5-1.8c1.2-.9 2-2.1 2-3.4-.1-2.5-2.6-4.5-5.6-4.5Zm-1.9 3.7c-.5 0-.8-.3-.8-.8s.3-.8.8-.8.8.3.8.8-.4.8-.8.8Zm3.8 0c-.5 0-.8-.3-.8-.8s.3-.8.8-.8.8.3.8.8-.3.8-.8.8Z"/></svg>';
+  }
+
+  function buildPlaceholderQrSvg(channel) {
+    const accent = channel === 'alipay' ? '#1677FF' : '#07C160';
+    return (
+      `<svg viewBox="0 0 140 140" width="144" height="144" fill="none" aria-label="${channel === 'alipay' ? '支付宝' : '微信'}收款二维码">` +
+        '<rect width="140" height="140" rx="8" fill="#FFFFFF"/>' +
+        '<rect x="10" y="10" width="32" height="32" rx="4" stroke="#111827" stroke-width="5"/>' +
+        '<rect x="19" y="19" width="14" height="14" rx="2" fill="#111827"/>' +
+        '<rect x="98" y="10" width="32" height="32" rx="4" stroke="#111827" stroke-width="5"/>' +
+        '<rect x="107" y="19" width="14" height="14" rx="2" fill="#111827"/>' +
+        '<rect x="10" y="98" width="32" height="32" rx="4" stroke="#111827" stroke-width="5"/>' +
+        '<rect x="19" y="107" width="14" height="14" rx="2" fill="#111827"/>' +
+        '<path d="M54 12h8v8h-8zm16 0h8v16h-8zm16 8h6v12h-6zm-32 16h12v8H54zm24 8h10v8H78zM12 54h10v8H12zm18 0h12v10H30zm22 4h8v10h-8zm58-4h16v8h-16zm-12 14h10v10H98zm20 2h10v16h-10zM12 72h16v8H12zm24 4h10v10H36zm18 14h10v10H54zm22 4h12v8H76zm18 2h12v12H94zm20 12h14v12h-14zm-60 12h16v10H54zm24 2h10v8H78zm18 2h12v6H96z" fill="#1E293B"/>' +
+        `<rect x="54" y="54" width="32" height="32" rx="8" fill="${accent}"/>` +
+        `<text x="70" y="75" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900" font-family="sans-serif">${channel === 'alipay' ? '支' : '微'}</text>` +
+      '</svg>'
+    );
+  }
+
   function openConfirmPaySheet(order, isGuestOrder = false) {
+    stopPaySheetTimers();
     const titleEl = document.getElementById('genericSheetTitle');
     const bodyEl = document.getElementById('genericSheetBody');
-    const isDemoEnv = state.health.demoMode;
     let payChannel = 'wechat';
     let userEditedPayNote = false;
     let customPayNote = '';
+    let remainSec = 15 * 60;
+    const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent || '');
 
-    titleEl.textContent = isDemoEnv ? '选择支付方式 · 演示核款' : '选择支付方式与付款指引';
+    titleEl.textContent = '收银台 · 选择支付方式';
 
     const makeDefaultNote = (ch) => {
       const name = ch === 'alipay' ? '支付宝' : '微信支付';
-      return isDemoEnv ? `${name}演示快捷核款` : `${name}已付，请核款`;
+      return `${name}已付，请核款`;
+    };
+
+    const formatCountdown = (sec) => {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
     };
 
     const renderPayBody = () => {
       const channelName = payChannel === 'alipay' ? '支付宝' : '微信支付';
-      const payUrl = payChannel === 'alipay' ? state.health.alipayUrl : state.health.wechatPayUrl;
       const defaultNote = userEditedPayNote ? customPayNote : makeDefaultNote(payChannel);
+      const amountStr = Number(order.totalPrice || 0).toFixed(2);
+
+      const wxPanelHtml = `
+        <div class="pay1688-panel is-wx">
+          <div class="pay1688-panel-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;">${buildPayBrandSvg('wechat')} 微信扫一扫付款</span>
+            <span class="pay1688-live-pill"><span class="pay1688-live-dot"></span>到账同步发卡</span>
+          </div>
+          <div class="pay1688-panel-body">
+            <div class="pay1688-qr-frame">
+              ${buildPlaceholderQrSvg('wechat')}
+              <span class="pay1688-qr-badge">微信收款码 · 待接入真实通道</span>
+            </div>
+            <div class="pay1688-steps">
+              <div><strong>①</strong> ${isWeChatBrowser ? '长按识别上方微信二维码直接付款' : '截屏/保存上方二维码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）</div>
+              <div><strong>②</strong> 付款备注请填订单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
+              <div><strong>③</strong> 确认收到款项后，本页自动同步发放卡密</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const aliPanelHtml = `
+        <div class="pay1688-panel is-ali">
+          <div class="pay1688-panel-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;">${buildPayBrandSvg('alipay')} 支付宝快捷支付</span>
+            <span class="pay1688-live-pill"><span class="pay1688-live-dot"></span>支持直接跳转</span>
+          </div>
+          <div class="pay1688-panel-body">
+            <button type="button" class="pay1688-jump-btn is-ali" id="alipayDirectJumpBtn">
+              ${buildPayBrandSvg('alipay')} 打开支付宝 App 直接付款 ¥${amountStr} ↗
+            </button>
+            <div class="pay1688-steps">
+              <div><strong>①</strong> ${isWeChatBrowser ? '当前在微信内，若无法直跳请点右上角「···」用浏览器打开，或扫下方二维码' : '点击上方蓝色按钮直接跳转支付宝完成付款'}</div>
+              <div><strong>②</strong> 付款金额 <strong>¥${amountStr}</strong>，备注单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
+              <div><strong>③</strong> 确认收款后本页自动同步发放卡密</div>
+            </div>
+            <details class="pay1688-qr-details" ${isWeChatBrowser ? 'open' : ''}>
+              <summary>或使用支付宝扫一扫二维码付款 ▾</summary>
+              <div class="pay1688-qr-frame" style="margin-top:8px;">
+                ${buildPlaceholderQrSvg('alipay')}
+                <span class="pay1688-qr-badge">支付宝收款码 · 待接入真实通道</span>
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
 
       bodyEl.innerHTML = `
-        <div class="detail-block">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-            <span>订单号：<strong>${escapeHtml(order.orderNo)}</strong></span>
-            <button type="button" class="btn-sm btn-sm-outline" style="min-height:28px;padding:2px 9px;font-size:11px;" id="copyOrderNoBtn">复制订单号</button>
+        <div class="pay1688-amount-hero">
+          <div class="pay1688-amt-label">实付金额（元）</div>
+          <div class="pay1688-amt-num"><span class="yen">¥</span>${amountStr}</div>
+          <div class="pay1688-order-sub">${escapeHtml(order.productTitle)}${order.variantName ? ` · ${escapeHtml(order.variantName)}` : ''} × ${order.qty}</div>
+          <div class="pay1688-meta-row">
+            <span>单号 <strong>${escapeHtml(order.orderNo)}</strong> <button type="button" class="btn-sm btn-sm-outline" style="min-height:22px;padding:1px 7px;font-size:10.5px;margin-left:4px;" id="copyOrderNoBtn">复制</button></span>
+            <span class="pay1688-countdown">⏱ <span id="payCountdownVal">${formatCountdown(remainSec)}</span></span>
           </div>
-          <div>配置：${escapeHtml(order.productTitle)}${order.variantName ? `（${escapeHtml(order.variantName)}）` : ''} × ${order.qty}</div>
-          <div>应付金额：<strong class="text-gold" style="font-size:16px;">¥${order.totalPrice.toFixed(2)}</strong></div>
-          ${order.targetAccount ? `<div>目标账号：${escapeHtml(order.targetAccount)}</div>` : ''}
-          ${isGuestOrder || !state.user ? `<div style="margin-top:5px;font-size:11.5px;color:#1D4ED8;">💡 游客免登订单已自动保存在本机「订单」页，请保存好订单号，随时可凭订单号 + 联系方式找回。</div>` : ''}
         </div>
 
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">选择支付方式</div>
-        <div class="pay-methods">
-          <button type="button" class="pay-opt ${payChannel === 'wechat' ? 'active' : ''}" data-pay-channel="wechat">
-            <span class="pay-opt-left">
-              <span class="pay-ico wx">微</span>
-              <span>微信支付</span>
+        <div class="pay1688-methods">
+          <button type="button" class="pay1688-tab is-wx ${payChannel === 'wechat' ? 'active' : ''}" data-pay-channel="wechat">
+            <span class="pay1688-tab-left">
+              <span class="pay1688-brand-ico wx">${buildPayBrandSvg('wechat')}</span>
+              <span style="min-width:0;">
+                <div class="pay1688-tab-name">微信支付</div>
+                <div class="pay1688-tab-sub">扫码 / 长按识别</div>
+              </span>
             </span>
-            <span class="pay-radio"></span>
+            <span class="pay1688-radio"></span>
           </button>
-          <button type="button" class="pay-opt ${payChannel === 'alipay' ? 'active' : ''}" data-pay-channel="alipay">
-            <span class="pay-opt-left">
-              <span class="pay-ico ali">支</span>
-              <span>支付宝</span>
+          <button type="button" class="pay1688-tab is-ali ${payChannel === 'alipay' ? 'active' : ''}" data-pay-channel="alipay">
+            <span class="pay1688-tab-left">
+              <span class="pay1688-brand-ico ali">${buildPayBrandSvg('alipay')}</span>
+              <span style="min-width:0;">
+                <div class="pay1688-tab-name">支付宝</div>
+                <div class="pay1688-tab-sub">一键跳转 / 扫码</div>
+              </span>
             </span>
-            <span class="pay-radio"></span>
+            <span class="pay1688-radio"></span>
           </button>
         </div>
 
-        <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
-          <h5>${isDemoEnv ? '🧪 演示模式说明' : `💳 ${channelName}付款与核款指引（预计 5~15 分钟）`}</h5>
-          <div>${isDemoEnv
-            ? '当前服务处于 <strong>DEMO_MODE=1 演示模式</strong>：点击提交后将标记为演示单并立即出库。'
-            : `<strong>收款 / 联系站长：</strong>${escapeHtml(state.health.payContact)}<br/>转账请备注订单号 <strong>${escapeHtml(order.orderNo)}</strong>，提交核对后预计 5~15 分钟完成核款。`
-          }</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
-            ${payUrl ? `<a href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="btn-sm btn-sm-primary">前往${channelName}付款 ↗</a>` : ''}
-            ${!isDemoEnv ? `<button type="button" class="btn-sm btn-sm-outline" id="copyPayContactBtn">复制收款联系指引</button>` : ''}
-          </div>
+        ${payChannel === 'alipay' ? aliPanelHtml : wxPanelHtml}
+
+        <div class="pay1688-safety-bar">
+          <span>🛡️</span>
+          <span>收款核验保护：必须确认真实收到款项后才会发放卡密，未到账绝不放行。</span>
         </div>
 
         <form id="confirmPayForm">
-          <div class="form-field">
-            <label>转账备注 / 付款说明（如：${channelName}已付，备注昵称/尾号）</label>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label>付款说明 / 转账尾号（核对收款用）</label>
             <input type="text" class="form-input" name="payNote" value="${escapeHtml(defaultNote)}" required />
           </div>
-          <button type="submit" class="btn-gold">${isDemoEnv ? `使用${channelName}演示确认` : '我已付款，提交核对'}</button>
+          <button type="submit" class="btn-gold">我已完成付款 · 同步核款发卡 →</button>
         </form>
       `;
 
@@ -2610,9 +2683,16 @@
       if (copyNoBtn) {
         copyNoBtn.addEventListener('click', () => copyText(order.orderNo, '订单号已复制'));
       }
-      const copyContactBtn = document.getElementById('copyPayContactBtn');
-      if (copyContactBtn) {
-        copyContactBtn.addEventListener('click', () => copyText(state.health.payContact, '已复制收款联系指引'));
+
+      const aliJumpBtn = document.getElementById('alipayDirectJumpBtn');
+      if (aliJumpBtn) {
+        aliJumpBtn.addEventListener('click', () => {
+          if (isWeChatBrowser) {
+            showToast('微信内限制直跳支付宝，请点右上角用浏览器打开或扫下方码');
+          } else {
+            showToast('已预留支付宝一键跳转入口，接入收款通道后将直接拉起支付宝 App');
+          }
+        });
       }
 
       const form = document.getElementById('confirmPayForm');
@@ -2625,26 +2705,43 @@
           customPayNote = val;
         });
       }
-      form.addEventListener('submit', async (e) => {
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
-        setInlineError(form, '');
-        const payNote = String(new FormData(form).get('payNote') || '').trim();
-        try {
-          const data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/confirm-pay`, {
-            method: 'POST',
-            body: { payNote, payChannel }
+        stopPaySheetTimers();
+        const titleEl2 = document.getElementById('genericSheetTitle');
+        const bodyEl2 = document.getElementById('genericSheetBody');
+        titleEl2.textContent = '等待确认收款';
+        bodyEl2.innerHTML = `
+          <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#18202C;">
+            <h5>🕒 正在核对收款（未到账绝不发卡）</h5>
+            <div>支付方式：<strong>${escapeHtml(channelName)}</strong> · 金额 <strong>¥${amountStr}</strong></div>
+            <div>订单号：<strong>${escapeHtml(order.orderNo)}</strong></div>
+            <div>商品：${escapeHtml(order.productTitle)}（${escapeHtml(order.variantName)} × ${order.qty}）</div>
+          </div>
+          <div class="pay1688-sync-box">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>接入真实收款通道或本机穿透后台核款后，本页 3 秒内自动弹出卡密</span>
+          </div>
+          <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位与单号发给客服</button>
+        `;
+        const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
+        if (cpBtn) {
+          cpBtn.addEventListener('click', () => {
+            const extraStr = order.contact ? `，联系：${order.contact}` : '';
+            const targetStr = order.targetAccount ? `，目标/备注：${order.targetAccount}` : '';
+            copyText(`单号 ${order.orderNo}：${order.productTitle} / ${order.variantName} × ${order.qty}（¥${amountStr}，${channelName}${extraStr}${targetStr}）`, '已复制订单信息，可直接发给客服');
           });
-          const updated = normalizeOrder(data.order || data);
-          await Promise.all([loadOrders(), loadProducts()]);
-          renderPayResultSheet(updated);
-        } catch (err) {
-          setInlineError(form, err.message);
         }
       });
     };
 
     renderPayBody();
     openSheet('genericSheet');
+
+    payCountdownTimer = setInterval(() => {
+      if (remainSec > 0) remainSec -= 1;
+      const el = document.getElementById('payCountdownVal');
+      if (el) el.textContent = formatCountdown(remainSec);
+    }, 1000);
   }
 
   function renderPayResultSheet(order) {
