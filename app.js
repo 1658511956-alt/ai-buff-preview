@@ -2394,6 +2394,29 @@
             return;
           }
 
+          // 3) 校验「你的订单」必填项（与真实后端保持 100% 一致）
+          if (modalForm) {
+            setInlineError(modalForm, '');
+          }
+          if (!formState.contact.trim()) {
+            if (modalForm) {
+              setInlineError(modalForm, '请先在「你的订单」中填写联系微信或邮箱');
+              modalForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              modalForm.querySelector('input[name="contact"]')?.focus();
+            }
+            showToast('请先填写联系微信或邮箱');
+            return;
+          }
+          if (activeRequiresTarget && !formState.targetAccount.trim()) {
+            if (modalForm) {
+              setInlineError(modalForm, '该规格为本人号代充/服务，必须填写目标账号（请勿填密码）');
+              modalForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              modalForm.querySelector('input[name="targetAccount"]')?.focus();
+            }
+            showToast('请先填写目标充值账号');
+            return;
+          }
+
           const finalTotalNum = Number((activePrice * formState.qty).toFixed(2));
           const rndCode = Math.random().toString(36).slice(2, 8).toUpperCase();
           const previewOrder = {
