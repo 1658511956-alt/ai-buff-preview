@@ -646,8 +646,14 @@
     if (sheet) sheet.classList.remove('hidden');
   }
 
+  function closePresalesModal() {
+    document.getElementById('presalesNoticeBackdrop')?.classList.add('hidden');
+    document.getElementById('presalesNoticeModal')?.classList.add('hidden');
+  }
+
   function closeAllSheets(keepBackdrop) {
     clearToast();
+    closePresalesModal();
     ['filterSheet', 'detailSheet', 'genericSheet'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
@@ -1767,13 +1773,11 @@
         ? `${String(activeCodex.detail || '').includes('写代码') ? activeCodex.detail : `支持写代码插件(${activeCodex.detail})`}，独享不拼车`
         : `${activeCodex.detail === '不适用' ? '以本品标明会员权益为准' : `写代码插件：${activeCodex.detail}`}`;
 
-      titleEl.textContent = activeDetailTab === 'notice'
-        ? '售前须知与售后边界（拍前必读）'
-        : `${item.brandLabel} · ${item.plainBadge}`;
+      titleEl.textContent = `${item.brandLabel} · ${item.plainBadge}`;
 
       bodyEl.innerHTML = `
         <!-- ==================== 第二界面：纯净选购与下单（零文字墙） ==================== -->
-        <div class="detail-tab-pane ${activeDetailTab === 'buy' ? '' : 'hidden'}" id="detailPaneBuy">
+        <div class="detail-tab-pane" id="detailPaneBuy">
           <div class="detail-hero-box">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
               <div style="display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1;">
@@ -1832,7 +1836,7 @@
             </div>
           ` : ''}
 
-          <!-- 极简一行保障摘要（点击提交付款自动进入第三界面：售前须知确认） -->
+          <!-- 极简一行保障摘要（点击提交付款弹出独立「售前须知弹窗」） -->
           <div class="detail-notice-strip">
             <div class="dns-checks">
               ${buyCheckItems.map((c) => `<span class="dns-item"><span class="dns-tick">✓</span>${escapeHtml(c.text)}</span>`).join('')}
@@ -1860,7 +1864,7 @@
                 </div>
               </div>
               <div class="glossary-rule-note">
-                ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；具体质保时长、权限与赔付边界以点击付款后的「售前须知」确认页为准。
+                ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；具体质保时长、权限与赔付边界以点击付款后的「售前须知」确认弹窗为准。
               </div>
             </div>
           </div>
@@ -1896,84 +1900,6 @@
             </div>
           `}
         </div>
-
-        <!-- ==================== 第三界面：售前须知与售后边界确认（点击提交付款必经） ==================== -->
-        <div class="detail-tab-pane ${activeDetailTab === 'notice' ? '' : 'hidden'}" id="detailPaneNotice">
-          <div class="notice-step-banner">
-            <span class="nsb-badge">第 3 步 · 付款前必读</span>
-            <span class="nsb-tip">请核对以下质保时长与售后边界，确认无误后再继续付款</span>
-          </div>
-
-          <div class="notice-order-bar">
-            <div class="nob-ico">${renderBrandSquircleIcon(item)}</div>
-            <div class="nob-main">
-              <div class="nob-title">${escapeHtml(item.title)}</div>
-              <div class="nob-sub">${escapeHtml(activeVariantCleanName)} × <span id="noticeQtySpan">${formState.qty}</span></div>
-            </div>
-            <div class="nob-price">${isInquiry ? '另询' : `¥${(activePrice * formState.qty).toFixed(2)}`}</div>
-          </div>
-
-          <!-- 4 格高亮售后红线：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
-          <div class="notice-key-grid">
-            <div class="nk-card is-warranty">
-              <div class="nk-label">⏱ 质保时长</div>
-              <div class="nk-val">${escapeHtml(warrantyDurationText)}</div>
-            </div>
-            <div class="nk-card is-boundary">
-              <div class="nk-label">🛡 售后边界</div>
-              <div class="nk-val">${escapeHtml(aftersaleBoundaryText)}</div>
-            </div>
-            <div class="nk-card">
-              <div class="nk-label">📦 交付方式</div>
-              <div class="nk-val">${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}</div>
-            </div>
-            <div class="nk-card">
-              <div class="nk-label">⚡ 权限边界</div>
-              <div class="nk-val">${escapeHtml(featureBoundaryText)}</div>
-            </div>
-          </div>
-
-          ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
-
-          <div class="notice-steps-grid">
-            <div class="notice-step-card">
-              <div class="nsc-num">01 / 核对边界</div>
-              <div class="nsc-title">确认质保与不包项</div>
-              <div class="nsc-desc">看清交付方式、写代码/反重力权限与质保天数，避免误拍。</div>
-            </div>
-            <div class="notice-step-card">
-              <div class="nsc-num">02 / 付款核对</div>
-              <div class="nsc-title">提交订单完成核款</div>
-              <div class="nsc-desc">勾选同意后进入付款通道，核款后自动进入发号或代充队列。</div>
-            </div>
-            <div class="notice-step-card">
-              <div class="nsc-num">03 / 验号留证</div>
-              <div class="nsc-title">到手第一时间登录</div>
-              <div class="nsc-desc">收到账号/到账后及时核验会员有效期，建议录屏方便售后。</div>
-            </div>
-          </div>
-
-          <div class="notice-faq-box">
-            <div class="notice-faq-head">常见售后问题提前说清楚</div>
-            <details class="notice-faq-item">
-              <summary>付款后多久能拿到账号 / 充到账？</summary>
-              <div class="notice-faq-ans">常规现货确认核款后即时处理（高峰期或人工排单档位以当日客服通知为准），订单页可随时追踪状态与复制凭证。</div>
-            </details>
-            <details class="notice-faq-item">
-              <summary>质保期内出现掉订阅或异常怎么售后？</summary>
-              <div class="notice-faq-ans">在本规格质保时长与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、擅自改密改绑、高危节点或超出质保期不赔。</div>
-            </details>
-          </div>
-
-          ${!isInquiry ? `
-            <div class="notice-ack-wrap" id="noticeAckWrap">
-              <label class="ack-box notice-ack-box">
-                <input type="checkbox" id="noticeWarrantyAck" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} />
-                <span>我已完整阅读并同意以上<strong>质保时长（${escapeHtml(warrantyDurationText)}）、交付格式、明确不包项与售后边界</strong>（超期或违规使用不赔）。</span>
-              </label>
-            </div>
-          ` : ''}
-        </div>
       `;
 
       const syncFormInputs = () => {
@@ -1989,18 +1915,174 @@
         }
       };
 
-      const enterNoticeStep = () => {
+      /* ==================== 第三界面：独立弹窗「售前须知与售后边界确认」 ==================== */
+      const openNoticeModal = () => {
         syncFormInputs();
-        activeDetailTab = 'notice';
-        renderDetailContent();
-        bodyEl.scrollTop = 0;
+        const modalEl = document.getElementById('presalesNoticeModal');
+        const backdropEl = document.getElementById('presalesNoticeBackdrop');
+        const mBody = document.getElementById('presalesNoticeBody');
+        const mFooter = document.getElementById('presalesNoticeFooter');
+        const mClose = document.getElementById('closePresalesNoticeBtn');
+        if (!modalEl || !backdropEl || !mBody || !mFooter) return;
+
+        const initTotal = (activePrice * formState.qty).toFixed(2);
+
+        mBody.innerHTML = `
+          <div class="detail-tab-pane" id="detailPaneNotice">
+            <div class="notice-order-bar">
+              <div class="nob-ico">${renderBrandSquircleIcon(item)}</div>
+              <div class="nob-main">
+                <div class="nob-title">${escapeHtml(item.title)}</div>
+                <div class="nob-sub">${escapeHtml(activeVariantCleanName)} × <span id="noticeQtySpan">${formState.qty}</span></div>
+              </div>
+              <div class="nob-price">${isInquiry ? '另询' : `¥${initTotal}`}</div>
+            </div>
+
+            <!-- 4 格高亮售后红线：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
+            <div class="notice-key-grid">
+              <div class="nk-card is-warranty">
+                <div class="nk-label">⏱ 质保时长</div>
+                <div class="nk-val">${escapeHtml(warrantyDurationText)}</div>
+              </div>
+              <div class="nk-card is-boundary">
+                <div class="nk-label">🛡 售后边界</div>
+                <div class="nk-val">${escapeHtml(aftersaleBoundaryText)}</div>
+              </div>
+              <div class="nk-card">
+                <div class="nk-label">📦 交付方式</div>
+                <div class="nk-val">${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}</div>
+              </div>
+              <div class="nk-card">
+                <div class="nk-label">⚡ 权限边界</div>
+                <div class="nk-val">${escapeHtml(featureBoundaryText)}</div>
+              </div>
+            </div>
+
+            ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
+
+            <div class="notice-steps-grid">
+              <div class="notice-step-card">
+                <div class="nsc-num">01 / 核对边界</div>
+                <div class="nsc-title">确认质保与不包项</div>
+                <div class="nsc-desc">看清交付方式、写代码/反重力权限与质保天数，避免误拍。</div>
+              </div>
+              <div class="notice-step-card">
+                <div class="nsc-num">02 / 付款核对</div>
+                <div class="nsc-title">提交订单完成核款</div>
+                <div class="nsc-desc">勾选同意后进入付款通道，核款后自动进入发号或代充队列。</div>
+              </div>
+              <div class="notice-step-card">
+                <div class="nsc-num">03 / 验号留证</div>
+                <div class="nsc-title">到手第一时间登录</div>
+                <div class="nsc-desc">收到账号/到账后及时核验会员有效期，建议录屏方便售后。</div>
+              </div>
+            </div>
+
+            <div class="notice-faq-box">
+              <div class="notice-faq-head">常见售后问题提前说清楚</div>
+              <details class="notice-faq-item">
+                <summary>付款后多久能拿到账号 / 充到账？</summary>
+                <div class="notice-faq-ans">常规现货确认核款后即时处理（高峰期或人工排单档位以当日客服通知为准），订单页可随时追踪状态与复制凭证。</div>
+              </details>
+              <details class="notice-faq-item">
+                <summary>质保期内出现掉订阅或异常怎么售后？</summary>
+                <div class="notice-faq-ans">在本规格质保时长与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、擅自改密改绑、高危节点或超出质保期不赔。</div>
+              </details>
+            </div>
+          </div>
+        `;
+
+        if (isInquiry || !activeStockInfo.canOrder) {
+          mFooter.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">我知道了，返回详情</button>`;
+        } else {
+          mFooter.innerHTML = `
+            <div class="notice-ack-wrap nm-ack-wrap" id="noticeAckWrap">
+              <label class="ack-box notice-ack-box">
+                <input type="checkbox" id="noticeWarrantyAck" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} />
+                <span>我已阅读并同意<strong>质保时长（${escapeHtml(warrantyDurationText)}）与以上售后边界</strong>（超期/违规使用不赔）。</span>
+              </label>
+            </div>
+            <div class="nm-footer-actions">
+              <button type="button" class="btn-secondary notice-footer-back" id="backToBuyStepBtn">返回修改</button>
+              <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">我已确认须知 · 付款 ¥${initTotal} →</button>
+            </div>
+          `;
+        }
+
+        backdropEl.classList.remove('hidden');
+        modalEl.classList.remove('hidden');
+        mBody.scrollTop = 0;
+
+        const closeThisModal = () => {
+          syncFormInputs();
+          closePresalesModal();
+        };
+
+        backdropEl.onclick = closeThisModal;
+        if (mClose) mClose.onclick = closeThisModal;
+        const backBtn = document.getElementById('backToBuyStepBtn');
+        if (backBtn) backBtn.onclick = closeThisModal;
+
+        const noticeAckEl = document.getElementById('noticeWarrantyAck');
+        if (noticeAckEl) {
+          noticeAckEl.addEventListener('change', () => {
+            formState.warrantyAck = Boolean(noticeAckEl.checked);
+            const wrap = document.getElementById('noticeAckWrap');
+            if (wrap) {
+              wrap.classList.remove('is-shake-error');
+              setInlineError(wrap, '');
+            }
+          });
+        }
+
+        const confirmPayBtn = document.getElementById('confirmNoticePayBtn');
+        if (confirmPayBtn) {
+          confirmPayBtn.addEventListener('click', () => {
+            syncFormInputs();
+            const ackWrap = document.getElementById('noticeAckWrap');
+            const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
+            if (!ackChecked) {
+              if (ackWrap) {
+                ackWrap.classList.add('is-shake-error');
+                setInlineError(ackWrap, '请先勾选同意以上质保时长与售后边界后再付款');
+              }
+              showToast('请先勾选同意售前须知与售后边界');
+              return;
+            }
+            closePresalesModal();
+            const gTitle = document.getElementById('genericSheetTitle');
+            const gBody = document.getElementById('genericSheetBody');
+            if (gTitle && gBody) {
+              gTitle.textContent = '已确认售前须知 · 付款说明';
+              gBody.innerHTML = `
+                <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+                  <h5>✅ 售前须知与售后边界已确认</h5>
+                  <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
+                  <div>应付金额：<strong>¥${initTotal}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
+                </div>
+                <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+                  <h5>📌 当前为公开报价预览版</h5>
+                  <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
+                </div>
+                <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
+              `;
+              openSheet('genericSheet');
+              const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
+              if (cpBtn) {
+                cpBtn.addEventListener('click', () => {
+                  copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${initTotal}，已阅售前须知与质保边界）`, '已复制档位信息，可直接发给客服');
+                });
+              }
+            }
+          });
+        }
       };
 
       bodyEl.querySelectorAll('[data-detail-tab="notice"]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          enterNoticeStep();
+          openNoticeModal();
         });
       });
 
@@ -2043,33 +2125,11 @@
         });
       }
 
-      const noticeAckEl = document.getElementById('noticeWarrantyAck');
-      if (noticeAckEl) {
-        noticeAckEl.addEventListener('change', () => {
-          formState.warrantyAck = Boolean(noticeAckEl.checked);
-          const wrap = document.getElementById('noticeAckWrap');
-          if (wrap) {
-            wrap.classList.remove('is-shake-error');
-            setInlineError(wrap, '');
-          }
-        });
-      }
-
       footerEl.classList.remove('hidden');
       if (isInquiry) {
-        footerEl.innerHTML = activeDetailTab === 'notice'
-          ? `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">← 返回商品详情</button>`
-          : `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
+        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
       } else if (!activeStockInfo.canOrder) {
-        footerEl.innerHTML = activeDetailTab === 'notice'
-          ? `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">← 返回商品详情</button>`
-          : `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
-      } else if (activeDetailTab === 'notice') {
-        const initTotal = (activePrice * formState.qty).toFixed(2);
-        footerEl.innerHTML = `
-          <button type="button" class="btn-secondary notice-footer-back" id="backToBuyStepBtn">← 返回修改</button>
-          <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">我已确认须知 · 付款 ¥${initTotal} →</button>
-        `;
+        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
       } else {
         const initTotal = (activePrice * formState.qty).toFixed(2);
         const unitStr = Number(activePrice).toFixed(2);
@@ -2099,64 +2159,12 @@
 
       const stepSubmitBtn = document.getElementById('fixedSubmitOrderBtn');
       if (stepSubmitBtn) {
-        stepSubmitBtn.addEventListener('click', () => enterNoticeStep());
+        stepSubmitBtn.addEventListener('click', () => openNoticeModal());
       }
       if (form) {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          enterNoticeStep();
-        });
-      }
-
-      const backBtn = document.getElementById('backToBuyStepBtn');
-      if (backBtn) {
-        backBtn.addEventListener('click', () => {
-          syncFormInputs();
-          activeDetailTab = 'buy';
-          renderDetailContent();
-          bodyEl.scrollTop = 0;
-        });
-      }
-
-      const confirmPayBtn = document.getElementById('confirmNoticePayBtn');
-      if (confirmPayBtn) {
-        confirmPayBtn.addEventListener('click', () => {
-          syncFormInputs();
-          const ackWrap = document.getElementById('noticeAckWrap');
-          const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
-          if (!ackChecked) {
-            if (ackWrap) {
-              ackWrap.classList.add('is-shake-error');
-              setInlineError(ackWrap, '请先勾选同意以上质保时长与售后边界后再付款');
-              ackWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            showToast('请先勾选同意售前须知与售后边界');
-            return;
-          }
-          const gTitle = document.getElementById('genericSheetTitle');
-          const gBody = document.getElementById('genericSheetBody');
-          if (gTitle && gBody) {
-            gTitle.textContent = '已确认售前须知 · 付款说明';
-            gBody.innerHTML = `
-              <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
-                <h5>✅ 售前须知与售后边界已确认</h5>
-                <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
-                <div>应付金额：<strong>¥${(activePrice * formState.qty).toFixed(2)}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
-              </div>
-              <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
-                <h5>📌 当前为公开报价预览版</h5>
-                <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
-              </div>
-              <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
-            `;
-            openSheet('genericSheet');
-            const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
-            if (cpBtn) {
-              cpBtn.addEventListener('click', () => {
-                copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${(activePrice * formState.qty).toFixed(2)}，已阅售前须知与质保边界）`, '已复制档位信息，可直接发给客服');
-              });
-            }
-          }
+          openNoticeModal();
         });
       }
     };
