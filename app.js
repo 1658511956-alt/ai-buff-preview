@@ -1354,40 +1354,36 @@
 
     return `
       <div class="presales-guide-card">
-        <div class="presales-head">
-          <div class="presales-head-title">📋 完整售前须知（拍前必读）</div>
-          <span class="presales-head-tag">透明边界</span>
-        </div>
         <div class="presales-body">
           <div class="presales-section">
-            <div class="presales-sec-title">📦 发货格式与交付方式</div>
+            <div class="presales-sec-title">发货格式与交付方式</div>
             <div class="presales-format-box">${escapeHtml(formatText)}</div>
           </div>
 
           <div class="presales-section">
-            <div class="presales-sec-title">✅ 本档明确包含</div>
+            <div class="presales-sec-title">本档包含</div>
             <ul class="presales-list is-include">
               ${includes.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
             </ul>
           </div>
 
           <div class="presales-section">
-            <div class="presales-sec-title">❌ 明确不包 / 严禁误解</div>
+            <div class="presales-sec-title">明确不包</div>
             <ul class="presales-list is-exclude">
               ${excludes.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
             </ul>
           </div>
 
           <div class="presales-section">
-            <div class="presales-sec-title">⚡ 到手操作与避坑提示</div>
+            <div class="presales-sec-title">使用提醒</div>
             <ul class="presales-list is-tips">
               ${tips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
             </ul>
           </div>
 
           <div class="presales-redline-box">
-            🚨 ${escapeHtml(redlineMain)}
-            <div class="presales-redline-sub">${escapeHtml(item.limitation || '下单即视为已完整阅读并认可上述交付格式、不包含项与质保红线。')}</div>
+            ${escapeHtml(redlineMain)}
+            <div class="presales-redline-sub">${escapeHtml(item.limitation || '下单即视为已完整阅读并认可上述交付格式、不包含项与质保边界。')}</div>
           </div>
         </div>
       </div>
@@ -2028,20 +2024,20 @@
               <div style="display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1;">
                 <div class="detail-hero-icon-wrap">${renderBrandSquircleIcon(item)}</div>
                 <div style="min-width:0;">
-                  <div style="font-size:15.5px;font-weight:800;line-height:1.35;">${escapeHtml(item.title)}</div>
-                  <div style="font-size:12px;color:#E2E8F0;margin-top:4px;">${escapeHtml(item.plainDesc)}</div>
+                  <div class="detail-hero-title">${escapeHtml(item.title)}</div>
+                  <div class="detail-hero-sub">${escapeHtml(item.plainDesc)}</div>
                 </div>
               </div>
               <div class="hero-price-col">
                 <div class="hero-price-label">${isInquiry ? '报价方式' : '当前已选规格价'}</div>
-                <div style="font-size:20px;font-weight:900;color:#F5A623;white-space:nowrap;">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
+                <div class="detail-hero-price">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
               </div>
             </div>
             <div class="detail-badges-wrap">
               <span class="detail-badge">${escapeHtml(item.usdTier)}</span>
               <span class="detail-badge">${escapeHtml(activeDelivery)}</span>
               <span class="detail-badge">${escapeHtml(activeStockInfo.label)}</span>
-              ${activeManualConfirm ? '<span class="detail-badge" style="background:#B45309;">拍前先问现货</span>' : ''}
+              ${activeManualConfirm ? '<span class="detail-badge is-warn">拍前先问现货</span>' : ''}
             </div>
             ${heroPriceNoteHtml}
           </div>
@@ -2160,45 +2156,27 @@
               <div class="nob-price" id="noticeTotalPrice">${isInquiry ? '另询' : `¥${initTotal}`}</div>
             </div>
 
-            <!-- 4 格高亮售后红线：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
+            <!-- 统一浅色编辑风 4 格核心边界：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
             <div class="notice-key-grid">
               <div class="nk-card is-warranty">
-                <div class="nk-label">⏱ 质保时长</div>
+                <div class="nk-label"><span class="nk-dot"></span>质保时长</div>
                 <div class="nk-val">${escapeHtml(warrantyDurationText)}</div>
               </div>
               <div class="nk-card is-boundary">
-                <div class="nk-label">🛡 售后边界</div>
+                <div class="nk-label"><span class="nk-dot"></span>售后边界</div>
                 <div class="nk-val">${escapeHtml(aftersaleBoundaryText)}</div>
               </div>
               <div class="nk-card">
-                <div class="nk-label">📦 交付方式</div>
+                <div class="nk-label"><span class="nk-dot"></span>交付方式</div>
                 <div class="nk-val">${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}</div>
               </div>
               <div class="nk-card">
-                <div class="nk-label">⚡ 权限边界</div>
+                <div class="nk-label"><span class="nk-dot"></span>权限边界</div>
                 <div class="nk-val">${escapeHtml(featureBoundaryText)}</div>
               </div>
             </div>
 
             ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
-
-            <div class="notice-steps-grid">
-              <div class="notice-step-card">
-                <div class="nsc-num">01 / 核对边界</div>
-                <div class="nsc-title">确认质保与不包项</div>
-                <div class="nsc-desc">看清交付方式、写代码/反重力权限与质保天数，避免误拍。</div>
-              </div>
-              <div class="notice-step-card">
-                <div class="nsc-num">02 / 付款核对</div>
-                <div class="nsc-title">填写订单并完成核款</div>
-                <div class="nsc-desc">滑到底部填写订单并勾选同意后进入付款通道，核款后进入队列。</div>
-              </div>
-              <div class="notice-step-card">
-                <div class="nsc-num">03 / 验号留证</div>
-                <div class="nsc-title">到手第一时间登录</div>
-                <div class="nsc-desc">收到账号/到账后及时核验会员有效期，建议录屏方便售后。</div>
-              </div>
-            </div>
 
             <div class="notice-faq-box">
               <div class="notice-faq-head">常见售后问题提前说清楚</div>
@@ -2659,7 +2637,7 @@
         ${payChannel === 'alipay' ? aliPanelHtml : wxPanelHtml}
 
         <div class="pay1688-safety-bar">
-          <span>🛡️</span>
+          <span class="pay1688-safety-dot" aria-hidden="true"></span>
           <span>收款核验保护：必须确认真实收到款项后才会发放卡密，未到账绝不放行。</span>
         </div>
 
