@@ -1561,6 +1561,8 @@
           ${heroPriceNoteHtml}
         </div>
 
+        ${chartSectionHtml}
+
         ${item.variants.length > 0 ? `
           <div class="form-field">
             <label>选择具体规格档位（切换即同步价格与合计，并重置确认框）</label>
@@ -1587,10 +1589,6 @@
             </div>
           </div>
         ` : ''}
-
-        ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
-
-        ${chartSectionHtml}
 
         <div class="detail-spec-grid">
           <div class="spec-cell">
@@ -1648,6 +1646,8 @@
             </div>
           </div>
         </div>
+
+        ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
 
         ${item.limitation ? `
           <div class="detail-block">

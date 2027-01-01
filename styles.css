@@ -3007,20 +3007,38 @@ a {
   color: #7F1D1D;
 }
 
-/* ==================== 真 3D 金属 1:1 封面图与斜切金属铭牌 ==================== */
+/* ==================== 真 3D 金属紧凑精致封面（图标尺寸克制不显大） ==================== */
 .card-stage.card-stage-3d {
-  height: auto;
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  background: #0D0A18;
+  height: 112px;
+  aspect-ratio: auto;
+  padding: 10px 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .card-stage.card-stage-3d {
+    height: 124px;
+  }
 }
 
 .cover-photo-wrap {
-  width: 100%;
-  height: 100%;
+  width: 82px;
+  height: 82px;
+  border-radius: 14px;
   display: block;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+@media (min-width: 768px) {
+  .cover-photo-wrap {
+    width: 92px;
+    height: 92px;
+    border-radius: 15px;
+  }
 }
 
 .cover-photo-wrap.is-blank .cover-art-img {
@@ -3036,7 +3054,7 @@ a {
 }
 
 .buff-card:hover .cover-art-img {
-  transform: scale(1.04);
+  transform: scale(1.06);
 }
 
 .cover-corner-plaque.cover-plaque-bevel {
