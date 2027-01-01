@@ -33,6 +33,7 @@
     user: null,
     activeTab: 'market',
     products: [],
+    allProducts: [],
     productStats: null,
     filters: {
       category: 'all',
@@ -900,18 +901,27 @@
     if (state.filters.category !== 'all') params.set('category', state.filters.category);
     if (state.filters.delivery !== 'all') params.set('delivery', state.filters.delivery);
     if (state.filters.feature) params.set('feature', state.filters.feature);
-    if (state.filters.q.trim()) params.set('q', state.filters.q.trim());
+    const rawQuery = state.filters.q.trim();
+    const resolvedQuery = resolveSearchAlias(rawQuery);
+    if (resolvedQuery) params.set('q', resolvedQuery);
     if (state.filters.sort === 'price') {
       params.set('sort', state.filters.priceDir === 'asc' ? 'price_asc' : 'price_desc');
     } else if (state.filters.sort !== 'default') {
       params.set('sort', state.filters.sort);
     }
 
+    const isUnfiltered = state.filters.category === 'all' && state.filters.delivery === 'all' && !state.filters.feature && !rawQuery;
     try {
       const data = await apiFetch(`/api/products?${params.toString()}`, { method: 'GET' });
       const rawItems = Array.isArray(data.items) ? data.items : [];
       state.productStats = data.stats || null;
-      state.products = rawItems.map(normalizeProduct);
+      let normalized = rawItems.map(normalizeProduct);
+      if (isUnfiltered) {
+        state.allProducts = normalized;
+      } else if (rawQuery && normalized.length === 0 && state.allProducts.length > 0) {
+        normalized = matchProductsByQuery(rawQuery, state.allProducts);
+      }
+      state.products = normalized;
       renderProductsGrid();
     } catch (err) {
       if (countEl) countEl.textContent = '加载失败';
@@ -1039,7 +1049,8 @@
     } else if (cat === 'openai') {
       includes.push(`对应官方 ${item.usdTier || '$20'} 档位权益，独享使用不与他人拼车。`);
       if (activeCodex.supported) {
-        includes.push(`支持 OpenAI 写代码插件（${activeCodex.detail}），日常对话与编程任务通用。`);
+        const cleanCodexDetail = String(activeCodex.detail || '').includes('写代码') ? activeCodex.detail : `支持 OpenAI 写代码插件（${activeCodex.detail}）`;
+        includes.push(`${cleanCodexDetail}，日常对话与编程任务通用。`);
       } else {
         excludes.push('当前规格不含完整写代码插件权限（仅网页/轻量对话）；如需写代码请选带「可写代码」标的档位。');
       }
@@ -1729,18 +1740,39 @@
           : { ok: true, text: activeMode === 'auto' ? '自动秒发' : activeMode === 'inquiry' ? '人工核价' : '人工交付' }
       ];
 
-      bodyEl.innerHTML = `
-        <div class="detail-seg-bar" role="tablist" aria-label="详情视图切换">
-          <button type="button" class="detail-seg-btn ${activeDetailTab === 'buy' ? 'active' : ''}" role="tab" aria-selected="${activeDetailTab === 'buy' ? 'true' : 'false'}" data-detail-tab="buy">
-            选购与下单
-          </button>
-          <button type="button" class="detail-seg-btn ${activeDetailTab === 'notice' ? 'active' : ''}" role="tab" aria-selected="${activeDetailTab === 'notice' ? 'true' : 'false'}" data-detail-tab="notice">
-            <span>售前须知</span>
-            <span class="detail-seg-pill">拍前必看</span>
-          </button>
-        </div>
+      const activeWarrantyDays = Number(selectedVariant ? selectedVariant.warrantyDays : item.warrantyDays || 0);
+      const warrantyDurationText = isInquiry
+        ? '以客服当次书面确认为准'
+        : activeWarrantyDays >= 30
+        ? `${activeWarrantyDays} 天完整周期`
+        : activeWarrantyDays > 0
+        ? `${activeWarrantyDays} 天保障期`
+        : item.warrantyBadge.includes('h')
+        ? `仅首登核验（${item.warrantyBadge}）`
+        : '仅保首次登录成功';
 
-        <!-- ==================== 分页 1：选购与下单（极简无文字墙） ==================== -->
+      const aftersaleBoundaryText = isInquiry
+        ? '先确认报价与质保条款再付款，不自动扣款'
+        : activeWarrantyDesc.includes('双保')
+        ? '期内会员失效或非违规封号均按规则处理；多人共享/改密/高危节点不赔'
+        : activeWarrantyDesc.includes('仅保首登') || activeWarrantyDesc.includes('首次登录') || activeWarrantyDays === 0
+        ? '仅保首次登录核验正常，后续掉订阅或风控封号不退不换'
+        : '期内保订阅有效，官方主动风控封号及违规使用不在赔付范围';
+
+      const featureBoundaryText = item.isBlankNoMember
+        ? '纯空白基础号，不含任何付费会员订阅'
+        : item.category === 'gemini'
+        ? (activeAg.supported ? `支持反重力(${activeAg.detail})，不含谷歌云` : '仅含 Gemini 网页端，明确不包反重力与谷歌云')
+        : activeCodex.supported
+        ? `${String(activeCodex.detail || '').includes('写代码') ? activeCodex.detail : `支持写代码插件(${activeCodex.detail})`}，独享不拼车`
+        : `${activeCodex.detail === '不适用' ? '以本品标明会员权益为准' : `写代码插件：${activeCodex.detail}`}`;
+
+      titleEl.textContent = activeDetailTab === 'notice'
+        ? '售前须知与售后边界（拍前必读）'
+        : `${item.brandLabel} · ${item.plainBadge}`;
+
+      bodyEl.innerHTML = `
+        <!-- ==================== 第二界面：纯净选购与下单（零文字墙） ==================== -->
         <div class="detail-tab-pane ${activeDetailTab === 'buy' ? '' : 'hidden'}" id="detailPaneBuy">
           <div class="detail-hero-box">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
@@ -1800,12 +1832,12 @@
             </div>
           ` : ''}
 
-          <!-- 极简一行保障条 + 独立「购买须知 ›」入口（把长文须知从主购屏剥离） -->
+          <!-- 极简一行保障摘要（点击提交付款自动进入第三界面：售前须知确认） -->
           <div class="detail-notice-strip">
             <div class="dns-checks">
               ${buyCheckItems.map((c) => `<span class="dns-item"><span class="dns-tick">✓</span>${escapeHtml(c.text)}</span>`).join('')}
             </div>
-            <button type="button" class="dns-link-btn" data-detail-tab="notice">购买须知 ›</button>
+            <button type="button" class="dns-link-btn" data-detail-tab="notice">提前看须知 ›</button>
           </div>
 
           <!-- 默认收起的 1 行名词对照（不占首屏） -->
@@ -1828,7 +1860,7 @@
                 </div>
               </div>
               <div class="glossary-rule-note">
-                ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；当前规格实际支持的交付方式、编程工具权限、保障天数与赔付边界，均以「售前须知」页明细为准。
+                ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；具体质保时长、权限与赔付边界以点击付款后的「售前须知」确认页为准。
               </div>
             </div>
           </div>
@@ -1856,111 +1888,119 @@
                   </div>
                 </div>
 
-                <div class="form-field">
+                <div class="form-field" style="margin-bottom:0;">
                   <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
                   <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
                 </div>
-
-                <label class="ack-box">
-                  <input type="checkbox" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} required />
-                  <span>我已阅读并确认 <button type="button" class="ack-notice-link" data-detail-tab="notice">《售前须知》</button> 中的<strong>交付方式、写代码/反重力边界与质保限制</strong>（非质保情况不赔）。</span>
-                </label>
               </form>
             </div>
           `}
         </div>
 
-        <!-- ==================== 分页 2：独立售前须知（拍前细看，不打扰主购屏） ==================== -->
+        <!-- ==================== 第三界面：售前须知与售后边界确认（点击提交付款必经） ==================== -->
         <div class="detail-tab-pane ${activeDetailTab === 'notice' ? '' : 'hidden'}" id="detailPaneNotice">
-          <div class="notice-steps-grid">
-            <div class="notice-step-card">
-              <div class="nsc-num">01 / 选档核边界</div>
-              <div class="nsc-title">确认规格与权限</div>
-              <div class="nsc-desc">核对交付方式（${escapeHtml(activeDelivery)}）、写代码/反重力支持与质保期限。</div>
-            </div>
-            <div class="notice-step-card">
-              <div class="nsc-num">02 / 下单核款</div>
-              <div class="nsc-title">提交订单联系核对</div>
-              <div class="nsc-desc">免登录直接下单，付款确认后立即安排人工交付或自助发号。</div>
-            </div>
-            <div class="notice-step-card">
-              <div class="nsc-num">03 / 交付验号</div>
-              <div class="nsc-title">到手第一时间核验</div>
-              <div class="nsc-desc">收到账号/到账通知后及时登录查验会员有效期，建议录屏留证。</div>
-            </div>
+          <div class="notice-step-banner">
+            <span class="nsb-badge">第 3 步 · 付款前必读</span>
+            <span class="nsb-tip">请核对以下质保时长与售后边界，确认无误后再继续付款</span>
           </div>
 
-          <div class="detail-spec-grid">
-            <div class="spec-cell">
-              <div class="spec-cell-label">Codex / 写代码支持</div>
-              <div class="spec-cell-val">
-                ${escapeHtml(activeCodex.detail)}
-                <span class="term-inline-hint">“Codex”指 OpenAI 写代码插件，日常聊天不用管</span>
-              </div>
+          <div class="notice-order-bar">
+            <div class="nob-ico">${renderBrandSquircleIcon(item)}</div>
+            <div class="nob-main">
+              <div class="nob-title">${escapeHtml(item.title)}</div>
+              <div class="nob-sub">${escapeHtml(activeVariantCleanName)} × <span id="noticeQtySpan">${formState.qty}</span></div>
             </div>
-            ${showAgSpec ? `
-              <div class="spec-cell">
-                <div class="spec-cell-label">反重力 (Antigravity)</div>
-                <div class="spec-cell-val">
-                  ${escapeHtml(activeAg.detail)}
-                  <span class="term-inline-hint">Google 桌面编程工具，普通网页版不含</span>
-                </div>
-              </div>
-            ` : ''}
-            <div class="spec-cell">
-              <div class="spec-cell-label">质保期限与范围</div>
-              <div class="spec-cell-val">
-                ${escapeHtml(activeWarrantyDesc)}
-                <span class="term-inline-hint">${escapeHtml(getWarrantyInlineHint(activeWarrantyDesc))}</span>
-              </div>
+            <div class="nob-price">${isInquiry ? '另询' : `¥${(activePrice * formState.qty).toFixed(2)}`}</div>
+          </div>
+
+          <!-- 4 格高亮售后红线：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
+          <div class="notice-key-grid">
+            <div class="nk-card is-warranty">
+              <div class="nk-label">⏱ 质保时长</div>
+              <div class="nk-val">${escapeHtml(warrantyDurationText)}</div>
             </div>
-            <div class="spec-cell">
-              <div class="spec-cell-label">交付方式与库存</div>
-              <div class="spec-cell-val">
-                ${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}
-                <span class="term-inline-hint">${escapeHtml(getDeliveryInlineHint(activeDelivery))}</span>
-              </div>
+            <div class="nk-card is-boundary">
+              <div class="nk-label">🛡 售后边界</div>
+              <div class="nk-val">${escapeHtml(aftersaleBoundaryText)}</div>
+            </div>
+            <div class="nk-card">
+              <div class="nk-label">📦 交付方式</div>
+              <div class="nk-val">${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}</div>
+            </div>
+            <div class="nk-card">
+              <div class="nk-label">⚡ 权限边界</div>
+              <div class="nk-val">${escapeHtml(featureBoundaryText)}</div>
             </div>
           </div>
 
           ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
 
+          <div class="notice-steps-grid">
+            <div class="notice-step-card">
+              <div class="nsc-num">01 / 核对边界</div>
+              <div class="nsc-title">确认质保与不包项</div>
+              <div class="nsc-desc">看清交付方式、写代码/反重力权限与质保天数，避免误拍。</div>
+            </div>
+            <div class="notice-step-card">
+              <div class="nsc-num">02 / 付款核对</div>
+              <div class="nsc-title">提交订单完成核款</div>
+              <div class="nsc-desc">勾选同意后进入付款通道，核款后自动进入发号或代充队列。</div>
+            </div>
+            <div class="notice-step-card">
+              <div class="nsc-num">03 / 验号留证</div>
+              <div class="nsc-title">到手第一时间登录</div>
+              <div class="nsc-desc">收到账号/到账后及时核验会员有效期，建议录屏方便售后。</div>
+            </div>
+          </div>
+
           <div class="notice-faq-box">
-            <div class="notice-faq-head">一些问题，提前说清楚</div>
+            <div class="notice-faq-head">常见售后问题提前说清楚</div>
             <details class="notice-faq-item">
               <summary>付款后多久能拿到账号 / 充到账？</summary>
-              <div class="notice-faq-ans">常规现货人工确认核款后即时处理（高峰期或需人工排单的档位以客服当日通知为准），订单页可随时追踪状态与复制凭证。</div>
+              <div class="notice-faq-ans">常规现货确认核款后即时处理（高峰期或人工排单档位以当日客服通知为准），订单页可随时追踪状态与复制凭证。</div>
             </details>
             <details class="notice-faq-item">
-              <summary>质保期内出现掉订阅或登录异常怎么处理？</summary>
-              <div class="notice-faq-ans">在当前规格标明的质保期与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、改密改绑或超出保障边界的情况不赔。</div>
+              <summary>质保期内出现掉订阅或异常怎么售后？</summary>
+              <div class="notice-faq-ans">在本规格质保时长与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、擅自改密改绑、高危节点或超出质保期不赔。</div>
             </details>
           </div>
 
-          <button type="button" class="notice-back-buy-btn" data-detail-tab="buy">已看完须知，返回选购与下单 →</button>
+          ${!isInquiry ? `
+            <div class="notice-ack-wrap" id="noticeAckWrap">
+              <label class="ack-box notice-ack-box">
+                <input type="checkbox" id="noticeWarrantyAck" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} />
+                <span>我已完整阅读并同意以上<strong>质保时长（${escapeHtml(warrantyDurationText)}）、交付格式、明确不包项与售后边界</strong>（超期或违规使用不赔）。</span>
+              </label>
+            </div>
+          ` : ''}
         </div>
       `;
 
-      const switchDetailTab = (nextTab) => {
-        if (nextTab !== 'buy' && nextTab !== 'notice') return;
-        activeDetailTab = nextTab;
-        const paneBuy = document.getElementById('detailPaneBuy');
-        const paneNotice = document.getElementById('detailPaneNotice');
-        if (paneBuy) paneBuy.classList.toggle('hidden', activeDetailTab !== 'buy');
-        if (paneNotice) paneNotice.classList.toggle('hidden', activeDetailTab !== 'notice');
-        bodyEl.querySelectorAll('.detail-seg-btn').forEach((b) => {
-          const isAct = b.dataset.detailTab === activeDetailTab;
-          b.classList.toggle('active', isAct);
-          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        });
+      const syncFormInputs = () => {
+        const curForm = document.getElementById('orderSubmitForm');
+        if (curForm) {
+          formState.qty = Math.max(1, Number(curForm.querySelector('input[name="qty"]')?.value || 1));
+          formState.contact = String(curForm.querySelector('input[name="contact"]')?.value || '');
+          formState.targetAccount = String(curForm.querySelector('input[name="targetAccount"]')?.value || '');
+        }
+        const ackInput = document.getElementById('noticeWarrantyAck');
+        if (ackInput && selectedVariant && ackInput.dataset.variantId === String(selectedVariant.id)) {
+          formState.warrantyAck = Boolean(ackInput.checked);
+        }
+      };
+
+      const enterNoticeStep = () => {
+        syncFormInputs();
+        activeDetailTab = 'notice';
+        renderDetailContent();
         bodyEl.scrollTop = 0;
       };
 
-      bodyEl.querySelectorAll('[data-detail-tab]').forEach((btn) => {
+      bodyEl.querySelectorAll('[data-detail-tab="notice"]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          switchDetailTab(btn.dataset.detailTab);
+          enterNoticeStep();
         });
       });
 
@@ -1978,6 +2018,7 @@
 
       bodyEl.querySelectorAll('[data-pick-variant]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          syncFormInputs();
           const vid = Number(btn.dataset.pickVariant);
           if (!selectedVariant || selectedVariant.id !== vid) {
             selectedVariant = item.variants.find((v) => v.id === vid) || selectedVariant;
@@ -1992,6 +2033,7 @@
         renderPriceChartSVG(document.getElementById('detailPriceChart'), chartPoints, chartRange);
         bodyEl.querySelectorAll('[data-chart-range]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            syncFormInputs();
             const nextRange = btn.dataset.chartRange;
             if (nextRange && nextRange !== chartRange) {
               chartRange = nextRange;
@@ -2001,11 +2043,33 @@
         });
       }
 
+      const noticeAckEl = document.getElementById('noticeWarrantyAck');
+      if (noticeAckEl) {
+        noticeAckEl.addEventListener('change', () => {
+          formState.warrantyAck = Boolean(noticeAckEl.checked);
+          const wrap = document.getElementById('noticeAckWrap');
+          if (wrap) {
+            wrap.classList.remove('is-shake-error');
+            setInlineError(wrap, '');
+          }
+        });
+      }
+
       footerEl.classList.remove('hidden');
       if (isInquiry) {
-        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
+        footerEl.innerHTML = activeDetailTab === 'notice'
+          ? `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">← 返回商品详情</button>`
+          : `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
       } else if (!activeStockInfo.canOrder) {
-        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
+        footerEl.innerHTML = activeDetailTab === 'notice'
+          ? `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">← 返回商品详情</button>`
+          : `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
+      } else if (activeDetailTab === 'notice') {
+        const initTotal = (activePrice * formState.qty).toFixed(2);
+        footerEl.innerHTML = `
+          <button type="button" class="btn-secondary notice-footer-back" id="backToBuyStepBtn">← 返回修改</button>
+          <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">我已确认须知 · 付款 ¥${initTotal} →</button>
+        `;
       } else {
         const initTotal = (activePrice * formState.qty).toFixed(2);
         const unitStr = Number(activePrice).toFixed(2);
@@ -2016,79 +2080,83 @@
             </div>
             <div class="text-gold" style="font-size:17.5px;font-weight:900;">合计应付 ¥<span id="orderTotalSpan">${initTotal}</span></div>
           </div>
-          <button type="button" class="btn-gold" style="flex:1.05;" id="fixedSubmitOrderBtn">演示提交（未开放付款）</button>
+          <button type="button" class="btn-gold" style="flex:1.05;" id="fixedSubmitOrderBtn">提交付款 →</button>
         `;
       }
 
       const form = document.getElementById('orderSubmitForm');
-      const submitBtn = document.getElementById('fixedSubmitOrderBtn');
       const qtyInput = form?.querySelector('input[name="qty"]');
       const totalSpan = document.getElementById('orderTotalSpan');
       const qtySpan = document.getElementById('orderQtySpan');
       if (qtyInput && totalSpan) {
         qtyInput.addEventListener('input', () => {
           const q = Math.max(1, Number(qtyInput.value || 1));
+          formState.qty = q;
           if (qtySpan) qtySpan.textContent = String(q);
           totalSpan.textContent = (activePrice * q).toFixed(2);
         });
       }
 
-      if (form && submitBtn) {
-        const doSubmit = async () => {
-          if (activeDetailTab !== 'buy') {
-            switchDetailTab('buy');
-          }
-          setInlineError(form, '演示预览模式：已禁用真实下单与付款，不写入数据库或收款通道。');
-          showToast('演示预览模式：已禁用真实下单与付款');
-          return;
-          setInlineError(form, '');
-          const fd = new FormData(form);
-          const qty = Math.max(1, Number(fd.get('qty') || 1));
-          const targetAccount = String(fd.get('targetAccount') || '').trim();
-          const contact = String(fd.get('contact') || '').trim();
-          const warrantyAck = Boolean(form.querySelector('input[name="warrantyAck"]')?.checked);
-
-          if (!contact) {
-            setInlineError(form, '请填写联系微信或邮箱');
-            return;
-          }
-          if (activeRequiresTarget && !targetAccount) {
-            setInlineError(form, '该规格为本人号代充/服务，必须填写目标账号（请勿填密码）');
-            return;
-          }
-          if (!warrantyAck) {
-            setInlineError(form, '请先勾选确认已阅读质保与交付边界');
-            return;
-          }
-
-          submitBtn.disabled = true;
-          try {
-            const data = await apiFetch('/api/orders', {
-              method: 'POST',
-              body: {
-                productId: item.id,
-                variantId: selectedVariant ? selectedVariant.id : null,
-                qty,
-                targetAccount,
-                contact,
-                warrantyAck: true
-              }
-            });
-            const order = normalizeOrder(data.order || data);
-            showToast('订单已生成，请选择支付方式');
-            await loadOrders();
-            openConfirmPaySheet(order, !state.user);
-          } catch (err) {
-            setInlineError(form, err.message);
-          } finally {
-            submitBtn.disabled = false;
-          }
-        };
-
-        submitBtn.addEventListener('click', doSubmit);
+      const stepSubmitBtn = document.getElementById('fixedSubmitOrderBtn');
+      if (stepSubmitBtn) {
+        stepSubmitBtn.addEventListener('click', () => enterNoticeStep());
+      }
+      if (form) {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          doSubmit();
+          enterNoticeStep();
+        });
+      }
+
+      const backBtn = document.getElementById('backToBuyStepBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          syncFormInputs();
+          activeDetailTab = 'buy';
+          renderDetailContent();
+          bodyEl.scrollTop = 0;
+        });
+      }
+
+      const confirmPayBtn = document.getElementById('confirmNoticePayBtn');
+      if (confirmPayBtn) {
+        confirmPayBtn.addEventListener('click', () => {
+          syncFormInputs();
+          const ackWrap = document.getElementById('noticeAckWrap');
+          const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
+          if (!ackChecked) {
+            if (ackWrap) {
+              ackWrap.classList.add('is-shake-error');
+              setInlineError(ackWrap, '请先勾选同意以上质保时长与售后边界后再付款');
+              ackWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('请先勾选同意售前须知与售后边界');
+            return;
+          }
+          const gTitle = document.getElementById('genericSheetTitle');
+          const gBody = document.getElementById('genericSheetBody');
+          if (gTitle && gBody) {
+            gTitle.textContent = '已确认售前须知 · 付款说明';
+            gBody.innerHTML = `
+              <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+                <h5>✅ 售前须知与售后边界已确认</h5>
+                <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
+                <div>应付金额：<strong>¥${(activePrice * formState.qty).toFixed(2)}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
+              </div>
+              <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+                <h5>📌 当前为公开报价预览版</h5>
+                <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
+              </div>
+              <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
+            `;
+            openSheet('genericSheet');
+            const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
+            if (cpBtn) {
+              cpBtn.addEventListener('click', () => {
+                copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${(activePrice * formState.qty).toFixed(2)}，已阅售前须知与质保边界）`, '已复制档位信息，可直接发给客服');
+              });
+            }
+          }
         });
       }
     };
@@ -3023,6 +3091,331 @@
     }
   }
 
+  /* ==================== 搜索智能联想（类似 Google 搜索下拉 + 实体直达） ==================== */
+  const SEARCH_SUGGEST_TERMS = [
+    { label: 'ChatGPT Plus', query: 'ChatGPT Plus', aliases: ['gpt', 'chatgpt', 'openai', 'plus', 'oai', '普拉斯', '双保', '写代码'] },
+    { label: 'ChatGPT Pro $100 / $200 / $500', query: 'ChatGPT Pro', aliases: ['gpt', 'pro', '100', '200', '500', '顶配', '高配', 'openai'] },
+    { label: 'Google Gemini Pro', query: 'Gemini', aliases: ['gem', 'gemini', 'gom', 'gomini', 'gimini', 'go', 'google', '谷歌', '米耐', '双子'] },
+    { label: 'Gemini 反重力 / Ultra', query: '反重力', aliases: ['反重力', 'antigravity', 'ag', 'ultra', 'gem', 'gom', 'gomini', '谷歌'] },
+    { label: 'Claude Pro / Max', query: 'Claude', aliases: ['cla', 'claude', 'cloud', '克劳德', 'anthropic', 'max', '写代码'] },
+    { label: 'Grok / Super Grok', query: 'Grok', aliases: ['grok', 'grk', 'xai', '马斯克', '推特', 'super', 'go'] },
+    { label: '写代码主力（Codex / Cursor / Kiro）', query: '编程', aliases: ['写代码', '代码', '编程', 'codex', 'cursor', 'kiro', 'copilot', 'ide'] },
+    { label: '本人号代充（保留聊天记录）', query: '本人号', aliases: ['代充', '本人号', '充自己', '自己号', '月充', '保留记录', '购买'] },
+    { label: '30天双保成品号', query: '30天', aliases: ['30天', '成品', '现成', '双保', '稳保', '购买'] },
+    { label: '视频 / 剪辑 / 设计（可灵 / 即梦 / CapCut / Canva）', query: '可灵', aliases: ['视频', '剪辑', '设计', '可灵', 'kling', '即梦', 'dreamina', '剪映', 'capcut', 'canva', 'heygen'] },
+    { label: 'Notion / Perplexity / Office 365', query: 'Notion', aliases: ['notion', 'perplexity', 'office', '多邻国', 'duolingo', '办公', '笔记'] },
+    { label: '纯空号 / 接码验证配套', query: '空号', aliases: ['空号', '白号', '纯净', '验证', '接码', 'sms'] }
+  ];
+
+  const SEARCH_HOT_CHIPS = [
+    { label: 'ChatGPT Plus', query: 'ChatGPT Plus' },
+    { label: 'Gemini', query: 'Gemini' },
+    { label: 'Claude', query: 'Claude' },
+    { label: 'Grok', query: 'Grok' },
+    { label: '反重力', query: '反重力' },
+    { label: '本人号代充', query: '本人号' },
+    { label: 'Cursor', query: 'Cursor' },
+    { label: '30天双保', query: '30天' }
+  ];
+
+  const SEARCH_ALIAS_RULES = [
+    { keys: ['gom', 'gomini', 'gimini', '米耐', '双子', '谷歌', 'google', 'gem'], expand: ['gemini', 'google', '反重力'] },
+    { keys: ['gpt', 'chatgpt', 'openai', 'oai', '普拉斯'], expand: ['chatgpt', 'openai', 'plus', 'pro', 'codex'] },
+    { keys: ['cloud', '克劳德', 'cla', 'anthro'], expand: ['claude', 'anthropic'] },
+    { keys: ['马斯克', '推特', 'xai', 'grk'], expand: ['grok'] },
+    { keys: ['写代码', '编程', '代码', 'ide'], expand: ['codex', 'cursor', 'kiro', 'copilot', '编程', '反重力'] },
+    { keys: ['自己号', '充自己', '代充'], expand: ['本人号', '代充', '月充'] },
+    { keys: ['剪映'], expand: ['capcut'] },
+    { keys: ['白号', '空号'], expand: ['空号', '纯净'] },
+    { keys: ['视频', '画图', '设计'], expand: ['可灵', '即梦', 'capcut', 'canva', 'heygen', 'muse'] }
+  ];
+
+  function cleanSearchToken(raw) {
+    return String(raw || '').toLowerCase().replace(/['"`\s-]+/g, '').trim();
+  }
+
+  function resolveSearchAlias(raw) {
+    const t = cleanSearchToken(raw);
+    if (!t) return '';
+    if (/^(gom|gomini|gimini|米耐|双子|谷歌)$/.test(t)) return 'Gemini';
+    if (/^(cloud|克劳德)$/.test(t)) return 'Claude';
+    if (/^(马斯克|推特|xai)$/.test(t)) return 'Grok';
+    if (/^(剪映)$/.test(t)) return 'CapCut';
+    if (/^(充自己|自己号)$/.test(t)) return '本人号';
+    if (/^(白号)$/.test(t)) return '空号';
+    return raw.trim();
+  }
+
+  function matchProductsByQuery(rawQ, pool) {
+    const list = Array.isArray(pool) && pool.length > 0 ? pool : state.products;
+    const rawLower = String(rawQ || '').trim().toLowerCase();
+    const token = cleanSearchToken(rawQ);
+    if (!token) return list;
+
+    const expanded = new Set([rawLower, token]);
+    SEARCH_ALIAS_RULES.forEach((rule) => {
+      if (rule.keys.some((k) => k.includes(token) || token.includes(k))) {
+        rule.expand.forEach((ex) => expanded.add(ex));
+      }
+    });
+
+    const scored = [];
+    list.forEach((p) => {
+      const hay = [
+        p.title,
+        p.plainDesc,
+        p.subtitle,
+        p.brandLabel,
+        p.category,
+        p.usdTier,
+        p.delivery,
+        p.warrantySummary,
+        p.slug,
+        ...(p.sceneTags || [])
+      ].join(' ').toLowerCase();
+      const hayCompact = hay.replace(/[\s-]+/g, '');
+
+      let score = 0;
+      if (p.title.toLowerCase().includes(rawLower)) score += 100;
+      else if (hay.includes(rawLower) || hayCompact.includes(token)) score += 65;
+      else {
+        for (const ex of expanded) {
+          if (ex && (hay.includes(ex) || hayCompact.includes(ex))) {
+            score += 40;
+            break;
+          }
+        }
+      }
+      if (score > 0) scored.push({ p, score });
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map((x) => x.p);
+  }
+
+  function highlightMatchText(text, rawQ) {
+    const safe = escapeHtml(text);
+    const q = String(rawQ || '').trim();
+    if (!q || q.length < 1) return safe;
+    const escapedRe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp(`(${escapedRe})`, 'ig'), '<mark class="ess-mark">$1</mark>');
+    } catch (_e) {
+      return safe;
+    }
+  }
+
+  function setupSearchAutocomplete() {
+    const searchInput = document.getElementById('globalSearchInput');
+    const clearBtn = document.getElementById('searchClearBtn');
+    const dropdown = document.getElementById('searchSuggestDropdown');
+    const searchWrap = searchInput ? searchInput.closest('.ed-search-wrap') : null;
+    if (!searchInput || !clearBtn || !dropdown) return;
+
+    let activeIdx = -1;
+
+    const closeSuggest = () => {
+      dropdown.classList.add('hidden');
+      activeIdx = -1;
+    };
+
+    const applySearchTerm = (qVal) => {
+      const next = String(qVal || '').trim();
+      searchInput.value = next;
+      state.filters.q = next;
+      clearBtn.classList.toggle('hidden', !next);
+      closeSuggest();
+      if (state.activeTab === 'resources') renderResourcesGrid();
+      else loadProducts();
+    };
+
+    const renderSuggest = (rawVal) => {
+      const q = String(rawVal || '').trim();
+      const token = cleanSearchToken(q);
+      const pool = state.allProducts.length > 0 ? state.allProducts : state.products;
+      activeIdx = -1;
+
+      if (!token) {
+        const hotItems = pool.slice(0, 4);
+        dropdown.innerHTML = `
+          <div class="ess-section">
+            <div class="ess-sec-label">热门搜索</div>
+            <div class="ess-hot-chips">
+              ${SEARCH_HOT_CHIPS.map((c) => `
+                <button type="button" class="ess-chip" data-ess-query="${escapeHtml(c.query)}">${escapeHtml(c.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${hotItems.length > 0 ? `
+            <div class="ess-divider"></div>
+            <div class="ess-section">
+              <div class="ess-sec-label">热门档位直达</div>
+              ${hotItems.map((p) => {
+                const isInq = p.fulfillMode === 'inquiry' || p.price <= 0;
+                const priceTxt = isInq ? '另询' : `¥${Number(p.price).toFixed(p.price % 1 === 0 ? 0 : 2)}${p.hasMultiPrices ? '起' : ''}`;
+                return `
+                  <button type="button" class="ess-entity-row" role="option" data-ess-product="${escapeHtml(p.id)}">
+                    <div class="ess-entity-ico">${renderBrandSquircleIcon(p)}</div>
+                    <div class="ess-entity-main">
+                      <span class="ess-entity-name">${escapeHtml(p.title)}</span>
+                      <span class="ess-entity-desc">${escapeHtml(p.stageTopLeft)} · ${escapeHtml(p.plainDesc)}</span>
+                    </div>
+                    <span class="ess-entity-price">${priceTxt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        `;
+      } else {
+        const matchedProducts = matchProductsByQuery(q, pool);
+        const matchedTerms = SEARCH_SUGGEST_TERMS.filter((t) => {
+          const hay = `${t.label} ${t.query} ${t.aliases.join(' ')}`.toLowerCase();
+          return hay.includes(token) || t.aliases.some((a) => a.startsWith(token) || token.includes(a));
+        }).slice(0, 5);
+
+        const extraTerms = [];
+        if (matchedTerms.length < 4 && matchedProducts.length > 0) {
+          matchedProducts.slice(0, 4 - matchedTerms.length).forEach((p) => {
+            const shortT = p.title.split('（')[0].trim();
+            if (!matchedTerms.some((x) => x.query === shortT) && !extraTerms.some((x) => x.query === shortT)) {
+              extraTerms.push({ label: shortT, query: shortT });
+            }
+          });
+        }
+        const termRows = [...matchedTerms, ...extraTerms].slice(0, 5);
+        const entityRows = matchedProducts.slice(0, 5);
+
+        if (termRows.length === 0 && entityRows.length === 0) {
+          dropdown.innerHTML = `
+            <div class="ess-empty">
+              未找到与「<strong>${escapeHtml(q)}</strong>」匹配的档位，试试搜
+              <button type="button" class="ess-inline-try" data-ess-query="ChatGPT">ChatGPT</button>、
+              <button type="button" class="ess-inline-try" data-ess-query="Gemini">Gemini</button> 或
+              <button type="button" class="ess-inline-try" data-ess-query="Claude">Claude</button>
+            </div>
+          `;
+        } else {
+          dropdown.innerHTML = `
+            ${termRows.length > 0 ? `
+              <div class="ess-list">
+                ${termRows.map((t) => {
+                  const cnt = matchProductsByQuery(t.query, pool).length;
+                  return `
+                    <button type="button" class="ess-term-row" role="option" data-ess-query="${escapeHtml(t.query)}">
+                      <svg class="ess-term-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/>
+                      </svg>
+                      <span class="ess-term-text">${highlightMatchText(t.label, q)}</span>
+                      ${cnt > 0 ? `<span class="ess-term-cnt">${cnt}款</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+            ${entityRows.length > 0 ? `
+              ${termRows.length > 0 ? '<div class="ess-divider"></div>' : ''}
+              <div class="ess-list ess-entity-list">
+                ${entityRows.map((p) => {
+                  const isInq = p.fulfillMode === 'inquiry' || p.price <= 0;
+                  const priceTxt = isInq ? '另询' : `¥${Number(p.price).toFixed(p.price % 1 === 0 ? 0 : 2)}${p.hasMultiPrices ? '起' : ''}`;
+                  return `
+                    <button type="button" class="ess-entity-row" role="option" data-ess-product="${escapeHtml(p.id)}">
+                      <div class="ess-entity-ico">${renderBrandSquircleIcon(p)}</div>
+                      <div class="ess-entity-main">
+                        <span class="ess-entity-name">${highlightMatchText(p.title, q)}</span>
+                        <span class="ess-entity-desc">${escapeHtml(p.warrantyBadge)} · ${escapeHtml(p.plainDesc)}</span>
+                      </div>
+                      <span class="ess-entity-price">${priceTxt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          `;
+        }
+      }
+
+      dropdown.classList.remove('hidden');
+
+      dropdown.querySelectorAll('[data-ess-query]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          applySearchTerm(btn.dataset.essQuery);
+        });
+      });
+      dropdown.querySelectorAll('[data-ess-product]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeSuggest();
+          openProductDetail(btn.dataset.essProduct);
+        });
+      });
+    };
+
+    searchInput.addEventListener('focus', () => {
+      renderSuggest(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', () => {
+      state.filters.q = searchInput.value;
+      clearBtn.classList.toggle('hidden', !searchInput.value);
+      renderSuggest(searchInput.value);
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        if (state.activeTab === 'resources') renderResourcesGrid();
+        else loadProducts();
+      }, 200);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (dropdown.classList.contains('hidden')) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applySearchTerm(searchInput.value);
+        }
+        return;
+      }
+      const options = Array.from(dropdown.querySelectorAll('[role="option"]'));
+      if (e.key === 'ArrowDown' && options.length > 0) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % options.length;
+        options.forEach((el, i) => el.classList.toggle('is-kbd-active', i === activeIdx));
+      } else if (e.key === 'ArrowUp' && options.length > 0) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + options.length) % options.length;
+        options.forEach((el, i) => el.classList.toggle('is-kbd-active', i === activeIdx));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeIdx >= 0 && options[activeIdx]) {
+          options[activeIdx].click();
+        } else {
+          applySearchTerm(searchInput.value);
+        }
+      } else if (e.key === 'Escape') {
+        closeSuggest();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.filters.q = '';
+      clearBtn.classList.add('hidden');
+      renderSuggest('');
+      searchInput.focus();
+      if (state.activeTab === 'resources') renderResourcesGrid();
+      else loadProducts();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdown.classList.contains('hidden') && searchWrap && !searchWrap.contains(e.target)) {
+        closeSuggest();
+      }
+    });
+  }
+
   function bindGlobalEvents() {
     document.querySelectorAll('#mainTabbar .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -3067,26 +3460,7 @@
       });
     });
 
-    const searchInput = document.getElementById('globalSearchInput');
-    const clearBtn = document.getElementById('searchClearBtn');
-    if (searchInput && clearBtn) {
-      searchInput.addEventListener('input', () => {
-        state.filters.q = searchInput.value;
-        clearBtn.classList.toggle('hidden', !searchInput.value);
-        clearTimeout(state.searchTimer);
-        state.searchTimer = setTimeout(() => {
-          if (state.activeTab === 'resources') renderResourcesGrid();
-          else loadProducts();
-        }, 220);
-      });
-      clearBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        state.filters.q = '';
-        clearBtn.classList.add('hidden');
-        if (state.activeTab === 'resources') renderResourcesGrid();
-        else loadProducts();
-      });
-    }
+    setupSearchAutocomplete();
 
     // 1 排横向快捷分类胶囊
     document.querySelectorAll('#quickCatsRow .qc-pill').forEach((btn) => {
