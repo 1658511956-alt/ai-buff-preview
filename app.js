@@ -1997,12 +1997,11 @@
             </div>
           ` : ''}
 
-          <!-- 极简一行保障摘要（点击提交付款弹出独立「售前须知弹窗」） -->
+          <!-- 极简一行保障摘要（点击提交付款弹出独立「售前售后须知弹窗」） -->
           <div class="detail-notice-strip">
             <div class="dns-checks">
               ${buyCheckItems.map((c) => `<span class="dns-item"><span class="dns-tick">✓</span>${escapeHtml(c.text)}</span>`).join('')}
             </div>
-            <button type="button" class="dns-link-btn" data-detail-tab="notice">提前看须知 ›</button>
           </div>
 
           <!-- 默认收起的 1 行名词对照（不占首屏） -->
