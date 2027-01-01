@@ -2157,6 +2157,7 @@
               <div class="nob-main">
                 <div class="nob-title">${escapeHtml(item.title)}</div>
                 <div class="nob-sub">${escapeHtml(activeVariantCleanName)} × <span id="noticeQtySpan">${formState.qty}</span></div>
+                <div class="nob-fee-note" id="noticeFeeBreakdown">✓ 已含平台人工验真与质保兜底（0 额外手续费）</div>
               </div>
               <div class="nob-price" id="noticeTotalPrice">${isInquiry ? '另询' : `¥${initTotal}`}</div>
             </div>

@@ -23,7 +23,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 75.63,
       "priceText": "¥75.63 起（到手直接登 ¥77.80 / 耐用 ¥84.85）",
       "stockStatus": "充足",
-      "stockCount": 33,
+      "stockCount": 20,
       "codexSupport": "full",
       "codexLabel": "支持写代码插件(Codex)",
       "antigravitySupport": "na",
@@ -181,7 +181,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 141,
       "priceText": "¥141（仅开通）/ ¥166（全程保）",
       "stockStatus": "非常多",
-      "stockCount": 40,
+      "stockCount": 20,
       "codexSupport": "full",
       "codexLabel": "支持写代码插件(Codex)",
       "antigravitySupport": "na",
@@ -251,7 +251,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 127.81,
       "priceText": "¥127.81（iOS）/ ¥160（含5TB）",
       "stockStatus": "充足",
-      "stockCount": 25,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "unsupported",
@@ -533,7 +533,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 468.05,
       "priceText": "¥468.05 起（代充 ¥640~¥670 / 成品 ¥657.08）",
       "stockStatus": "非常多",
-      "stockCount": 25,
+      "stockCount": 20,
       "codexSupport": "full",
       "codexLabel": "支持写代码插件(Codex)高算力",
       "antigravitySupport": "na",
@@ -1044,7 +1044,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 98.36,
       "priceText": "¥98.36 起（250~2500点）",
       "stockStatus": "很多",
-      "stockCount": 30,
+      "stockCount": 20,
       "codexSupport": "full",
       "codexLabel": "专用于写代码插件(Codex)额度扩容",
       "antigravitySupport": "na",
@@ -1460,7 +1460,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 118,
       "priceText": "¥118",
       "stockStatus": "非常多",
-      "stockCount": 50,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "na",
@@ -1487,7 +1487,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": true,
           "requiresManualConfirm": false,
-          "stockCount": 50
+          "stockCount": 20
         }
       ]
     },
@@ -1566,7 +1566,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 57.76,
       "priceText": "¥57.76 起（任意号 ¥66）",
       "stockStatus": "很多",
-      "stockCount": 25,
+      "stockCount": 20,
       "codexSupport": "none",
       "codexLabel": "不支持完整写代码插件(Codex)",
       "antigravitySupport": "na",
@@ -1635,7 +1635,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 35,
       "priceText": "¥35",
       "stockStatus": "充足",
-      "stockCount": 30,
+      "stockCount": 20,
       "codexSupport": "none",
       "codexLabel": "无会员（不支持写代码插件）",
       "antigravitySupport": "na",
@@ -1662,7 +1662,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 30
+          "stockCount": 20
         }
       ]
     },
@@ -1687,7 +1687,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 31,
       "priceText": "¥31（普通）/ ¥45（随机老号）/ ¥48（美区）",
       "stockStatus": "非常多",
-      "stockCount": 35,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "unsupported",
@@ -1879,7 +1879,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 38,
       "priceText": "¥38 起（接码 / 二验 / 扫码）",
       "stockStatus": "充足",
-      "stockCount": 35,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "supported",
@@ -2242,7 +2242,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 35,
       "priceText": "¥35（纯净白号+接码配套）/ Pro 代充按需确认",
       "stockStatus": "充足",
-      "stockCount": 25,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "na",
@@ -2269,7 +2269,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 25
+          "stockCount": 20
         },
         {
           "id": 1332,
@@ -2363,7 +2363,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 36,
       "priceText": "¥36（体验成品号 · 保首登）",
       "stockStatus": "充足",
-      "stockCount": 24,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "na",
@@ -2390,7 +2390,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 24
+          "stockCount": 20
         }
       ]
     },
@@ -2416,7 +2416,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "price": 39,
       "priceText": "¥39（3个月激活权益）",
       "stockStatus": "充足",
-      "stockCount": 30,
+      "stockCount": 20,
       "codexSupport": "na",
       "codexLabel": "不适用",
       "antigravitySupport": "na",
@@ -2443,7 +2443,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": true,
           "requiresManualConfirm": false,
-          "stockCount": 30
+          "stockCount": 20
         }
       ]
     },
