@@ -6,8 +6,8 @@
   <meta name="format-detection" content="telephone=no" />
   <title>AI·BUFF — AI 会员全品类透明档位</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%23F5A623'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23fff'%3EAB%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=20270101-1952" />
-  <link rel="stylesheet" href="./addons/fun_widgets.css?v=20270101-1952" />
+  <link rel="stylesheet" href="./styles.css?v=20270101-2012" />
+  <link rel="stylesheet" href="./addons/fun_widgets.css?v=20270101-2012" />
 </head>
 <body class="theme-editorial-light">
   <div class="app-shell" id="appShell">
@@ -31,6 +31,18 @@
     <main class="app-main" id="appMain">
       <!-- ==================== TAB 1: 市场 ==================== -->
       <section class="tab-view active" id="view-market">
+        <!-- 轻盈胶囊搜索栏（位于 AI·BUFF 顶栏与「3秒测一测」之间） -->
+        <div class="ed-search-wrap">
+          <div class="ed-search-box">
+            <svg class="ed-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"/>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+            </svg>
+            <input type="search" class="ed-search-input" id="globalSearchInput" placeholder="搜 ChatGPT / Gemini / Claude / 30天 / 代充..." autocomplete="off" aria-label="搜索商品档位" />
+            <button type="button" class="ed-search-clear hidden" id="searchClearBtn" aria-label="清空搜索">×</button>
+          </div>
+        </div>
+
         <!-- 奶金浅色大号「3秒测一测」选购卡片（保留纯商城选档交互） -->
         <div class="ed-shop-hero-wrap">
           <button type="button" class="ed-shop-quiz-hero" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
@@ -228,8 +240,8 @@
     <div class="toast hidden" id="toastEl" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./demo_data.js?v=20270101-1952"></script>
-  <script src="./addons/fun_widgets.js?v=20270101-1952"></script>
-  <script src="./app.js?v=20270101-1952"></script>
+  <script src="./demo_data.js?v=20270101-2012"></script>
+  <script src="./addons/fun_widgets.js?v=20270101-2012"></script>
+  <script src="./app.js?v=20270101-2012"></script>
 </body>
 </html>

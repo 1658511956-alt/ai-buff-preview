@@ -3908,3 +3908,435 @@ body.theme-editorial-light .sh-action-btn {
   color: #FFFFFF;
   border-radius: 99px;
 }
+
+/* ==================== 轻盈胶囊搜索栏（AI·BUFF 与 测一测之间） ==================== */
+.ed-search-wrap {
+  padding: 10px 12px 2px;
+}
+
+@media (min-width: 768px) {
+  .ed-search-wrap {
+    padding: 12px 16px 2px;
+  }
+}
+
+.ed-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #ECEEF2;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ed-search-box:focus-within {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.ed-search-ico {
+  color: #8C95A4;
+  flex-shrink: 0;
+}
+
+.ed-search-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.ed-search-input::placeholder {
+  color: #8C95A4;
+}
+
+.ed-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.ed-search-clear {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #D1D5DB;
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ==================== 二级详情页分离设计（选购与下单 | 售前须知） ==================== */
+body.theme-editorial-light .bottom-sheet#detailSheet {
+  background: #F6F7F9;
+  border-radius: 22px 22px 0 0;
+}
+
+body.theme-editorial-light #detailSheet .sheet-header {
+  background: rgba(246, 247, 249, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 22px 22px 0 0;
+}
+
+body.theme-editorial-light #detailSheet .sheet-footer {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.detail-seg-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #E9ECF1;
+  box-shadow: 0 -16px 0 #F6F7F9, 0 4px 12px rgba(246, 247, 249, 0.92);
+}
+
+.detail-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6B7280;
+  background: transparent;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.detail-seg-btn.active {
+  background: #FFFFFF;
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.detail-seg-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 99px;
+  background: #FEF3C7;
+  color: #B45309;
+  line-height: 1.3;
+}
+
+.detail-tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-tab-pane.hidden {
+  display: none !important;
+}
+
+.detail-hero-icon-wrap {
+  flex-shrink: 0;
+}
+
+.detail-hero-icon-wrap .ed-squircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.detail-hero-icon-wrap .ed-squircle svg {
+  width: 26px;
+  height: 26px;
+}
+
+.detail-buy-section {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+
+.detail-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-sec-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.detail-sec-hint {
+  font-size: 11.5px;
+  color: #9CA3AF;
+  font-weight: 500;
+}
+
+.variant-opt-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.variant-radio {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 0.14s ease;
+}
+
+.variant-radio.checked {
+  border-color: #111827;
+  border-width: 5px;
+}
+
+body.theme-editorial-light .variant-opt {
+  border-radius: 13px;
+  border-color: #E5E7EB;
+  background: #FAFAFB;
+}
+
+body.theme-editorial-light .variant-opt.active {
+  background: #FFFFFF;
+  border-color: #111827;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
+}
+
+/* 极简一行核心保障条 + 购买须知跳转（借鉴参考页设计） */
+.detail-notice-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.dns-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dns-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.dns-tick {
+  color: #10B981;
+  font-weight: 900;
+}
+
+.dns-link-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #F3F4F6;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background 0.14s ease;
+}
+
+.dns-link-btn:hover {
+  background: #E5E7EB;
+}
+
+.detail-glossary-compact {
+  margin: 0;
+}
+
+/* 独立「你的订单」卡片 */
+.detail-order-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 16px;
+  padding: 14px 13px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.045);
+}
+
+.doc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.doc-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.doc-spec-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4B5563;
+  background: #F3F4F6;
+  padding: 3px 8px;
+  border-radius: 99px;
+  max-width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ack-notice-link {
+  display: inline;
+  padding: 0 2px;
+  color: #2563EB;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 分页 2：独立售前须知 · 3 步流程 + 常见问答 */
+.notice-steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .notice-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.notice-step-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.nsc-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9CA3AF;
+  letter-spacing: 0.3px;
+}
+
+.nsc-title {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.nsc-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.45;
+}
+
+.notice-faq-box {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+  padding: 13px 14px;
+}
+
+.notice-faq-head {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.notice-faq-item {
+  border-top: 1px solid #F3F4F6;
+  padding: 9px 0;
+}
+
+.notice-faq-item:last-child {
+  padding-bottom: 2px;
+}
+
+.notice-faq-item summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1F2937;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notice-faq-item summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: #9CA3AF;
+  transition: transform 0.16s ease;
+}
+
+.notice-faq-item[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.notice-faq-ans {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.55;
+}
+
+.notice-back-buy-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 99px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.16);
+}

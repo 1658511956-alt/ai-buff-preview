@@ -1621,6 +1621,7 @@
     let selectedVariant = item.variants.length > 0 ? item.variants[0] : null;
     let chartRange = '7d';
     let glossaryExpanded = false;
+    let activeDetailTab = 'buy';
     if (restoredDraft && restoredDraft.variantId) {
       const matched = item.variants.find((v) => String(v.id) === String(restoredDraft.variantId));
       if (matched) selectedVariant = matched;
@@ -1718,152 +1719,250 @@
         }
       }
 
+      const buyCheckItems = [
+        { ok: true, text: activeWarrantyDesc.includes('双保') ? `${item.warrantyBadge}·双保` : item.warrantyBadge },
+        { ok: true, text: activeDelivery },
+        activeCodex.supported
+          ? { ok: true, text: '支持写代码插件' }
+          : showAgSpec && activeAg.supported
+          ? { ok: true, text: '支持反重力' }
+          : { ok: true, text: activeMode === 'auto' ? '自动秒发' : activeMode === 'inquiry' ? '人工核价' : '人工交付' }
+      ];
+
       bodyEl.innerHTML = `
-        <div class="detail-hero-box">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-            <div style="min-width:0;">
-              <div style="font-size:15.5px;font-weight:800;line-height:1.35;">${escapeHtml(item.title)}</div>
-              <div style="font-size:12px;color:#E2E8F0;margin-top:4px;">${escapeHtml(item.plainDesc)}</div>
-            </div>
-            <div class="hero-price-col">
-              <div class="hero-price-label">${isInquiry ? '报价方式' : '当前已选规格价'}</div>
-              <div style="font-size:20px;font-weight:900;color:#F5A623;white-space:nowrap;">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
-            </div>
-          </div>
-          <div class="detail-badges-wrap">
-            <span class="detail-badge">${escapeHtml(item.usdTier)}</span>
-            <span class="detail-badge">${escapeHtml(activeDelivery)}</span>
-            <span class="detail-badge">${escapeHtml(activeStockInfo.label)}</span>
-            ${activeManualConfirm ? '<span class="detail-badge" style="background:#B45309;">拍前先问现货</span>' : ''}
-          </div>
-          ${heroPriceNoteHtml}
+        <div class="detail-seg-bar" role="tablist" aria-label="详情视图切换">
+          <button type="button" class="detail-seg-btn ${activeDetailTab === 'buy' ? 'active' : ''}" role="tab" aria-selected="${activeDetailTab === 'buy' ? 'true' : 'false'}" data-detail-tab="buy">
+            选购与下单
+          </button>
+          <button type="button" class="detail-seg-btn ${activeDetailTab === 'notice' ? 'active' : ''}" role="tab" aria-selected="${activeDetailTab === 'notice' ? 'true' : 'false'}" data-detail-tab="notice">
+            <span>售前须知</span>
+            <span class="detail-seg-pill">拍前必看</span>
+          </button>
         </div>
 
-        ${chartSectionHtml}
+        <!-- ==================== 分页 1：选购与下单（极简无文字墙） ==================== -->
+        <div class="detail-tab-pane ${activeDetailTab === 'buy' ? '' : 'hidden'}" id="detailPaneBuy">
+          <div class="detail-hero-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1;">
+                <div class="detail-hero-icon-wrap">${renderBrandSquircleIcon(item)}</div>
+                <div style="min-width:0;">
+                  <div style="font-size:15.5px;font-weight:800;line-height:1.35;">${escapeHtml(item.title)}</div>
+                  <div style="font-size:12px;color:#E2E8F0;margin-top:4px;">${escapeHtml(item.plainDesc)}</div>
+                </div>
+              </div>
+              <div class="hero-price-col">
+                <div class="hero-price-label">${isInquiry ? '报价方式' : '当前已选规格价'}</div>
+                <div style="font-size:20px;font-weight:900;color:#F5A623;white-space:nowrap;">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
+              </div>
+            </div>
+            <div class="detail-badges-wrap">
+              <span class="detail-badge">${escapeHtml(item.usdTier)}</span>
+              <span class="detail-badge">${escapeHtml(activeDelivery)}</span>
+              <span class="detail-badge">${escapeHtml(activeStockInfo.label)}</span>
+              ${activeManualConfirm ? '<span class="detail-badge" style="background:#B45309;">拍前先问现货</span>' : ''}
+            </div>
+            ${heroPriceNoteHtml}
+          </div>
 
-        ${item.variants.length > 0 ? `
-          <div class="form-field">
-            <label>选择具体规格档位（切换即同步价格与合计，并重置确认框）</label>
-            <div class="variants-grid">
-              ${item.variants.map((v, vIdx) => {
-                const isSel = selectedVariant && selectedVariant.id === v.id;
-                const cleanName = cleanVariantDisplayName(v.name);
-                const isLowest = minVariant && v.id === minVariant.id && item.hasMultiPrices;
-                const isRecommended = vIdx === 0 && item.hasMultiPrices && !isLowest;
-                return `
-                  <button type="button" class="variant-opt ${isSel ? 'active' : ''}" data-pick-variant="${v.id}">
-                    <div style="min-width:0;">
-                      <div class="variant-opt-name">
-                        <span>${escapeHtml(cleanName)}</span>
-                        ${isRecommended ? '<span class="variant-tag rec">推荐默认</span>' : ''}
-                        ${isLowest ? '<span class="variant-tag low">最低起价</span>' : ''}
+          ${chartSectionHtml}
+
+          ${item.variants.length > 0 ? `
+            <div class="detail-buy-section">
+              <div class="detail-sec-head">
+                <span class="detail-sec-title">选择适合你的档位</span>
+                <span class="detail-sec-hint">切换自动同步价格</span>
+              </div>
+              <div class="variants-grid">
+                ${item.variants.map((v, vIdx) => {
+                  const isSel = selectedVariant && selectedVariant.id === v.id;
+                  const cleanName = cleanVariantDisplayName(v.name);
+                  const isLowest = minVariant && v.id === minVariant.id && item.hasMultiPrices;
+                  const isRecommended = vIdx === 0 && item.hasMultiPrices && !isLowest;
+                  return `
+                    <button type="button" class="variant-opt ${isSel ? 'active' : ''}" data-pick-variant="${v.id}">
+                      <div class="variant-opt-left">
+                        <span class="variant-radio ${isSel ? 'checked' : ''}" aria-hidden="true"></span>
+                        <div style="min-width:0;">
+                          <div class="variant-opt-name">
+                            <span>${escapeHtml(cleanName)}</span>
+                            ${isRecommended ? '<span class="variant-tag rec">推荐默认</span>' : ''}
+                            ${isLowest ? '<span class="variant-tag low">最低起价</span>' : ''}
+                          </div>
+                          <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · 余量 ${v.stockCount}</div>
+                        </div>
                       </div>
-                      <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · 余量 ${v.stockCount}</div>
-                    </div>
-                    <div class="variant-opt-price">${v.price > 0 ? `¥${Number(v.price).toFixed(2)}` : '另询'}</div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
-
-        <div class="detail-spec-grid">
-          <div class="spec-cell">
-            <div class="spec-cell-label">Codex / 写代码支持</div>
-            <div class="spec-cell-val">
-              ${escapeHtml(activeCodex.detail)}
-              <span class="term-inline-hint">“Codex”指 OpenAI 写代码插件，日常聊天不用管</span>
-            </div>
-          </div>
-          ${showAgSpec ? `
-            <div class="spec-cell">
-              <div class="spec-cell-label">反重力 (Antigravity)</div>
-              <div class="spec-cell-val">
-                ${escapeHtml(activeAg.detail)}
-                <span class="term-inline-hint">Google 桌面编程工具，普通网页版不含</span>
+                      <div class="variant-opt-price">${v.price > 0 ? `¥${Number(v.price).toFixed(2)}` : '另询'}</div>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
           ` : ''}
-          <div class="spec-cell">
-            <div class="spec-cell-label">质保期限与范围</div>
-            <div class="spec-cell-val">
-              ${escapeHtml(activeWarrantyDesc)}
-              <span class="term-inline-hint">${escapeHtml(getWarrantyInlineHint(activeWarrantyDesc))}</span>
+
+          <!-- 极简一行保障条 + 独立「购买须知 ›」入口（把长文须知从主购屏剥离） -->
+          <div class="detail-notice-strip">
+            <div class="dns-checks">
+              ${buyCheckItems.map((c) => `<span class="dns-item"><span class="dns-tick">✓</span>${escapeHtml(c.text)}</span>`).join('')}
+            </div>
+            <button type="button" class="dns-link-btn" data-detail-tab="notice">购买须知 ›</button>
+          </div>
+
+          <!-- 默认收起的 1 行名词对照（不占首屏） -->
+          <div class="glossary-box detail-glossary-compact">
+            <button type="button" class="glossary-toggle-btn" id="toggleGlossaryBtn" aria-expanded="${glossaryExpanded ? 'true' : 'false'}">
+              <span>💡 分不清「成品号 / 代充 / 双保 / 首登」？</span>
+              <span class="glossary-toggle-pill">${glossaryExpanded ? '收起对照 ▴' : '展开对照 ▾'}</span>
+            </button>
+            <div class="glossary-body ${glossaryExpanded ? '' : 'hidden'}" id="glossaryCompareBody">
+              <div class="glossary-compare-grid">
+                <div class="glossary-col">
+                  <h6>交付方式对照</h6>
+                  <div><strong>成品号</strong>：给你全新账号密码直接登录，独立隔离、不用交自己邮箱。</div>
+                  <div style="margin-top:4px;"><strong>本人号代充</strong>：充到你平时在用的账号，保留聊天记录（通常需旧会员已到期）。</div>
+                </div>
+                <div class="glossary-col">
+                  <h6>保障方式对照</h6>
+                  <div><strong>双保</strong>：质保期内非违规操作导致的会员失效或封号，均按规则售后处理。</div>
+                  <div style="margin-top:4px;"><strong>仅首登 / 仅保会员</strong>：仅保首次成功登录或仅保会员不掉，官方风控封号不保。</div>
+                </div>
+              </div>
+              <div class="glossary-rule-note">
+                ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；当前规格实际支持的交付方式、编程工具权限、保障天数与赔付边界，均以「售前须知」页明细为准。
+              </div>
             </div>
           </div>
-          <div class="spec-cell">
-            <div class="spec-cell-label">交付方式与库存</div>
-            <div class="spec-cell-val">
-              ${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}
-              <span class="term-inline-hint">${escapeHtml(getDeliveryInlineHint(activeDelivery))}</span>
+
+          ${isInquiry ? `
+            <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+              <h5>人工确认档位</h5>
+              <div>当前档位暂无固定现货价，请通过「资源广场」提交需求或联系人工核实最新现货与报价。</div>
             </div>
-          </div>
+          ` : `
+            <div class="detail-order-card">
+              <div class="doc-head">
+                <span class="doc-title">你的订单</span>
+                <span class="doc-spec-pill">${escapeHtml(activeVariantCleanName)}</span>
+              </div>
+              <form id="orderSubmitForm">
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label>购买数量</label>
+                    <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
+                  </div>
+                  <div class="form-field">
+                    <label>联系微信 / 邮箱（必填）</label>
+                    <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
+                  <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
+                </div>
+
+                <label class="ack-box">
+                  <input type="checkbox" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} required />
+                  <span>我已阅读并确认 <button type="button" class="ack-notice-link" data-detail-tab="notice">《售前须知》</button> 中的<strong>交付方式、写代码/反重力边界与质保限制</strong>（非质保情况不赔）。</span>
+                </label>
+              </form>
+            </div>
+          `}
         </div>
 
-        <div class="glossary-box">
-          <button type="button" class="glossary-toggle-btn" id="toggleGlossaryBtn" aria-expanded="${glossaryExpanded ? 'true' : 'false'}">
-            <span>💡 分不清「成品号 / 代充 / 双保 / 首登」？</span>
-            <span class="glossary-toggle-pill">${glossaryExpanded ? '收起对照 ▴' : '展开对照 ▾'}</span>
-          </button>
-          <div class="glossary-body ${glossaryExpanded ? '' : 'hidden'}" id="glossaryCompareBody">
-            <div class="glossary-compare-grid">
-              <div class="glossary-col">
-                <h6>交付方式对照</h6>
-                <div><strong>成品号</strong>：给你全新账号密码直接登录，独立隔离、不用交自己邮箱。</div>
-                <div style="margin-top:4px;"><strong>本人号代充</strong>：充到你平时在用的账号，保留聊天记录（通常需旧会员已到期）。</div>
-              </div>
-              <div class="glossary-col">
-                <h6>保障方式对照</h6>
-                <div><strong>双保</strong>：质保期内非违规操作导致的会员失效或封号，均按规则售后处理。</div>
-                <div style="margin-top:4px;"><strong>仅首登 / 仅保会员</strong>：仅保首次成功登录或仅保会员不掉，官方风控封号不保。</div>
-              </div>
+        <!-- ==================== 分页 2：独立售前须知（拍前细看，不打扰主购屏） ==================== -->
+        <div class="detail-tab-pane ${activeDetailTab === 'notice' ? '' : 'hidden'}" id="detailPaneNotice">
+          <div class="notice-steps-grid">
+            <div class="notice-step-card">
+              <div class="nsc-num">01 / 选档核边界</div>
+              <div class="nsc-title">确认规格与权限</div>
+              <div class="nsc-desc">核对交付方式（${escapeHtml(activeDelivery)}）、写代码/反重力支持与质保期限。</div>
             </div>
-            <div class="glossary-rule-note">
-              ⚠️ 以上为通用名词解释，<strong>不代表本商品额外承诺</strong>；当前规格实际支持的交付方式、编程工具权限、保障天数与赔付边界，均以上方各格及「边界与限制说明」为准。
+            <div class="notice-step-card">
+              <div class="nsc-num">02 / 下单核款</div>
+              <div class="nsc-title">提交订单联系核对</div>
+              <div class="nsc-desc">免登录直接下单，付款确认后立即安排人工交付或自助发号。</div>
+            </div>
+            <div class="notice-step-card">
+              <div class="nsc-num">03 / 交付验号</div>
+              <div class="nsc-title">到手第一时间核验</div>
+              <div class="nsc-desc">收到账号/到账通知后及时登录查验会员有效期，建议录屏留证。</div>
             </div>
           </div>
+
+          <div class="detail-spec-grid">
+            <div class="spec-cell">
+              <div class="spec-cell-label">Codex / 写代码支持</div>
+              <div class="spec-cell-val">
+                ${escapeHtml(activeCodex.detail)}
+                <span class="term-inline-hint">“Codex”指 OpenAI 写代码插件，日常聊天不用管</span>
+              </div>
+            </div>
+            ${showAgSpec ? `
+              <div class="spec-cell">
+                <div class="spec-cell-label">反重力 (Antigravity)</div>
+                <div class="spec-cell-val">
+                  ${escapeHtml(activeAg.detail)}
+                  <span class="term-inline-hint">Google 桌面编程工具，普通网页版不含</span>
+                </div>
+              </div>
+            ` : ''}
+            <div class="spec-cell">
+              <div class="spec-cell-label">质保期限与范围</div>
+              <div class="spec-cell-val">
+                ${escapeHtml(activeWarrantyDesc)}
+                <span class="term-inline-hint">${escapeHtml(getWarrantyInlineHint(activeWarrantyDesc))}</span>
+              </div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-cell-label">交付方式与库存</div>
+              <div class="spec-cell-val">
+                ${escapeHtml(activeDelivery)} · ${escapeHtml(activeStockInfo.label)}
+                <span class="term-inline-hint">${escapeHtml(getDeliveryInlineHint(activeDelivery))}</span>
+              </div>
+            </div>
+          </div>
+
+          ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
+
+          <div class="notice-faq-box">
+            <div class="notice-faq-head">一些问题，提前说清楚</div>
+            <details class="notice-faq-item">
+              <summary>付款后多久能拿到账号 / 充到账？</summary>
+              <div class="notice-faq-ans">常规现货人工确认核款后即时处理（高峰期或需人工排单的档位以客服当日通知为准），订单页可随时追踪状态与复制凭证。</div>
+            </details>
+            <details class="notice-faq-item">
+              <summary>质保期内出现掉订阅或登录异常怎么处理？</summary>
+              <div class="notice-faq-ans">在当前规格标明的质保期与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、改密改绑或超出保障边界的情况不赔。</div>
+            </details>
+          </div>
+
+          <button type="button" class="notice-back-buy-btn" data-detail-tab="buy">已看完须知，返回选购与下单 →</button>
         </div>
-
-        ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
-
-        ${item.limitation ? `
-          <div class="detail-block">
-            <h5>边界与限制说明</h5>
-            <div>${escapeHtml(item.limitation)}</div>
-          </div>
-        ` : ''}
-
-        ${isInquiry ? `
-          <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
-            <h5>人工确认档位</h5>
-            <div>当前档位暂无固定现货价，请通过「资源广场」提交需求或联系人工核实最新现货与报价。</div>
-          </div>
-        ` : `
-          <form id="orderSubmitForm">
-            <div class="form-row-2">
-              <div class="form-field">
-                <label>购买数量</label>
-                <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
-              </div>
-              <div class="form-field">
-                <label>联系微信 / 邮箱（必填）</label>
-                <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
-              <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
-            </div>
-
-            <label class="ack-box">
-              <input type="checkbox" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} required />
-              <span>我已阅读并确认本规格的<strong>交付方式、写代码/反重力边界与质保限制</strong>（非质保情况不赔）。</span>
-            </label>
-          </form>
-        `}
       `;
+
+      const switchDetailTab = (nextTab) => {
+        if (nextTab !== 'buy' && nextTab !== 'notice') return;
+        activeDetailTab = nextTab;
+        const paneBuy = document.getElementById('detailPaneBuy');
+        const paneNotice = document.getElementById('detailPaneNotice');
+        if (paneBuy) paneBuy.classList.toggle('hidden', activeDetailTab !== 'buy');
+        if (paneNotice) paneNotice.classList.toggle('hidden', activeDetailTab !== 'notice');
+        bodyEl.querySelectorAll('.detail-seg-btn').forEach((b) => {
+          const isAct = b.dataset.detailTab === activeDetailTab;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        bodyEl.scrollTop = 0;
+      };
+
+      bodyEl.querySelectorAll('[data-detail-tab]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          switchDetailTab(btn.dataset.detailTab);
+        });
+      });
 
       const glossaryBtn = document.getElementById('toggleGlossaryBtn');
       if (glossaryBtn) {
@@ -1936,6 +2035,9 @@
 
       if (form && submitBtn) {
         const doSubmit = async () => {
+          if (activeDetailTab !== 'buy') {
+            switchDetailTab('buy');
+          }
           setInlineError(form, '演示预览模式：已禁用真实下单与付款，不写入数据库或收款通道。');
           showToast('演示预览模式：已禁用真实下单与付款');
           return;
