@@ -811,6 +811,77 @@
     updateScrollLocks();
   }
 
+  let pendingUiAutoReload = false;
+
+  function isAnyOverlayOpen() {
+    return ['filterSheet', 'detailSheet', 'genericSheet', 'presalesNoticeModal'].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+  }
+
+  function startLiveVersionWatcher() {
+    const cur = window.__AIBUFF_LIVE_VERSION__;
+    if (!cur || !cur.ui) return;
+    let lastCheckedAt = Date.now();
+    let checking = false;
+
+    const reloadDataScript = (nextDataVer) => new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = './demo_data.js?v=' + encodeURIComponent(nextDataVer) + '&_t=' + Date.now();
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.body.appendChild(s);
+    });
+
+    const checkUpdate = async (force = false) => {
+      if (checking) return;
+      const now = Date.now();
+      if (!force && now - lastCheckedAt < 15000) return;
+      checking = true;
+      lastCheckedAt = now;
+      try {
+        const res = await fetch('./version.json?_t=' + now, { cache: 'no-store' });
+        if (!res.ok) return;
+        const next = await res.json();
+        if (!next) return;
+        if (next.ui && String(next.ui) !== String(cur.ui)) {
+          if (!isAnyOverlayOpen()) {
+            window.location.reload();
+          } else {
+            pendingUiAutoReload = true;
+            showToast('发现新版本，关闭当前弹窗后将自动更新');
+          }
+          return;
+        }
+        if (next.data && String(next.data) !== String(cur.data)) {
+          cur.data = String(next.data);
+          const ok = await reloadDataScript(cur.data);
+          if (ok) {
+            await loadProducts();
+            showToast('✓ 已自动同步最新报价与余量');
+          }
+        }
+      } catch (_e) {
+        // ignore transient network glitches
+      } finally {
+        checking = false;
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkUpdate(false);
+      }
+    });
+    window.addEventListener('focus', () => checkUpdate(false));
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        checkUpdate(false);
+      }
+    }, 60000);
+  }
+
   function closeAllSheets(keepBackdrop) {
     clearToast();
     closePresalesModal();
@@ -822,6 +893,10 @@
       document.getElementById('sheetBackdrop').classList.add('hidden');
     }
     updateScrollLocks();
+    if (!keepBackdrop && pendingUiAutoReload) {
+      pendingUiAutoReload = false;
+      window.location.reload();
+    }
   }
 
   /* ==================== 健康检查与鉴权 ==================== */
@@ -3890,6 +3965,7 @@
     bindNoZoomGuards();
     renderPlatformGrid();
     bindGlobalEvents();
+    startLiveVersionWatcher();
     await Promise.all([fetchHealth(), fetchMe()]);
     await Promise.all([
       loadProducts(),

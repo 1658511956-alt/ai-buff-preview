@@ -1,0 +1,248 @@
+  <div class="app-shell" id="appShell">
+    <!-- 顶部浅色极简品牌栏（纯商城交互 + 浅色轻盈风格） -->
+    <header class="buff-header ed-header ed-shop-header" id="mainHeader">
+      <div class="header-row header-row-centered">
+        <div class="header-brand-center" aria-label="AI·BUFF 平台标识">
+          <span class="ed-brand-mark">AI·BUFF</span>
+          <span class="ed-brand-sub">全品类透明档位</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主视图区 -->
+    <main class="app-main" id="appMain">
+      <!-- ==================== TAB 1: 市场 ==================== -->
+      <section class="tab-view active" id="view-market">
+        <!-- 轻盈胶囊搜索栏（位于 AI·BUFF 顶栏与「3秒测一测」之间） -->
+        <div class="ed-search-wrap">
+          <div class="ed-search-box">
+            <svg class="ed-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"/>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+            </svg>
+            <input type="search" class="ed-search-input" id="globalSearchInput" placeholder="搜 ChatGPT / Gemini / Claude / 30天 / 代充..." autocomplete="off" aria-label="搜索商品档位" aria-autocomplete="list" aria-controls="searchSuggestDropdown" />
+            <button type="button" class="ed-search-clear hidden" id="searchClearBtn" aria-label="清空搜索">×</button>
+          </div>
+          <div class="ed-search-suggest hidden" id="searchSuggestDropdown" role="listbox" aria-label="搜索建议"></div>
+        </div>
+
+        <!-- 奶金浅色大号「3秒测一测」选购卡片（保留纯商城选档交互） -->
+        <div class="ed-shop-hero-wrap">
+          <button type="button" class="ed-shop-quiz-hero" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
+            <div class="ed-sqh-top">
+              <div class="ed-vip-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+                  <defs>
+                    <linearGradient id="vipDiaG" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#FDE68A"/>
+                      <stop offset="55%" stop-color="#EAB308"/>
+                      <stop offset="100%" stop-color="#92400E"/>
+                    </linearGradient>
+                  </defs>
+                  <polygon points="10,8 30,8 37,17 20,35 3,17" fill="url(#vipDiaG)"/>
+                  <polygon points="15,15 25,15 20,27" fill="#3B240E"/>
+                </svg>
+              </div>
+              <div class="ed-sqh-text">
+                <div class="ed-sqh-title" id="liveTickerText">不知道买哪档？<strong>3 秒</strong>测测我该买哪档</div>
+                <div class="ed-sqh-sub">答 2 个小问题，覆盖 41 款全品类，直接给出最合适档位</div>
+              </div>
+            </div>
+            <div class="ed-sqh-cta">立即去测一测 ›</div>
+          </button>
+        </div>
+
+        <!-- 按需弹窗挂载宿主（不占首页版面） -->
+        <div id="marketBeginnerMount" class="hidden"></div>
+
+        <!-- 商城原有单行控制条：全平台下拉 + 综合 / 价格 / 筛选（浅色轻盈样式） -->
+        <div class="sticky-filter-bar ed-shop-filter-bar" id="marketFilterBar">
+          <div class="unified-plat-wrap">
+            <button type="button" class="platform-switcher ed-plat-btn" id="platformSwitcherBtn" aria-expanded="false">
+              <span class="platform-dot" id="currentPlatformDot"></span>
+              <span id="currentPlatformName">全平台</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="platform-dropdown ed-plat-dropdown hidden" id="platformDropdown">
+              <div class="pd-title">切换 AI 生态分类（6 大类）</div>
+              <div class="pd-grid" id="platformGrid"></div>
+            </div>
+          </div>
+
+          <div class="unified-sort-group ed-sort-links">
+            <button type="button" class="sf-item active" data-sort="default">综合</button>
+            <button type="button" class="sf-item" data-sort="price">
+              <span>价格</span>
+              <span id="priceSortArrows">↕</span>
+            </button>
+            <button type="button" class="sf-item sf-filter-trigger" id="openFilterBtn">
+              <span>筛选</span>
+              <span class="filter-count hidden" id="activeFilterCount">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 核心 2~4 列浅色轻盈商城卡片网格（Nova-Shop 极简 Squircle 图标） -->
+        <div class="item-grid ed-shop-grid" id="marketItemGrid">
+          <div class="skel-card" aria-hidden="true"></div>
+          <div class="skel-card" aria-hidden="true"></div>
+          <div class="skel-card" aria-hidden="true"></div>
+          <div class="skel-card" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 资源广场 ==================== -->
+      <section class="tab-view" id="view-resources">
+        <div class="sub-header-dark">
+          <div class="sh-row">
+            <div>
+              <div class="sh-title">AI 资源广场 · 指南与工具</div>
+              <div class="sh-sub">公开浏览简介 · 登录后一键领取完整正文与提取码</div>
+            </div>
+            <button type="button" class="sh-action-btn" id="openSubmitResourceBtn">+ 我要投稿</button>
+          </div>
+        </div>
+
+        <div class="resource-toolbar">
+          <div class="resource-mode-tabs">
+            <button type="button" class="rm-tab active" data-rmode="public">全部公开资源</button>
+            <button type="button" class="rm-tab" data-rmode="mine">我的投稿 &amp; 领取</button>
+          </div>
+          <div class="resource-cats" id="resourceCatPills">
+            <button type="button" class="filter-pill active" data-rcat="all">全部分类</button>
+          </div>
+        </div>
+
+        <div class="resource-grid" id="resourceGrid">
+          <div class="empty-state">
+            <div class="es-icon">📚</div>
+            <div>正在加载资源广场...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 订单 ==================== -->
+      <section class="tab-view" id="view-orders">
+        <div class="sub-header-dark">
+          <div class="sh-row">
+            <div>
+              <div class="sh-title">我的订单与凭证箱</div>
+              <div class="sh-sub">查看状态流转、切换明文/一键复制交付凭证、取消或申请售后</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="sh-action-btn" style="background:rgba(255,255,255,0.16);color:#FFFFFF;" id="openLookupOrderBtn">查单</button>
+              <button type="button" class="sh-action-btn" id="refreshOrdersBtn">刷新</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-tabs" id="orderStatusTabs">
+          <button type="button" class="ot-btn active" data-ostatus="all">全部</button>
+          <button type="button" class="ot-btn" data-ostatus="pending">待付款/核款</button>
+          <button type="button" class="ot-btn" data-ostatus="processing">处理中</button>
+          <button type="button" class="ot-btn" data-ostatus="delivered">已发货</button>
+          <button type="button" class="ot-btn" data-ostatus="aftersale">售后/已取消</button>
+        </div>
+
+        <div class="orders-container" id="ordersContainer">
+          <div class="empty-state">
+            <div class="es-icon">🧾</div>
+            <div>正在读取订单状态...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 我的 ==================== -->
+      <section class="tab-view" id="view-profile">
+        <div class="sub-header-dark">
+          <div class="sh-title">个人中心 · 开放平台账户</div>
+          <div class="sh-sub">管理登录态、投稿审核进度、已领资源与后台入口</div>
+        </div>
+
+        <div class="profile-wrap" id="profileContainer">
+          <div class="panel-card">正在同步登录状态...</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部固定 4 Tab 导航栏 -->
+    <nav class="buff-tabbar" id="mainTabbar" aria-label="主导航">
+      <button type="button" class="tab-btn active" data-tab="market">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>市场</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="resources">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>资源广场</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="orders">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>订单</span>
+        <span class="tab-badge hidden" id="ordersTabBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="profile">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <!-- 遮罩与三段式抽屉 -->
+    <div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+
+    <div class="bottom-sheet hidden" id="filterSheet" role="dialog" aria-modal="true" aria-label="高级筛选">
+      <div class="sheet-header">
+        <span>多维筛选</span>
+        <button type="button" class="sheet-close" data-close-sheet="true" aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body" id="filterSheetBody"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" id="resetFiltersBtn">重置条件</button>
+        <button type="button" class="btn-primary" id="applyFiltersBtn">应用筛选</button>
+      </div>
+    </div>
+
+    <!-- 详情抽屉：固定顶栏 + 中间滚动区 + 固定底部下单栏 -->
+    <div class="bottom-sheet hidden" id="detailSheet" role="dialog" aria-modal="true" aria-label="商品详情与下单">
+      <div class="sheet-header">
+        <span id="detailSheetTitle">商品详情</span>
+        <button type="button" class="sheet-close" data-close-sheet="true" aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body" id="detailSheetBody"></div>
+      <div class="sheet-footer hidden" id="detailSheetFooter"></div>
+    </div>
+
+    <div class="bottom-sheet hidden" id="genericSheet" role="dialog" aria-modal="true" aria-label="弹窗">
+      <div class="sheet-header">
+        <span id="genericSheetTitle">提示</span>
+        <button type="button" class="sheet-close" data-close-sheet="true" aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body" id="genericSheetBody"></div>
+    </div>
+
+    <!-- 独立居中弹窗：第三界面「售前售后须知与确认下单」（叠在详情页上方） -->
+    <div class="notice-modal-backdrop hidden" id="presalesNoticeBackdrop"></div>
+    <div class="notice-modal hidden" id="presalesNoticeModal" role="dialog" aria-modal="true" aria-label="售前售后须知与确认下单">
+      <div class="nm-header">
+        <div class="nm-title-wrap">
+          <span class="nm-step-pill">拍前必读</span>
+          <span class="nm-title" id="presalesNoticeTitle">售前售后须知</span>
+        </div>
+        <button type="button" class="sheet-close nm-close" id="closePresalesNoticeBtn" aria-label="关闭须知弹窗">×</button>
+      </div>
+      <div class="nm-body" id="presalesNoticeBody"></div>
+      <div class="nm-footer" id="presalesNoticeFooter"></div>
+    </div>
+
+    <!-- 未阅读/未勾选提醒弹窗（叠在须知弹窗之上） -->
+    <div class="notice-alert-overlay hidden" id="noticeAlertOverlay" role="alertdialog" aria-modal="true" aria-labelledby="noticeAlertTitle">
+      <div class="notice-alert-card">
+        <div class="na-icon" aria-hidden="true">!</div>
+        <div class="na-title" id="noticeAlertTitle">请先阅读售前售后须知</div>
+        <div class="na-desc" id="noticeAlertDesc">请先滑到最底部阅读完整售前售后须知，再勾选「我已阅读并同意」。</div>
+        <button type="button" class="na-btn" id="noticeAlertConfirmBtn">我知道了，去阅读</button>
+      </div>
+    </div>
+
+    <!-- 顶部轻提示（不遮挡底部按钮） -->
+    <div class="toast hidden" id="toastEl" role="status" aria-live="polite"></div>
+  </div>
