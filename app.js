@@ -885,17 +885,10 @@
   function selectCategory(cat) {
     state.filters.category = cat;
     const ec = ECOSYSTEMS.find((x) => x.id === cat) || ECOSYSTEMS[0];
+    const nameEl = document.getElementById('currentPlatformName');
+    if (nameEl) nameEl.textContent = ec.name;
     const dotEl = document.getElementById('currentPlatformDot');
     if (dotEl) dotEl.style.background = ec.color;
-    const headingEl = document.getElementById('edListHeading');
-    if (headingEl) {
-      headingEl.textContent = cat === 'all' ? '全品类精选档位' : `${ec.name} · 精选档位`;
-    }
-    document.querySelectorAll('#edCatStrip .ed-cat-tab').forEach((tab) => {
-      const isAct = tab.dataset.edCat === cat;
-      tab.classList.toggle('active', isAct);
-      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
-    });
     renderPlatformGrid();
     loadProducts();
   }
@@ -1144,74 +1137,58 @@
     const cat = p.category;
     const usd = String(p.usdTier || '');
     const isBlank = Boolean(p.isBlankNoMember);
+    const uid = String(p.slug || p.id || 'x').replace(/[^a-zA-Z0-9_-]/g, '');
 
-    // 1. OpenAI / ChatGPT — 精确对标参考图1（浅灰白圆角方形 + 极简纯黑六瓣交织绳结；Pro高阶用黑金）
+    // 1. OpenAI / ChatGPT — 官方原版 24x24 六瓣交织绳结路径，1:1 对标参考图1（Pro高阶用黑金）
     if (cat === 'openai') {
       const isPro = /100|200|500/.test(usd) || slug.includes('pro-');
       const bgCls = isBlank ? 'sq-light sq-blank' : isPro ? 'sq-dark-gold' : 'sq-light';
-      const stroke = isPro ? '#F5C869' : '#111111';
+      const fill = isPro ? '#F4C868' : '#111111';
       return `
         <div class="ed-squircle ${bgCls}" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M31.2 9.5a10.2 10.2 0 0 1 15.8 4.4 10.2 10.2 0 0 1 7.1 14.9 10.2 10.2 0 0 1-4.2 16.2 10.2 10.2 0 0 1-15.9 4.7 10.2 10.2 0 0 1-15.7-4.7 10.2 10.2 0 0 1-4.2-16.2 10.2 10.2 0 0 1 7.1-14.9 10.2 10.2 0 0 1 10-4.4Z"/>
-            <polygon points="32,21.5 41.2,26.8 41.2,37.2 32,42.5 22.8,37.2 22.8,26.8" stroke-width="3"/>
-            <line x1="32" y1="21.5" x2="32" y2="10.2"/>
-            <line x1="41.2" y1="26.8" x2="51" y2="21.2"/>
-            <line x1="41.2" y1="37.2" x2="51" y2="42.8"/>
-            <line x1="32" y1="42.5" x2="32" y2="53.8"/>
-            <line x1="22.8" y1="37.2" x2="13" y2="42.8"/>
-            <line x1="22.8" y1="26.8" x2="13" y2="21.2"/>
+          <svg viewBox="0 0 24 24" width="31" height="31" fill="${fill}">
+            <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
           </svg>
         </div>`;
     }
 
-    // 2. Google Gemini — 精确对标参考图2（浅灰白圆角方形 + 蓝紫渐变四角星）
+    // 2. Google Gemini — 1:1 对标参考图2（浅灰白圆角方形 + 蓝紫渐变四角星，独立渐变ID防冲突）
     if (cat === 'gemini') {
       const isUltra = slug.includes('ultra');
       const bgCls = isBlank ? 'sq-light sq-blank' : isUltra ? 'sq-dark' : 'sq-light';
-      const gid = isUltra ? 'gemGradU' : 'gemGradL';
+      const gid = `gemG-${uid}`;
       return `
         <div class="ed-squircle ${bgCls}" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
+          <svg viewBox="0 0 24 24" width="35" height="35" fill="none">
             <defs>
-              <linearGradient id="${gid}" x1="12" y1="48" x2="54" y2="14" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#3B82F6"/>
-                <stop offset="52%" stop-color="#6C73F2"/>
-                <stop offset="100%" stop-color="#A274D8"/>
+              <linearGradient id="${gid}" x1="4" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="50%" stop-color="#6C76F6"/>
+                <stop offset="100%" stop-color="#A674DB"/>
               </linearGradient>
             </defs>
-            <path d="M32 6C34.2 21.8 42.2 29.8 58 32C42.2 34.2 34.2 42.2 32 58C29.8 42.2 21.8 34.2 6 32C21.8 29.8 29.8 21.8 32 6Z" fill="url(#${gid})"/>
+            <path d="M12 1.8C12.75 7.7 16.3 11.25 22.2 12C16.3 12.75 12.75 16.3 12 22.2C11.25 16.3 7.7 12.75 1.8 12C7.7 11.25 11.25 7.7 12 1.8Z" fill="url(#${gid})"/>
           </svg>
         </div>`;
     }
 
-    // 3. Grok / X — 精确对标参考图3（浅灰白圆角方形 + 极简纯黑斜切彗星环）
+    // 3. Grok / X — 1:1 对标参考图3（浅灰白圆角方形 + 极简纯黑黑洞斜切环）
     if (cat === 'grok') {
       return `
         <div class="ed-squircle sq-light" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
-            <path d="M40.5 17.5A17.5 17.5 0 0 0 18.2 43.2L14 51l9.5-5.5A17.5 17.5 0 0 0 46.2 22.8" stroke="#111111" stroke-width="5.2" stroke-linecap="round"/>
-            <path d="M16 49L49 14" stroke="#111111" stroke-width="4.4" stroke-linecap="round"/>
-            <path d="M49 14L41.5 28L36 22.5Z" fill="#111111"/>
+          <svg viewBox="0 0 64 64" width="37" height="37" fill="#111111">
+            <path d="M40.8 18.8C35.2 14.5 26.8 14.9 21.5 20.1C16.3 25.3 15.8 33.4 19.6 39.2L12.2 51.4L24.2 41.9C21.2 37.4 21.5 31.1 25.4 27.1C28.8 23.6 34.1 23.1 38.0 25.6L40.8 18.8Z"/>
+            <path d="M51.8 12.6L26.2 37.8L38.4 27.8C41.8 32.1 41.6 38.4 37.7 42.5C34.2 46.1 28.8 46.6 24.8 44.0L21.9 48.2C27.7 52.2 36.0 51.8 41.5 46.4C46.9 41.1 47.4 32.7 43.3 26.8L51.8 12.6Z"/>
           </svg>
         </div>`;
     }
 
-    // 4. Anthropic Claude — 精确对标参考图4（深炭灰圆角方形 + 极简浅灰白多射线星芒）
+    // 4. Anthropic Claude — 官方原版 24x24 十二芒星路径，1:1 对标参考图4（深炭灰圆角方形 + 浅灰白星芒）
     if (cat === 'claude') {
       return `
         <div class="ed-squircle sq-charcoal" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="35" height="35" fill="none" stroke="#EBEBEB" stroke-width="4.2" stroke-linecap="round">
-            <line x1="32" y1="32" x2="25" y2="12"/>
-            <line x1="32" y1="32" x2="43" y2="14"/>
-            <line x1="32" y1="32" x2="52" y2="25"/>
-            <line x1="32" y1="32" x2="53" y2="38"/>
-            <line x1="32" y1="32" x2="44" y2="49"/>
-            <line x1="32" y1="32" x2="31" y2="53"/>
-            <line x1="32" y1="32" x2="18" y2="48"/>
-            <line x1="32" y1="32" x2="12" y2="36"/>
-            <line x1="32" y1="32" x2="14" y2="22"/>
-            <circle cx="32" cy="32" r="5.5" fill="#EBEBEB" stroke="none"/>
+          <svg viewBox="0 0 24 24" width="31" height="31" fill="#EAEAEA">
+            <path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/>
           </svg>
         </div>`;
     }
@@ -1221,18 +1198,18 @@
       if (slug.includes('cursor')) {
         return `
           <div class="ed-squircle sq-dark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
-              <polygon points="32,9 53,21 53,43 32,55 11,43 11,21" fill="#2A2D35" stroke="#F8FAFC" stroke-width="2.4" stroke-linejoin="round"/>
-              <polygon points="32,9 53,21 32,33 11,21" fill="#F8FAFC"/>
-              <polygon points="32,33 53,21 53,43 32,55" fill="#94A3B8"/>
+            <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+              <polygon points="32,8 54,20.5 54,43.5 32,56 10,43.5 10,20.5" fill="#2A2D36" stroke="#F8FAFC" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="32,8 54,20.5 32,33 10,20.5" fill="#F8FAFC"/>
+              <polygon points="32,33 54,20.5 54,43.5 32,56" fill="#94A3B8"/>
             </svg>
           </div>`;
       }
       if (slug.includes('kiro')) {
         return `
           <div class="ed-squircle sq-lavender" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
-              <path d="M18 46V26a14 14 0 0 1 28 0v20l-6-4-8 5-8-5-6 4Z" fill="#7C3AED"/>
+            <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+              <path d="M18 47V26a14 14 0 0 1 28 0v21l-6-4-8 5-8-5-6 4Z" fill="#7C3AED"/>
               <circle cx="27" cy="27" r="2.8" fill="#FFFFFF"/>
               <circle cx="37" cy="27" r="2.8" fill="#FFFFFF"/>
             </svg>
@@ -1240,27 +1217,27 @@
       }
       return `
         <div class="ed-squircle sq-light" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#111111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="13" y="20" width="38" height="24" rx="10"/>
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none" stroke="#111111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="12" y="20" width="40" height="24" rx="11"/>
             <line x1="25" y1="29" x2="25" y2="35"/>
             <line x1="39" y1="29" x2="39" y2="35"/>
           </svg>
         </div>`;
     }
 
-    // 6. 效率与创意工具（逐一专属极简 App Icon）
+    // 6. 效率与创意工具（逐一专属极简 Squircle 图标）
     if (slug.includes('canva')) {
       return `
         <div class="ed-squircle sq-canva" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
-            <path d="M43 22.5A14.5 14.5 0 1 0 43 41.5" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+            <path d="M43 22A14.5 14.5 0 1 0 43 42" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
           </svg>
         </div>`;
     }
     if (slug.includes('capcut')) {
       return `
         <div class="ed-squircle sq-light" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#111111" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 18L44 38a4 4 0 0 1-2.4 7.2H20a4 4 0 0 1-4-4V36"/>
             <path d="M16 46L44 26a4 4 0 0 0-2.4-7.2H20a4 4 0 0 0-4 4V28"/>
           </svg>
@@ -1269,7 +1246,7 @@
     if (slug.includes('notion')) {
       return `
         <div class="ed-squircle sq-light" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
             <rect x="13" y="12" width="38" height="40" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="3.2"/>
             <path d="M23 42V22h4.2l10.2 13.8V22H41v20h-4L26.6 28V42H23Z" fill="#111111"/>
           </svg>
@@ -1278,7 +1255,7 @@
     if (slug.includes('perplexity')) {
       return `
         <div class="ed-squircle sq-teal" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round">
             <rect x="17" y="17" width="30" height="30" rx="4"/>
             <line x1="32" y1="11" x2="32" y2="53"/>
             <line x1="17" y1="32" x2="47" y2="32"/>
@@ -1291,7 +1268,7 @@
       const fill = slug.includes('kling') ? '#34D399' : slug.includes('heygen') ? '#6366F1' : '#111111';
       return `
         <div class="ed-squircle ${bgCls}" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+          <svg viewBox="0 0 64 64" width="30" height="30" fill="none">
             <rect x="11" y="16" width="42" height="32" rx="8" stroke="${fill}" stroke-width="3.6"/>
             <polygon points="27,25 41,32 27,39" fill="${fill}"/>
           </svg>
@@ -1300,7 +1277,7 @@
     if (slug.includes('office')) {
       return `
         <div class="ed-squircle sq-warm" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+          <svg viewBox="0 0 64 64" width="30" height="30" fill="none">
             <path d="M16 42V21l20-8 12 4v30l-12 4-20-6 20 2V20l-12 4v18l-8 0Z" fill="#EA580C"/>
           </svg>
         </div>`;
@@ -1308,7 +1285,7 @@
     if (slug.includes('duolingo')) {
       return `
         <div class="ed-squircle sq-duo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
             <circle cx="24" cy="31" r="8" fill="#FFFFFF"/>
             <circle cx="40" cy="31" r="8" fill="#FFFFFF"/>
             <circle cx="25" cy="31" r="3.8" fill="#1F2937"/>
@@ -1319,7 +1296,7 @@
     }
     return `
       <div class="ed-squircle sq-light" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="32" height="32" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round">
+        <svg viewBox="0 0 64 64" width="30" height="30" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round">
           <rect x="14" y="14" width="14" height="14" rx="4"/>
           <rect x="36" y="14" width="14" height="14" rx="4"/>
           <rect x="14" y="36" width="14" height="14" rx="4"/>
@@ -1356,22 +1333,24 @@
     grid.innerHTML = list.map((p) => {
       const price = formatPriceParts(p.price);
       const isInquiry = p.fulfillMode === 'inquiry' || p.price <= 0;
-      const cover = getCoverVisualMeta(p);
-      const rowSub = `${p.stageTopLeft} · ${p.plainDesc || p.subtitle || ''}`;
+      const shortSub = p.cardTags.map((t) => t.text).join(' · ') || p.plainDesc;
       return `
-        <button type="button" class="buff-card ed-media-row" data-product-id="${escapeHtml(p.id)}">
-          <div class="stage-brand-tile ed-thumb-wrap ${p.isBlankNoMember ? 'is-blank' : ''}">
-            ${renderBrandSquircleIcon(p)}
-            <span class="stage-scene-badge sr-only-badge ${p.sceneMeta.cls}" aria-hidden="true"></span>
-          </div>
-          <div class="ed-row-mid">
-            <div class="ed-row-title-line">
-              <span class="card-title ed-row-title">${escapeHtml(p.title)}</span>
-              <span class="ed-hairline-pill">${escapeHtml(p.warrantyBadge)}</span>
+        <button type="button" class="buff-card ed-shop-card" data-product-id="${escapeHtml(p.id)}">
+          <div class="ed-sc-top">
+            <div class="stage-brand-tile ed-thumb-wrap ${p.isBlankNoMember ? 'is-blank' : ''}">
+              ${renderBrandSquircleIcon(p)}
+              <span class="stage-scene-badge sr-only-badge ${p.sceneMeta.cls}" aria-hidden="true"></span>
             </div>
-            <div class="ed-row-sub">${escapeHtml(rowSub)}</div>
+            <div class="ed-sc-badges">
+              <span class="ed-sc-warranty">${escapeHtml(p.warrantyBadge)}</span>
+              <span class="ed-sc-delivery">${escapeHtml(p.stageTopLeft)}</span>
+            </div>
           </div>
-          <div class="ed-row-right">
+          <div class="ed-sc-mid">
+            <div class="card-title ed-sc-title">${escapeHtml(p.title)}</div>
+            <div class="ed-sc-sub">${escapeHtml(shortSub)}</div>
+          </div>
+          <div class="ed-sc-foot">
             ${isInquiry ? `
               <div class="ed-row-price is-inquiry">另询</div>
             ` : `
@@ -1379,7 +1358,7 @@
                 <span class="ed-price-yen">¥</span><span class="ed-price-num">${price.intPart}</span><span class="ed-price-dec">${price.decPart === '00' ? '' : `.${price.decPart}`}${p.hasMultiPrices ? '起' : ''}</span>
               </div>
             `}
-            <span class="ed-row-stock">${escapeHtml(p.stockInfo.label)}</span>
+            <span class="ed-sc-stock ${p.stockInfo.cls}">${escapeHtml(p.stockInfo.label)}</span>
           </div>
         </button>
       `;
