@@ -11,30 +11,13 @@
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <div class="demo-preview-banner" role="note">🛡️ 公开预览版 · 全品类档位透明展示（已禁用线上收款与后台，下单请联客服）</div>
-    <!-- 顶部单行藏青导航栏（保留全平台，取消搜索栏） -->
+    <!-- 顶部极简藏青导航栏 -->
     <header class="buff-header" id="mainHeader">
-      <div class="header-row header-row-clean">
-        <button type="button" class="platform-switcher" id="platformSwitcherBtn" aria-expanded="false">
-          <span class="platform-dot" id="currentPlatformDot"></span>
-          <span id="currentPlatformName">全平台</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-
+      <div class="header-row header-row-centered">
         <div class="header-brand-center" aria-label="AI·BUFF 平台标识">
           <span class="header-brand-mark">AI·BUFF</span>
           <span class="header-brand-sub">全品类透明档位</span>
         </div>
-
-        <button type="button" class="header-user-pill" id="headerUserBtn" title="账号中心">
-          <span id="headerUserLabel">演示版</span>
-        </button>
-      </div>
-
-      <!-- 生态分类浮层 -->
-      <div class="platform-dropdown hidden" id="platformDropdown">
-        <div class="pd-title">切换 AI 生态分类（全品类）</div>
-        <div class="pd-grid" id="platformGrid"></div>
       </div>
     </header>
 
@@ -52,7 +35,6 @@
           <button type="button" class="picker-hero-card picker-hero-xl" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
             <div class="phc-badge-line">
               <span class="ticker-badge">🎯 新手必点 · 3秒选档</span>
-              <span class="phc-dual-tag">GPT + Gemini 双主推</span>
             </div>
             <div class="phc-title" id="liveTickerText">不知道买哪档？3 秒测测我该买哪档</div>
             <div class="phc-steps-preview" aria-hidden="true">
@@ -68,14 +50,20 @@
             </div>
           </button>
 
-          <div class="quick-cats" id="quickCatsRow">
-            <button type="button" class="qc-pill active" data-quick-pill="all">🔥 全品类热门</button>
-            <button type="button" class="qc-pill" data-quick-pill="chat">💬 日常聊天</button>
-            <button type="button" class="qc-pill" data-quick-pill="codex">💻 写代码/IDE</button>
-            <button type="button" class="qc-pill" data-quick-pill="topup">🔐 充自己号</button>
-            <button type="button" class="qc-pill" data-quick-pill="pro">🚀 专业高配</button>
-            <button type="button" class="qc-pill" data-quick-pill="grok">⚡ Grok / X</button>
-            <button type="button" class="qc-pill" data-quick-pill="tools">🎬 视频/设计/办公</button>
+          <!-- 全平台生态切换条（移至测一测大卡片正下方） -->
+          <div class="hero-platform-bar">
+            <button type="button" class="platform-switcher platform-switcher-hero" id="platformSwitcherBtn" aria-expanded="false">
+              <span class="platform-dot" id="currentPlatformDot"></span>
+              <span id="currentPlatformName">全平台</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <span class="hero-platform-hint">按品牌 / 生态快速切换（6 大分类）</span>
+
+            <!-- 生态分类下拉面板 -->
+            <div class="platform-dropdown hidden" id="platformDropdown">
+              <div class="pd-title">切换 AI 生态分类（全品类）</div>
+              <div class="pd-grid" id="platformGrid"></div>
+            </div>
           </div>
         </div>
 

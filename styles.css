@@ -2534,15 +2534,475 @@ a {
 .app-shell .abf-compare-dock { bottom: calc(var(--tabbar-h, 60px) + 12px); }
 @media (min-width: 768px) { .app-shell .abf-compare-dock { bottom: 20px; } }
 
+/* ==================== 顶栏极简居中 + 全平台下移至测一测下方 ==================== */
+.header-row-centered {
+  justify-content: center;
+  position: relative;
+  min-height: 36px;
+}
 
-/* 隔离演示横幅 */
-.demo-preview-banner {
-  background: linear-gradient(90deg, #1E293B, #0F172A);
-  color: #FDE68A;
-  font-size: 11.5px;
+.header-row-centered .header-side-spacer {
+  display: none;
+}
+
+.header-row-centered .header-user-pill {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hero-platform-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.platform-switcher-hero {
+  min-height: 38px;
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(245, 166, 35, 0.45);
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.hero-platform-hint {
+  font-size: 12px;
+  color: #94A3B8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-platform-bar .platform-dropdown {
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 45;
+}
+
+/* ==================== 高定全铺满爆款商品封面（对标图二/图三） ==================== */
+.buff-card {
+  border-radius: 13px;
+  border: 1px solid #E6EBF2;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.buff-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.11);
+}
+
+.card-rarity-strip {
+  display: none;
+}
+
+.card-stage {
+  position: relative;
+  height: 158px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+@media (min-width: 768px) {
+  .card-stage {
+    height: 174px;
+  }
+}
+
+.card-stage::before {
+  display: none;
+}
+
+/* 9 套高定视觉封面主题 */
+.card-stage.cover-gpt-cosmic {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(232, 121, 249, 0.36) 0%, rgba(124, 58, 237, 0.22) 40%, transparent 72%),
+    radial-gradient(circle at 80% 18%, rgba(251, 191, 36, 0.26), transparent 44%),
+    radial-gradient(circle at 20% 82%, rgba(56, 189, 248, 0.22), transparent 46%),
+    linear-gradient(150deg, #25103D 0%, #150A26 55%, #0D071A 100%);
+}
+
+.card-stage.cover-gpt-emerald {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(160deg, #10A37F 0%, #0D9271 58%, #097A5E 100%);
+}
+
+.card-stage.cover-gpt-gold {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.34) 0%, rgba(217, 119, 6, 0.18) 44%, transparent 74%),
+    linear-gradient(150deg, #2A1E0A 0%, #161006 60%, #0C0904 100%);
+}
+
+.card-stage.cover-gemini-aurora {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(96, 165, 250, 0.42) 0%, rgba(99, 102, 241, 0.26) 44%, transparent 74%),
+    radial-gradient(circle at 82% 20%, rgba(192, 132, 252, 0.32), transparent 46%),
+    linear-gradient(150deg, #0E1F4D 0%, #141942 56%, #090F24 100%);
+}
+
+.card-stage.cover-claude-amber {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(251, 146, 60, 0.36) 0%, rgba(217, 119, 87, 0.22) 44%, transparent 74%),
+    linear-gradient(150deg, #3A1D12 0%, #24120B 58%, #150B07 100%);
+}
+
+.card-stage.cover-grok-obsidian {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(226, 232, 240, 0.24) 0%, rgba(100, 116, 139, 0.16) 46%, transparent 72%),
+    linear-gradient(150deg, #1E293B 0%, #0F172A 58%, #050811 100%);
+}
+
+.card-stage.cover-coding-cyber {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.36) 0%, rgba(37, 99, 235, 0.22) 44%, transparent 74%),
+    linear-gradient(150deg, #0B2545 0%, #0D1B36 58%, #071022 100%);
+}
+
+.card-stage.cover-tools-vivid {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(196, 181, 253, 0.34) 0%, rgba(139, 92, 246, 0.24) 45%, transparent 74%),
+    linear-gradient(150deg, #3B1869 0%, #231144 58%, #140A29 100%);
+}
+
+.card-stage.cover-blank-slate {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(148, 163, 184, 0.2), transparent 65%),
+    linear-gradient(155deg, #334155 0%, #1E293B 60%, #0F172A 100%);
+}
+
+.cover-art-ring {
+  position: absolute;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(253, 224, 71, 0.42);
+  box-shadow:
+    0 0 24px rgba(232, 121, 249, 0.32),
+    inset 0 0 18px rgba(253, 224, 71, 0.16);
+  pointer-events: none;
+}
+
+.cover-art-ring::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+}
+
+.cover-gpt-emerald .cover-art-ring,
+.cover-blank-slate .cover-art-ring {
+  display: none;
+}
+
+.stage-top-left {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2.5px 7px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  backdrop-filter: blur(6px);
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+.stage-top-right {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #FEF3C7;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(245, 166, 35, 0.44);
+  padding: 2px 6px;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  z-index: 3;
+}
+
+.stage-visual-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.stage-brand-tile {
+  position: relative;
+  width: auto;
+  height: auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #FFFFFF;
+}
+
+.stage-brand-tile svg {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+}
+
+.cover-gpt-emerald .stage-brand-tile svg {
+  filter: drop-shadow(0 4px 10px rgba(0, 48, 36, 0.28));
+}
+
+.cover-brand-wordmark {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  color: #FFFFFF;
+  line-height: 1.05;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.cover-gpt-emerald .cover-brand-wordmark {
+  color: #08271F;
+  text-shadow: none;
+  font-size: 18px;
+}
+
+.cover-corner-plaque {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #FFF7ED;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.92), rgba(236, 72, 153, 0.88));
+  border: 1px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+}
+
+.cover-gpt-gold .cover-corner-plaque {
+  background: linear-gradient(135deg, #F59E0B, #B45309);
+  color: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+.cover-gpt-emerald .cover-corner-plaque {
+  background: rgba(8, 39, 31, 0.78);
+  color: #ECFDF5;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.cover-gemini-aurora .cover-corner-plaque {
+  background: linear-gradient(135deg, #2563EB, #7C3AED);
+  border-color: #93C5FD;
+}
+
+.cover-claude-amber .cover-corner-plaque {
+  background: linear-gradient(135deg, #EA580C, #B45309);
+  border-color: #FDBA74;
+}
+
+.cover-grok-obsidian .cover-corner-plaque {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.cover-coding-cyber .cover-corner-plaque {
+  background: linear-gradient(135deg, #0284C7, #4F46E5);
+  border-color: #7DD3FC;
+}
+
+.stage-scene-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  right: auto;
+  width: auto;
+  height: 22px;
+  padding: 0 7px;
+  gap: 3px;
+  border-radius: 6px;
+  font-size: 10px;
   font-weight: 700;
-  text-align: center;
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(245, 166, 35, 0.35);
-  line-height: 1.35;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(4px);
+  z-index: 3;
+}
+
+.card-body {
+  padding: 10px 10px 11px;
+}
+
+.card-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111827;
+  min-height: 37px;
+  line-height: 1.38;
+}
+
+.price-wrap {
+  color: #FF5000;
+}
+
+.price-int {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* ==================== 详情页「完整售前须知」（对标图一红黑分明） ==================== */
+.presales-guide-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.presales-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  background: linear-gradient(90deg, #1B2331 0%, #27354B 100%);
+  color: #FFFFFF;
+}
+
+.presales-head-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.presales-head-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #141B26;
+  background: #F5A623;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.presales-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.presales-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.presales-sec-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.presales-format-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1E293B;
+  background: #F8FAFC;
+  border: 1px dashed #94A3B8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.presales-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #1E293B;
+}
+
+.presales-list li {
+  padding-left: 16px;
+  position: relative;
+}
+
+.presales-list li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 900;
+}
+
+.presales-list.is-include li::before {
+  content: "✓";
+  color: #10B981;
+}
+
+.presales-list.is-exclude li {
+  color: #334155;
+  font-weight: 600;
+}
+
+.presales-list.is-exclude li::before {
+  content: "✕";
+  color: #DC2626;
+}
+
+.presales-list.is-tips li::before {
+  content: "•";
+  color: #D97706;
+}
+
+.presales-redline-box {
+  background: #FEF2F2;
+  border: 1.5px solid #FCA5A5;
+  border-left: 4px solid #DC2626;
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: #B91C1C;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.presales-redline-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7F1D1D;
 }

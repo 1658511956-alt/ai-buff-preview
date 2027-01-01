@@ -942,6 +942,209 @@
     return list;
   }
 
+  function getCoverVisualMeta(p) {
+    const slug = String(p.slug || '').toLowerCase();
+    const cat = p.category;
+    const usd = String(p.usdTier || '');
+    const isBlank = Boolean(p.isBlankNoMember);
+
+    let theme = 'cover-tools-vivid';
+    let wordmark = p.brandLabel || 'AI工具';
+    let plaque = p.tierChipText || '标准';
+    let svg = '';
+
+    if (isBlank) {
+      theme = 'cover-blank-slate';
+      wordmark = cat === 'openai' ? 'GPT 白号' : cat === 'gemini' ? 'Google 白号' : '基础白号';
+      plaque = '纯空号';
+      svg = '<svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8" stroke-dasharray="5 4"/><circle cx="32" cy="30" r="7"/><path d="M21 44c2.5-4.5 6.3-6.5 11-6.5s8.5 2 11 6.5"/></svg>';
+    } else if (cat === 'openai') {
+      const isPro = /100|200|500/.test(usd) || slug.includes('pro-');
+      const isEmerald = slug.includes('trial') || slug.includes('go-') || slug.includes('credits');
+      theme = isPro ? 'cover-gpt-gold' : isEmerald ? 'cover-gpt-emerald' : 'cover-gpt-cosmic';
+      wordmark = slug.includes('credits') ? 'Codex' : 'ChatGPT';
+      plaque = isPro ? `PRO ${usd}` : slug.includes('go-') ? 'GO $8' : slug.includes('credits') ? '点数包' : 'PLUS+';
+      const strokeCol = isEmerald ? '#FFFFFF' : isPro ? '#FDE68A' : '#F5D0FE';
+      svg = `<svg viewBox="0 0 64 64" width="66" height="66" fill="none" stroke="${strokeCol}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M31 8.5a10.4 10.4 0 0 1 16.2 4.5 10.4 10.4 0 0 1 7.2 15.2 10.4 10.4 0 0 1-4.3 16.5 10.4 10.4 0 0 1-16.2 4.8 10.4 10.4 0 0 1-16-4.8 10.4 10.4 0 0 1-4.3-16.5A10.4 10.4 0 0 1 20.8 13 10.4 10.4 0 0 1 31 8.5Z"/><polygon points="32,21 41.5,26.5 41.5,37.5 32,43 22.5,37.5 22.5,26.5" stroke-width="2.8" fill="${isEmerald ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.14)'}"/></svg>`;
+    } else if (cat === 'gemini') {
+      theme = 'cover-gemini-aurora';
+      wordmark = 'Gemini';
+      plaque = slug.includes('ultra-20x') ? 'ULTRA 20x' : slug.includes('ultra-5x') ? 'ULTRA 5x' : slug.includes('antigravity') ? 'PRO · 反重力' : 'PRO $20';
+      svg = '<svg viewBox="0 0 64 64" width="66" height="66" fill="none"><defs><linearGradient id="gemStarG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93C5FD"/><stop offset="50%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C084FC"/></linearGradient></defs><path d="M29 7c2 12.2 11.4 21.6 23.6 23.6C40.4 32.6 31 42 29 54.2 27 42 17.6 32.6 5.4 30.6 17.6 28.6 27 19.2 29 7Z" fill="url(#gemStarG)"/><path d="M49.5 38.5c.9 4.7 4.5 8.3 9.2 9.2-4.7.9-8.3 4.5-9.2 9.2-.9-4.7-4.5-8.3-9.2-9.2 4.7-.9 8.3-4.5 9.2-9.2Z" fill="#E0E7FF"/></svg>';
+    } else if (cat === 'claude') {
+      theme = 'cover-claude-amber';
+      wordmark = 'Claude';
+      plaque = slug.includes('max-20x') ? 'MAX 20x' : slug.includes('max-5x') ? 'MAX 5x' : slug.includes('kyc') ? '实名协助' : 'PRO $20';
+      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#FED7AA" stroke-width="4" stroke-linecap="round"><line x1="32" y1="9" x2="32" y2="55"/><line x1="9" y1="32" x2="55" y2="32"/><line x1="15.5" y1="15.5" x2="48.5" y2="48.5"/><line x1="48.5" y1="15.5" x2="15.5" y2="48.5"/><circle cx="32" cy="32" r="6" fill="#FDBA74"/></svg>';
+    } else if (cat === 'grok') {
+      theme = 'cover-grok-obsidian';
+      wordmark = 'Grok';
+      plaque = slug.includes('ultra') ? 'ULTRA' : slug.includes('super') ? 'SUPER' : 'PLUS';
+      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round"><circle cx="32" cy="32" r="21"/><line x1="19" y1="45" x2="45" y2="19"/><line x1="21" y1="21" x2="43" y2="43"/></svg>';
+    } else if (cat === 'coding') {
+      theme = 'cover-coding-cyber';
+      wordmark = slug.includes('cursor') ? 'Cursor' : slug.includes('kiro') ? 'Kiro' : 'Copilot';
+      plaque = slug.includes('kiro') ? 'PRO IDE' : slug.includes('cursor') ? 'AI IDE' : 'BASIC';
+      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 20 10 32 22 44"/><polyline points="42 20 54 32 42 44"/><line x1="36" y1="15" x2="28" y2="49" stroke="#FDE68A"/></svg>';
+    } else {
+      theme = 'cover-tools-vivid';
+      if (slug.includes('kling')) { wordmark = 'Kling 可灵'; plaque = 'AI 视频'; }
+      else if (slug.includes('dreamina')) { wordmark = '即梦 AI'; plaque = '视频/生图'; }
+      else if (slug.includes('capcut')) { wordmark = 'CapCut'; plaque = 'PRO 月卡'; }
+      else if (slug.includes('canva')) { wordmark = 'Canva'; plaque = 'PRO 年费'; }
+      else if (slug.includes('heygen')) { wordmark = 'HeyGen'; plaque = '数字人'; }
+      else if (slug.includes('notion')) { wordmark = 'Notion AI'; plaque = '3个月'; }
+      else if (slug.includes('perplexity')) { wordmark = 'Perplexity'; plaque = 'MAX'; }
+      else if (slug.includes('muse')) { wordmark = 'Muse AI'; plaque = '大额度'; }
+      else if (slug.includes('office')) { wordmark = 'Office 365'; plaque = '12个月'; }
+      else if (slug.includes('duolingo')) { wordmark = '多邻国'; plaque = 'SUPER'; }
+      else if (slug.includes('verify')) { wordmark = '验证配套'; plaque = '辅助服务'; }
+      else { wordmark = 'AI 定制'; plaque = '按需另询'; }
+
+      if (slug.includes('kling') || slug.includes('capcut') || slug.includes('heygen') || slug.includes('dreamina')) {
+        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#F5D0FE" stroke-width="3.6" stroke-linejoin="round"><rect x="9" y="14" width="46" height="36" rx="8"/><polygon points="27,24 43,32 27,40" fill="#FDE68A" stroke="none"/></svg>';
+      } else if (slug.includes('canva') || slug.includes('muse')) {
+        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#E9D5FF" stroke-width="3.6"><circle cx="32" cy="32" r="21"/><circle cx="24" cy="26" r="3" fill="#FDE68A"/><circle cx="40" cy="26" r="3" fill="#7DD3FC"/><circle cx="26" cy="40" r="3" fill="#F9A8D4"/></svg>';
+      } else {
+        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#DDD6FE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="11" width="18" height="18" rx="4"/><rect x="35" y="11" width="18" height="18" rx="4"/><rect x="11" y="35" width="18" height="18" rx="4"/><rect x="35" y="35" width="18" height="18" rx="4" fill="rgba(253,224,71,0.28)"/></svg>';
+      }
+    }
+
+    return { theme, wordmark, plaque, svg, hideWordmark: theme === 'cover-gpt-cosmic' || theme === 'cover-gpt-gold' };
+  }
+
+  function buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg) {
+    const cat = item.category;
+    const deliveryType = selectedVariant ? selectedVariant.deliveryType : item.deliveryType;
+    const warrantyDays = Number(selectedVariant ? selectedVariant.warrantyDays : item.warrantyDays || 0);
+    const isInquiry = (selectedVariant ? selectedVariant.fulfillMode : item.fulfillMode) === 'inquiry';
+    const isBlank = Boolean(item.isBlankNoMember);
+
+    let formatText = '订单确认后人工交付账号信息（邮箱 ---- 密码 ---- 辅助验证信息），到手即可按指引登录。';
+    let firstStep = '收到账号后请第一时间登录核验会员状态与有效期，建议全程录屏留证。';
+    if (deliveryType === 'topup') {
+      formatText = '本人号代充：下单填写你的目标账号邮箱或联系客服提供官方升级链接 → 核对后官方通道直充到账。';
+      firstStep = '请确认原账号当前无生效订阅（如需先查资格/地区会由客服提前核验），到账后可在官方账单页查验。';
+    } else if (deliveryType === 'service') {
+      formatText = '配套协助服务：按订单指引配合提供验证码/扫码或协助完成验证流程，确认通过即完结。';
+      firstStep = '请提前准备好设备与网络环境，按客服通知时间一次性配合完成，避免超时失效。';
+    } else if (isInquiry) {
+      formatText = '定制另询通道：先联系客服确认当日可售渠道、实时报价与质保条款，双方确认后再安排交易。';
+      firstStep = '不直接线上自动扣款，确认有货与最终售价后再走正式下单流程。';
+    } else if (cat === 'gemini') {
+      formatText = '发货格式：谷歌邮箱 ---- 登录密码 ---- 辅助邮箱 ---- 二次验证密钥（可填入 2FA 工具获取 6 位动态码）。';
+      firstStep = '登录时建议使用固定、干净的海外网络；如遇改密/安全项修改提示“需手机登录养号”，建议先稳定使用 3~5 天后再调整。';
+    } else if (cat === 'openai') {
+      formatText = '发货格式：OpenAI 邮箱 ---- 登录密码（部分规格附带独立邮箱收件地址或二次验证密钥）。';
+      firstStep = warrantyDays >= 15
+        ? '质保期内请直接登录使用，严禁修改密码、关闭安全验证或多人共享登录，以免触发官方风控。'
+        : '短期/首登体验号建议到手立刻登录测试，随用随买请勿囤货。';
+    }
+
+    const includes = [];
+    const excludes = [];
+    const tips = [];
+
+    if (isBlank) {
+      includes.push('独立纯净基础账号，可用于自行注册、养号或打底使用。');
+      excludes.push('纯空号不含任何付费会员订阅（不含 Plus / Pro / 反重力等权益），理解错请勿拍。');
+      excludes.push('仅保首次登录正常，登录成功后后续改密、绑卡或风控封号不在保障范围内。');
+    } else if (cat === 'openai') {
+      includes.push(`对应官方 ${item.usdTier || '$20'} 档位权益，独享使用不与他人拼车。`);
+      if (activeCodex.supported) {
+        includes.push(`支持 OpenAI 写代码插件（${activeCodex.detail}），日常对话与编程任务通用。`);
+      } else {
+        excludes.push('当前规格不含完整写代码插件权限（仅网页/轻量对话）；如需写代码请选带「可写代码」标的档位。');
+      }
+      excludes.push('严禁多人共享、高频并发刷接口或套用第三方代理转接，违规操作导致的封号不赔。');
+    } else if (cat === 'gemini') {
+      includes.push(`Google Gemini 对应 ${item.usdTier || '$20'} 档位网页与长文档对话权益。`);
+      if (activeAg.supported) {
+        includes.push(`支持反重力桌面编程工具（${activeAg.detail}）。`);
+      } else {
+        excludes.push('本规格仅含 Gemini 网页端功能，明确不包反重力(Antigravity)、不包谷歌云(GCP 300刀)、不包其他谷歌业务，理解错请勿下单。');
+      }
+      if (deliveryType === 'topup') {
+        tips.push('若计划用于反重力编程，充值前务必先核对账号的 Google 协议归属地（非仅看当前代理地区）。');
+      } else {
+        tips.push('若登录后跳人机或手机验证，可绑定干净手机号或先固定设备登录养号 2~3 天，再调整安全设置。');
+      }
+    } else if (cat === 'claude') {
+      includes.push(`Anthropic Claude ${item.usdTier || '$20'} 档位长文本写作与 Claude Code 编程能力。`);
+      if (deliveryType === 'topup') {
+        excludes.push('本人号代充须账号已完成实名认证且旧订阅已到期；未到期请勿拍。');
+      }
+      excludes.push('Claude 官方风控极严，仅保障订阅开通/周期有效，不包官方主动风控封号或二次身份核验。');
+      tips.push('使用时请务必保持固定单一干净线路，避免频繁切换国家节点或多人共用。');
+    } else if (cat === 'grok') {
+      includes.push('独立 Grok 会员对话与实时热点检索能力。');
+      excludes.push('不含独立开发者 API 额度；首登档位仅保首次登录正常。');
+    } else if (cat === 'coding') {
+      includes.push('对应 AI 编程 IDE 账号/配套权益，到手按说明登录编辑器即可使用。');
+      excludes.push('请单机固定环境独享，切勿频繁换机或批量刷额触发官方限流。');
+    } else {
+      includes.push(`${item.title} 对应档位会员/积分权益，按当前规格明细交付。`);
+      excludes.push('仅包含本品标明的功能权益，不含平台外其他衍生服务。');
+    }
+
+    if (tips.length === 0) {
+      tips.push(firstStep);
+    } else {
+      tips.unshift(firstStep);
+    }
+    tips.push('报价随上游行情波动，大额/高阶档位建议下单前先与客服核实当日现货。');
+
+    let redlineMain = '';
+    if (isInquiry) {
+      redlineMain = '本品为按需另询通道，一切价格、交付时效与保障边界以客服当次书面确认为准。';
+    } else if (warrantyDays >= 15) {
+      redlineMain = `本规格质保规则：${activeWarrantyDesc}。超期后或因违规共享、改密/改绑、高危代理导致的异常不在赔付范围，如不接受请勿下单。`;
+    } else {
+      redlineMain = `本规格属于短保/首登体验档：${activeWarrantyDesc}。首登核验通过后无后续质保与退换，建议随用随买勿囤货，如不接受请勿下单。`;
+    }
+
+    return `
+      <div class="presales-guide-card">
+        <div class="presales-head">
+          <div class="presales-head-title">📋 完整售前须知（拍前必读）</div>
+          <span class="presales-head-tag">透明边界</span>
+        </div>
+        <div class="presales-body">
+          <div class="presales-section">
+            <div class="presales-sec-title">📦 发货格式与交付方式</div>
+            <div class="presales-format-box">${escapeHtml(formatText)}</div>
+          </div>
+
+          <div class="presales-section">
+            <div class="presales-sec-title">✅ 本档明确包含</div>
+            <ul class="presales-list is-include">
+              ${includes.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="presales-section">
+            <div class="presales-sec-title">❌ 明确不包 / 严禁误解</div>
+            <ul class="presales-list is-exclude">
+              ${excludes.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="presales-section">
+            <div class="presales-sec-title">⚡ 到手操作与避坑提示</div>
+            <ul class="presales-list is-tips">
+              ${tips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="presales-redline-box">
+            🚨 ${escapeHtml(redlineMain)}
+            <div class="presales-redline-sub">${escapeHtml(item.limitation || '下单即视为已完整阅读并认可上述交付格式、不包含项与质保红线。')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProductsGrid() {
     const grid = document.getElementById('marketItemGrid');
     const countEl = document.getElementById('marketResultCount');
@@ -951,7 +1154,7 @@
     updateFilterBadgeCount();
 
     if (countEl) {
-      countEl.textContent = `共 ${list.length} 款示例演示配置（仅展示交互）`;
+      countEl.textContent = `共 ${list.length} 款全品类核验配置`;
     }
 
     if (list.length === 0) {
@@ -970,30 +1173,24 @@
     grid.innerHTML = list.map((p) => {
       const price = formatPriceParts(p.price);
       const isInquiry = p.fulfillMode === 'inquiry' || p.price <= 0;
+      const cover = getCoverVisualMeta(p);
       return `
         <button type="button" class="buff-card" data-product-id="${escapeHtml(p.id)}">
-          <div class="card-rarity-strip" style="background:${p.stripColor}"></div>
-          <div class="card-stage" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 示意图">
+          <div class="card-stage ${cover.theme}" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 封面">
+            <div class="cover-art-ring" aria-hidden="true"></div>
             <span class="stage-top-left" style="background:${p.stripColor}">${escapeHtml(p.stageTopLeft)}</span>
             <span class="stage-top-right">${escapeHtml(p.warrantyBadge)}</span>
             <div class="stage-visual-wrap">
-              <span class="stage-tier-chip ${p.isHighTier ? 'tier-high' : ''}">${escapeHtml(p.tierChipText)}</span>
-              <div class="stage-brand-tile ${p.isBlankNoMember ? 'is-blank' : ''}" style="background:${p.iconBg}">
-                ${p.brandSvg}
-                <span class="stage-scene-badge ${p.sceneMeta.cls}" title="${escapeHtml(p.sceneMeta.label)}">
-                  ${p.sceneMeta.svg}
-                </span>
+              <div class="stage-brand-tile ${p.isBlankNoMember ? 'is-blank' : ''}">
+                ${cover.svg}
+                ${cover.hideWordmark ? '' : `<span class="cover-brand-wordmark">${escapeHtml(cover.wordmark)}</span>`}
               </div>
             </div>
-            <div class="wear-bar-wrap">
-              <div class="wear-bar-meta">
-                <span>${escapeHtml(p.wearLabel)}</span>
-                <span>${escapeHtml(p.deliveryModeShort)}</span>
-              </div>
-              <div class="wear-track">
-                <span class="wear-pointer" style="left:${p.wearPos}%"></span>
-              </div>
-            </div>
+            <span class="stage-scene-badge ${p.sceneMeta.cls}" title="${escapeHtml(p.sceneMeta.label)}">
+              ${p.sceneMeta.svg}
+              <span>${escapeHtml(p.sceneMeta.label)}</span>
+            </span>
+            <span class="cover-corner-plaque">${escapeHtml(cover.plaque)}</span>
           </div>
           <div class="card-body">
             <div class="card-title">${escapeHtml(p.title)}</div>
@@ -1416,6 +1613,8 @@
             </div>
           </div>
         ` : ''}
+
+        ${buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg)}
 
         ${chartSectionHtml}
 
@@ -2575,7 +2774,8 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('headerUserBtn').addEventListener('click', () => switchTab('profile'));
+    const headerUserBtn = document.getElementById('headerUserBtn');
+    if (headerUserBtn) headerUserBtn.addEventListener('click', () => switchTab('profile'));
 
     const swBtn = document.getElementById('platformSwitcherBtn');
     const dd = document.getElementById('platformDropdown');
