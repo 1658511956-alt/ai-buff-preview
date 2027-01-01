@@ -734,12 +734,65 @@
       }
     }, { passive: false });
 
-    // 4. 键盘 Esc 快捷关闭须知弹窗
+    // 4. 键盘 Esc 快捷关闭提醒弹窗 / 须知弹窗
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
+      if (e.key !== 'Escape') return;
+      const alertEl = document.getElementById('noticeAlertOverlay');
+      if (alertEl && !alertEl.classList.contains('hidden')) {
+        closeNoticeAlert();
+        return;
+      }
+      if (!modalEl.classList.contains('hidden')) {
         closePresalesModal();
       }
     });
+  }
+
+  let noZoomGuardsBound = false;
+  function bindNoZoomGuards() {
+    if (noZoomGuardsBound) return;
+    noZoomGuardsBound = true;
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+      document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  }
+
+  let noticeAlertConfirmCb = null;
+  function closeNoticeAlert() {
+    clearToast();
+    const overlay = document.getElementById('noticeAlertOverlay');
+    if (overlay) overlay.classList.add('hidden');
+    noticeAlertConfirmCb = null;
+  }
+
+  function showNoticeAlert(title, desc, btnText = '我知道了', onConfirm = null) {
+    const overlay = document.getElementById('noticeAlertOverlay');
+    const tEl = document.getElementById('noticeAlertTitle');
+    const dEl = document.getElementById('noticeAlertDesc');
+    const btn = document.getElementById('noticeAlertConfirmBtn');
+    if (!overlay || !tEl || !dEl || !btn) return;
+    tEl.textContent = title;
+    dEl.textContent = desc;
+    btn.textContent = btnText;
+    noticeAlertConfirmCb = typeof onConfirm === 'function' ? onConfirm : null;
+    overlay.classList.remove('hidden');
+
+    btn.onclick = () => {
+      const cb = noticeAlertConfirmCb;
+      closeNoticeAlert();
+      if (cb) cb();
+    };
+    overlay.onclick = (e) => {
+      if (e.target === overlay) {
+        closeNoticeAlert();
+      }
+    };
   }
 
   function openSheet(sheetId) {
@@ -752,6 +805,7 @@
   }
 
   function closePresalesModal() {
+    closeNoticeAlert();
     document.getElementById('presalesNoticeBackdrop')?.classList.add('hidden');
     document.getElementById('presalesNoticeModal')?.classList.add('hidden');
     updateScrollLocks();
@@ -1981,31 +2035,7 @@
               <h5>人工确认档位</h5>
               <div>当前档位暂无固定现货价，请通过「资源广场」提交需求或联系人工核实最新现货与报价。</div>
             </div>
-          ` : `
-            <div class="detail-order-card">
-              <div class="doc-head">
-                <span class="doc-title">你的订单</span>
-                <span class="doc-spec-pill">${escapeHtml(activeVariantCleanName)}</span>
-              </div>
-              <form id="orderSubmitForm">
-                <div class="form-row-2">
-                  <div class="form-field">
-                    <label>购买数量</label>
-                    <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
-                  </div>
-                  <div class="form-field">
-                    <label>联系微信 / 邮箱（必填）</label>
-                    <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
-                  </div>
-                </div>
-
-                <div class="form-field" style="margin-bottom:0;">
-                  <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
-                  <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
-                </div>
-              </form>
-            </div>
-          `}
+          ` : ''}
         </div>
       `;
 
@@ -2022,7 +2052,7 @@
         }
       };
 
-      /* ==================== 第三界面：独立弹窗「售前须知与售后边界确认」 ==================== */
+      /* ==================== 第三界面：独立弹窗「售前售后须知与你的订单」 ==================== */
       const openNoticeModal = () => {
         syncFormInputs();
         const modalEl = document.getElementById('presalesNoticeModal');
@@ -2033,6 +2063,8 @@
         if (!modalEl || !backdropEl || !mBody || !mFooter) return;
 
         const initTotal = (activePrice * formState.qty).toFixed(2);
+        const canPlaceOrder = !isInquiry && activeStockInfo.canOrder;
+        let hasReachedBottom = Boolean(formState.warrantyAck);
 
         mBody.innerHTML = `
           <div class="detail-tab-pane" id="detailPaneNotice">
@@ -2042,7 +2074,7 @@
                 <div class="nob-title">${escapeHtml(item.title)}</div>
                 <div class="nob-sub">${escapeHtml(activeVariantCleanName)} × <span id="noticeQtySpan">${formState.qty}</span></div>
               </div>
-              <div class="nob-price">${isInquiry ? '另询' : `¥${initTotal}`}</div>
+              <div class="nob-price" id="noticeTotalPrice">${isInquiry ? '另询' : `¥${initTotal}`}</div>
             </div>
 
             <!-- 4 格高亮售后红线：质保时长 / 售后边界 / 交付方式 / 权限边界 -->
@@ -2075,8 +2107,8 @@
               </div>
               <div class="notice-step-card">
                 <div class="nsc-num">02 / 付款核对</div>
-                <div class="nsc-title">提交订单完成核款</div>
-                <div class="nsc-desc">勾选同意后进入付款通道，核款后自动进入发号或代充队列。</div>
+                <div class="nsc-title">填写订单并完成核款</div>
+                <div class="nsc-desc">滑到底部填写订单并勾选同意后进入付款通道，核款后进入队列。</div>
               </div>
               <div class="notice-step-card">
                 <div class="nsc-num">03 / 验号留证</div>
@@ -2096,22 +2128,60 @@
                 <div class="notice-faq-ans">在本规格质保时长与保障范围内，保留录屏/截图凭证联系客服按规则补号或处理；违规多人共享、擅自改密改绑、高危节点或超出质保期不赔。</div>
               </details>
             </div>
+
+            ${canPlaceOrder ? `
+              <div class="detail-order-card" id="noticeOrderCard">
+                <div class="doc-head">
+                  <span class="doc-title">你的订单</span>
+                  <span class="doc-spec-pill">${escapeHtml(activeVariantCleanName)}</span>
+                </div>
+                <form id="orderSubmitForm">
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label>购买数量</label>
+                      <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
+                    </div>
+                    <div class="form-field">
+                      <label>联系微信 / 邮箱（必填）</label>
+                      <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
+                    </div>
+                  </div>
+
+                  <div class="form-field" style="margin-bottom:0;">
+                    <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
+                    <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
+                  </div>
+                </form>
+              </div>
+
+              <div class="nm-scroll-cue ${hasReachedBottom ? 'hidden' : ''}" id="noticeBottomCue">
+                <span>↓ 继续滑到最底部，出现「我已阅读并同意」勾选框</span>
+              </div>
+
+              <div class="notice-ack-wrap nm-body-ack-wrap ${hasReachedBottom ? '' : 'hidden'}" id="noticeAckWrap">
+                <label class="ack-box notice-ack-box">
+                  <input type="checkbox" id="noticeWarrantyAck" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} />
+                  <span>我已阅读并同意<strong>质保时长（${escapeHtml(warrantyDurationText)}）与以上售后边界</strong>（超期/违规使用不赔）。</span>
+                </label>
+              </div>
+            ` : ''}
           </div>
         `;
 
-        if (isInquiry || !activeStockInfo.canOrder) {
+        if (!canPlaceOrder) {
           mFooter.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" id="backToBuyStepBtn">我知道了，返回详情</button>`;
         } else {
           mFooter.innerHTML = `
-            <div class="notice-ack-wrap nm-ack-wrap" id="noticeAckWrap">
-              <label class="ack-box notice-ack-box">
-                <input type="checkbox" id="noticeWarrantyAck" name="warrantyAck" data-variant-id="${selectedVariant ? selectedVariant.id : 0}" ${formState.warrantyAck ? 'checked' : ''} />
-                <span>我已阅读并同意<strong>质保时长（${escapeHtml(warrantyDurationText)}）与以上售后边界</strong>（超期/违规使用不赔）。</span>
-              </label>
+            <div class="nm-read-status ${formState.warrantyAck ? 'is-checked' : hasReachedBottom ? 'is-ready' : ''}" id="noticeReadStatusBar">
+              ${formState.warrantyAck
+                ? '✓ 已阅读并同意售前售后须知与售后边界'
+                : hasReachedBottom
+                ? '✓ 已滑到底部 · 请勾选「我已阅读并同意」后付款'
+                : '↓ 请滑到最底部阅读售前售后须知并填写订单，滑到底后出现同意勾选'}
             </div>
             <div class="nm-footer-actions">
               <button type="button" class="btn-secondary notice-footer-back" id="backToBuyStepBtn">返回修改</button>
-              <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">我已确认须知 · 付款 ¥${initTotal} →</button>
+              <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">确认并付款 ¥${initTotal} →</button>
             </div>
           `;
         }
@@ -2121,6 +2191,82 @@
         bindNoticeModalScrollGuards();
         updateScrollLocks();
         mBody.scrollTop = 0;
+
+        const readStatusEl = document.getElementById('noticeReadStatusBar');
+        const bottomCueEl = document.getElementById('noticeBottomCue');
+        const ackWrapEl = document.getElementById('noticeAckWrap');
+        const noticeAckEl = document.getElementById('noticeWarrantyAck');
+
+        const refreshReadStatus = (errorMsg = '') => {
+          if (!readStatusEl) return;
+          readStatusEl.classList.remove('is-ready', 'is-checked', 'is-error', 'is-shake-error');
+          if (errorMsg) {
+            readStatusEl.textContent = errorMsg;
+            readStatusEl.classList.add('is-error');
+            void readStatusEl.offsetWidth;
+            readStatusEl.classList.add('is-shake-error');
+            return;
+          }
+          if (noticeAckEl && noticeAckEl.checked) {
+            readStatusEl.textContent = '✓ 已阅读并同意售前售后须知与售后边界';
+            readStatusEl.classList.add('is-checked');
+          } else if (hasReachedBottom) {
+            readStatusEl.textContent = '✓ 已滑到底部 · 请勾选「我已阅读并同意」后付款';
+            readStatusEl.classList.add('is-ready');
+          } else {
+            readStatusEl.textContent = '↓ 请滑到最底部阅读售前售后须知并填写订单，滑到底后出现同意勾选';
+          }
+        };
+
+        const revealAckAtBottom = () => {
+          if (hasReachedBottom) return;
+          hasReachedBottom = true;
+          clearToast();
+          if (bottomCueEl) bottomCueEl.classList.add('hidden');
+          if (ackWrapEl) {
+            ackWrapEl.classList.remove('hidden');
+            requestAnimationFrame(() => {
+              ackWrapEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            });
+          }
+          refreshReadStatus();
+        };
+
+        const checkBottomReached = () => {
+          if (!canPlaceOrder || hasReachedBottom) return;
+          const remaining = mBody.scrollHeight - mBody.scrollTop - mBody.clientHeight;
+          if (remaining <= 40) {
+            revealAckAtBottom();
+          }
+        };
+
+        mBody.onscroll = checkBottomReached;
+        requestAnimationFrame(() => {
+          if (canPlaceOrder && mBody.scrollHeight <= mBody.clientHeight + 12) {
+            revealAckAtBottom();
+          }
+        });
+
+        const modalForm = document.getElementById('orderSubmitForm');
+        const modalQtyInput = modalForm?.querySelector('input[name="qty"]');
+        const updateModalTotals = (q) => {
+          const safeQ = Math.max(1, Number(q || 1));
+          formState.qty = safeQ;
+          const nextTotal = (activePrice * safeQ).toFixed(2);
+          const nQty = document.getElementById('noticeQtySpan');
+          const nPrice = document.getElementById('noticeTotalPrice');
+          const payBtn = document.getElementById('confirmNoticePayBtn');
+          const dQty = document.getElementById('orderQtySpan');
+          const dTotal = document.getElementById('orderTotalSpan');
+          if (nQty) nQty.textContent = String(safeQ);
+          if (nPrice) nPrice.textContent = `¥${nextTotal}`;
+          if (payBtn) payBtn.textContent = `确认并付款 ¥${nextTotal} →`;
+          if (dQty) dQty.textContent = String(safeQ);
+          if (dTotal) dTotal.textContent = nextTotal;
+        };
+        if (modalQtyInput) {
+          modalQtyInput.addEventListener('input', () => updateModalTotals(modalQtyInput.value));
+        }
 
         const closeThisModal = () => {
           syncFormInputs();
@@ -2132,57 +2278,97 @@
         const backBtn = document.getElementById('backToBuyStepBtn');
         if (backBtn) backBtn.onclick = closeThisModal;
 
-        const noticeAckEl = document.getElementById('noticeWarrantyAck');
         if (noticeAckEl) {
           noticeAckEl.addEventListener('change', () => {
             formState.warrantyAck = Boolean(noticeAckEl.checked);
-            const wrap = document.getElementById('noticeAckWrap');
-            if (wrap) {
-              wrap.classList.remove('is-shake-error');
-              setInlineError(wrap, '');
+            if (ackWrapEl) {
+              ackWrapEl.classList.remove('is-shake-error');
+              setInlineError(ackWrapEl, '');
             }
+            refreshReadStatus();
           });
         }
 
+        const handleConfirmNoticePay = () => {
+          syncFormInputs();
+          const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
+
+          // 1) 未滑到最底部：标红色 + 弹出提醒弹窗
+          if (!hasReachedBottom) {
+            refreshReadStatus('⚠️ 请先滑到最底部完整阅读售前售后须知并填写订单，滑到底后勾选同意');
+            showToast('请先滑到最底部阅读售前售后须知并勾选同意');
+            showNoticeAlert(
+              '请先阅读售前售后须知',
+              '请先向下滑动至最底部，完整阅读质保时长、售后边界并填写订单，待底部出现「我已阅读并同意」后勾选确认再付款。',
+              '我知道了，去继续阅读'
+            );
+            return;
+          }
+
+          // 2) 已滑到底但未勾选同意：标红色 + 弹出提醒弹窗
+          if (!ackChecked) {
+            if (ackWrapEl) {
+              ackWrapEl.classList.remove('is-shake-error');
+              void ackWrapEl.offsetWidth;
+              ackWrapEl.classList.add('is-shake-error');
+              setInlineError(ackWrapEl, '请先勾选同意以上质保时长与售后边界后再付款');
+              ackWrapEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+            refreshReadStatus('⚠️ 请先勾选底部「我已阅读并同意」后再继续付款');
+            showToast('请先勾选同意售前售后须知与售后边界');
+            showNoticeAlert(
+              '请先勾选同意售前售后须知',
+              '请勾选底部的「我已阅读并同意质保时长与售后边界」，确认无误后再提交付款。',
+              '去勾选同意',
+              () => {
+                ackWrapEl?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+              }
+            );
+            return;
+          }
+
+          const finalTotal = (activePrice * formState.qty).toFixed(2);
+          closePresalesModal();
+          const gTitle = document.getElementById('genericSheetTitle');
+          const gBody = document.getElementById('genericSheetBody');
+          if (gTitle && gBody) {
+            const extraContactHtml = formState.contact.trim()
+              ? `<div>联系方式：<strong>${escapeHtml(formState.contact.trim())}</strong>${formState.targetAccount.trim() ? ` · 目标/备注：<strong>${escapeHtml(formState.targetAccount.trim())}</strong>` : ''}</div>`
+              : '';
+            gTitle.textContent = '已确认售前售后须知 · 付款说明';
+            gBody.innerHTML = `
+              <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+                <h5>✅ 售前售后须知与边界已确认</h5>
+                <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
+                <div>应付金额：<strong>¥${finalTotal}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
+                ${extraContactHtml}
+              </div>
+              <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+                <h5>📌 当前为公开报价预览版</h5>
+                <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
+              </div>
+              <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
+            `;
+            openSheet('genericSheet');
+            const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
+            if (cpBtn) {
+              cpBtn.addEventListener('click', () => {
+                const extraStr = formState.contact.trim() ? `，联系：${formState.contact.trim()}` : '';
+                const targetStr = formState.targetAccount.trim() ? `，目标/备注：${formState.targetAccount.trim()}` : '';
+                copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${finalTotal}${extraStr}${targetStr}，已阅售前售后须知与质保边界）`, '已复制档位信息，可直接发给客服');
+              });
+            }
+          }
+        };
+
         const confirmPayBtn = document.getElementById('confirmNoticePayBtn');
         if (confirmPayBtn) {
-          confirmPayBtn.addEventListener('click', () => {
-            syncFormInputs();
-            const ackWrap = document.getElementById('noticeAckWrap');
-            const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
-            if (!ackChecked) {
-              if (ackWrap) {
-                ackWrap.classList.add('is-shake-error');
-                setInlineError(ackWrap, '请先勾选同意以上质保时长与售后边界后再付款');
-              }
-              showToast('请先勾选同意售前须知与售后边界');
-              return;
-            }
-            closePresalesModal();
-            const gTitle = document.getElementById('genericSheetTitle');
-            const gBody = document.getElementById('genericSheetBody');
-            if (gTitle && gBody) {
-              gTitle.textContent = '已确认售前须知 · 付款说明';
-              gBody.innerHTML = `
-                <div class="detail-block" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
-                  <h5>✅ 售前须知与售后边界已确认</h5>
-                  <div>商品：<strong>${escapeHtml(item.title)}</strong>（${escapeHtml(activeVariantCleanName)} × ${formState.qty}）</div>
-                  <div>应付金额：<strong>¥${initTotal}</strong> · 质保时长：<strong>${escapeHtml(warrantyDurationText)}</strong></div>
-                </div>
-                <div class="detail-block" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
-                  <h5>📌 当前为公开报价预览版</h5>
-                  <div>本链接仅展示档位、实时行情走势与完整售前/售后边界，暂未接入线上自动收款。确认要拍请直接联系客服报上「<strong>${escapeHtml(item.title)} - ${escapeHtml(activeVariantCleanName)}</strong>」即可安排交付。</div>
-                </div>
-                <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位信息发给客服</button>
-              `;
-              openSheet('genericSheet');
-              const cpBtn = document.getElementById('copySelectedOrderSpecBtn');
-              if (cpBtn) {
-                cpBtn.addEventListener('click', () => {
-                  copyText(`我想拍：${item.title} / ${activeVariantCleanName} × ${formState.qty}（参考价 ¥${initTotal}，已阅售前须知与质保边界）`, '已复制档位信息，可直接发给客服');
-                });
-              }
-            }
+          confirmPayBtn.addEventListener('click', handleConfirmNoticePay);
+        }
+        if (modalForm) {
+          modalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleConfirmNoticePay();
           });
         }
       };
@@ -2253,28 +2439,9 @@
         `;
       }
 
-      const form = document.getElementById('orderSubmitForm');
-      const qtyInput = form?.querySelector('input[name="qty"]');
-      const totalSpan = document.getElementById('orderTotalSpan');
-      const qtySpan = document.getElementById('orderQtySpan');
-      if (qtyInput && totalSpan) {
-        qtyInput.addEventListener('input', () => {
-          const q = Math.max(1, Number(qtyInput.value || 1));
-          formState.qty = q;
-          if (qtySpan) qtySpan.textContent = String(q);
-          totalSpan.textContent = (activePrice * q).toFixed(2);
-        });
-      }
-
       const stepSubmitBtn = document.getElementById('fixedSubmitOrderBtn');
       if (stepSubmitBtn) {
         stepSubmitBtn.addEventListener('click', () => openNoticeModal());
-      }
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          openNoticeModal();
-        });
       }
     };
 
@@ -3715,6 +3882,7 @@
   }
 
   async function init() {
+    bindNoZoomGuards();
     renderPlatformGrid();
     bindGlobalEvents();
     await Promise.all([fetchHealth(), fetchMe()]);

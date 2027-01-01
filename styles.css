@@ -56,6 +56,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg-page);
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -66,6 +67,7 @@ body {
   font-size: 14px;
   line-height: 1.48;
   overflow-x: hidden;
+  touch-action: pan-x pan-y;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1816,8 +1818,15 @@ a {
   border-radius: 8px;
   border: 1px solid var(--border-mid);
   background: #F9FAFC;
-  font-size: 13.5px;
+  font-size: 16px;
+  line-height: 1.35;
   outline: none;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  font-size: 13.5px;
+  color: #94A3B8;
 }
 
 .form-input:focus,
@@ -4144,12 +4153,14 @@ body.theme-editorial-light .sh-action-btn {
   border: none;
   outline: none;
   background: transparent;
-  font-size: 13.5px;
+  font-size: 16px;
+  line-height: 1.3;
   font-weight: 500;
   color: #111827;
 }
 
 .ed-search-input::placeholder {
+  font-size: 13.5px;
   color: #8C95A4;
 }
 
@@ -4741,12 +4752,172 @@ body.is-scroll-locked {
 @keyframes nmPopIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -47%) scale(0.95);
+    transform: translate(-50%, -48.5%);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%);
   }
+}
+
+@keyframes nmShakeX {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@keyframes nmAckFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nm-body-ack-wrap {
+  margin-top: 2px;
+  padding: 0;
+  animation: nmAckFadeIn 0.22s ease-out;
+}
+
+.nm-body-ack-wrap .notice-ack-box {
+  margin: 0;
+  padding: 12px 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  border: 1.5px solid #F59E0B;
+  background: #FFFBEB;
+  border-radius: 14px;
+}
+
+.nm-body-ack-wrap.is-shake-error .notice-ack-box {
+  border-color: #DC2626 !important;
+  background: #FEF2F2 !important;
+  color: #991B1B !important;
+  animation: nmShakeX 0.34s ease;
+}
+
+.nm-scroll-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #EEF2F6;
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.nm-read-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+  color: #4B5563;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.nm-read-status.is-ready {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.nm-read-status.is-checked {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.nm-read-status.is-error {
+  background: #FEF2F2;
+  border: 1.5px solid #DC2626;
+  color: #B91C1C;
+}
+
+.nm-read-status.is-shake-error {
+  animation: nmShakeX 0.34s ease;
+}
+
+.notice-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.notice-alert-card {
+  width: 100%;
+  max-width: 320px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 22px 18px 18px;
+  text-align: center;
+  border: 1.5px solid #FECACA;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.34);
+  animation: nmAckFadeIn 0.18s ease-out;
+}
+
+.na-icon {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #FEF2F2;
+  border: 2px solid #DC2626;
+  color: #DC2626;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 38px;
+}
+
+.na-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #B91C1C;
+  margin-bottom: 8px;
+}
+
+.na-desc {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.na-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 12px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.nm-body .detail-order-card {
+  margin-top: 2px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .nm-header {
