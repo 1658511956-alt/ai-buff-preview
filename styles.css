@@ -5657,6 +5657,22 @@ body.theme-editorial-light .pay1688-safety-bar {
   flex-shrink: 0;
 }
 
+.res-guide-img-wrap {
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.res-guide-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
 .nm-header {
   display: flex;
   align-items: center;

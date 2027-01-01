@@ -628,6 +628,7 @@
       summary: r.summary || '',
       content: r.content !== undefined ? r.content : null,
       extractInfo: r.extract_info ?? r.extractInfo ?? null,
+      imageUrl: r.imageUrl || r.image_url || '',
       claimedByMe: Boolean(r.claimedByMe || r.claimed_by_me),
       claimCount: Number(r.claimCount ?? r.claim_count ?? r.claimsCount ?? 0),
       status: r.status || 'approved',
@@ -2940,14 +2941,14 @@
       <div class="resource-card">
         <div class="rc-head">
           <span class="rc-cat">${escapeHtml(r.category)}</span>
-          ${r.claimedByMe ? '<span class="rc-claimed-tag">✓ 已领取</span>' : `<span class="text-muted" style="font-size:11.5px;">${escapeHtml(r.authorName)}</span>`}
+          ${r.imageUrl ? '<span class="rc-claimed-tag">图文排查</span>' : `<span class="text-muted" style="font-size:11.5px;">${escapeHtml(r.authorName)}</span>`}
         </div>
         <div class="rc-title">${escapeHtml(r.title)}</div>
         <div class="rc-summary">${escapeHtml(r.summary)}</div>
         <div class="rc-foot">
-          <span>已领取 ${r.claimCount} 次</span>
-          <button type="button" class="btn-sm ${r.claimedByMe ? 'btn-sm-outline' : 'btn-sm-primary'}" data-res-id="${escapeHtml(r.id)}">
-            ${r.claimedByMe ? '查看正文/提取码' : '一键领取'}
+          <span>已查看 ${r.claimCount} 次</span>
+          <button type="button" class="btn-sm btn-sm-primary" data-res-id="${escapeHtml(r.id)}">
+            查看完整指南
           </button>
         </div>
       </div>
@@ -2968,32 +2969,41 @@
 
     const renderBody = (item) => {
       const canReadFull = item.claimedByMe || item.content !== null;
+      const t = String(item.title || '');
+      const guideImgUrl = item.imageUrl || (t.includes('设备数量已达上限') ? './assets/guides/device-limit.png' : t.includes('2FA') ? './assets/guides/2fa-code-error.png' : '');
+      const guideImgHtml = guideImgUrl ? `
+        <div class="res-guide-img-wrap">
+          <img src="${escapeHtml(guideImgUrl)}" alt="${escapeHtml(item.title)}" class="res-guide-img" loading="lazy" />
+        </div>
+      ` : '';
       bodyEl.innerHTML = `
         <div class="detail-block">
           <div style="margin-bottom:6px;">
             <span class="rc-cat">${escapeHtml(item.category)}</span>
-            <span class="text-muted" style="font-size:11.5px;margin-left:6px;">来源：${escapeHtml(item.authorName)} · 已领取 ${item.claimCount} 次</span>
+            <span class="text-muted" style="font-size:11.5px;margin-left:6px;">来源：${escapeHtml(item.authorName)} · 已查看 ${item.claimCount} 次</span>
           </div>
           <div>${escapeHtml(item.summary)}</div>
         </div>
+        ${guideImgHtml}
         ${canReadFull ? `
           <div class="detail-block" style="background:#FFFFFF;">
-            <h5>完整正文</h5>
-            <div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(item.content || '详见下方提取信息')}</div>
+            <h5>完整指南</h5>
+            <div style="white-space:pre-wrap;word-break:break-word;line-height:1.65;">${escapeHtml(item.content || '详见下方指引')}</div>
           </div>
-          <div class="cred-box">
-            <div class="cred-head">
-              <span>提取码 / 专属指引</span>
-              <button type="button" class="btn-sm btn-sm-primary" id="copyResourceExtractBtn">一键复制</button>
+          ${item.extractInfo ? `
+            <div class="cred-box">
+              <div class="cred-head">
+                <span>速查口诀 / 专属指引</span>
+                <button type="button" class="btn-sm btn-sm-primary" id="copyResourceExtractBtn">一键复制</button>
+              </div>
+              <div class="cred-line">${escapeHtml(item.extractInfo)}</div>
             </div>
-            <div class="cred-line">${escapeHtml(item.extractInfo || '已解锁完整内容')}</div>
-          </div>
+          ` : ''}
         ` : `
           <div class="detail-block">
-            <h5>领取后解锁完整内容</h5>
-            <div>未领取前仅展示标题与摘要；点击下方「一键免费领取」后立即展示完整正文与提取码，并记入你的领取记录。</div>
+            <h5>完整内容</h5>
+            <div>${escapeHtml(item.summary)}</div>
           </div>
-          <button type="button" class="btn-gold" id="claimResourceBtn">一键免费领取并查看正文</button>
         `}
       `;
 
