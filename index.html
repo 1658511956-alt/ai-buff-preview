@@ -11,20 +11,19 @@
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <div class="demo-preview-banner" role="note">🛡️ 隔离交互演示（示例数据）· 已禁用真实下单、付款、登录及后台入口</div>
-    <!-- 顶部单行藏青导航栏 -->
+    <div class="demo-preview-banner" role="note">🛡️ 公开预览版 · 全品类档位透明展示（已禁用线上收款与后台，下单请联客服）</div>
+    <!-- 顶部单行藏青导航栏（保留全平台，取消搜索栏） -->
     <header class="buff-header" id="mainHeader">
-      <div class="header-row">
+      <div class="header-row header-row-clean">
         <button type="button" class="platform-switcher" id="platformSwitcherBtn" aria-expanded="false">
           <span class="platform-dot" id="currentPlatformDot"></span>
           <span id="currentPlatformName">全平台</span>
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="globalSearchInput" placeholder="搜 Plus / Claude / 写代码" autocomplete="off" />
-          <button type="button" class="search-clear hidden" id="searchClearBtn" aria-label="清除搜索">×</button>
+        <div class="header-brand-center" aria-label="AI·BUFF 平台标识">
+          <span class="header-brand-mark">AI·BUFF</span>
+          <span class="header-brand-sub">全品类透明档位</span>
         </div>
 
         <button type="button" class="header-user-pill" id="headerUserBtn" title="账号中心">
@@ -34,7 +33,7 @@
 
       <!-- 生态分类浮层 -->
       <div class="platform-dropdown hidden" id="platformDropdown">
-        <div class="pd-title">切换 AI 生态分类</div>
+        <div class="pd-title">切换 AI 生态分类（全品类）</div>
         <div class="pd-grid" id="platformGrid"></div>
       </div>
     </header>
@@ -50,24 +49,33 @@
       <!-- ==================== TAB 1: 市场 ==================== -->
       <section class="tab-view active" id="view-market">
         <div class="market-hero">
-          <button type="button" class="picker-hero-card" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
-            <div class="phc-left">
-              <div class="phc-top-row">
-                <span class="ticker-badge">3秒选购</span>
-                <span class="phc-title" id="liveTickerText">不知道买哪档？3 秒测测我该买哪档</span>
-              </div>
-              <div class="phc-sub">选用途 + 选预算 → 直接推荐适合档位 · 历史核验报价</div>
+          <button type="button" class="picker-hero-card picker-hero-xl" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
+            <div class="phc-badge-line">
+              <span class="ticker-badge">🎯 新手必点 · 3秒选档</span>
+              <span class="phc-dual-tag">GPT + Gemini 双主推</span>
             </div>
-            <span class="phc-cta">去测一测 ›</span>
+            <div class="phc-title" id="liveTickerText">不知道买哪档？3 秒测测我该买哪档</div>
+            <div class="phc-steps-preview" aria-hidden="true">
+              <span class="phc-step-chip">① 选用途</span>
+              <span class="phc-step-arrow">→</span>
+              <span class="phc-step-chip">② 选预算/稳保</span>
+              <span class="phc-step-arrow">→</span>
+              <span class="phc-step-chip">③ 秒出推荐档位</span>
+            </div>
+            <div class="phc-cta-bar">
+              <span>🎯 立即去测一测（3 秒出结果）</span>
+              <span class="phc-cta-arrow">›</span>
+            </div>
           </button>
 
           <div class="quick-cats" id="quickCatsRow">
-            <button type="button" class="qc-pill active" data-quick-pill="all">🔥 全部热门</button>
+            <button type="button" class="qc-pill active" data-quick-pill="all">🔥 全品类热门</button>
             <button type="button" class="qc-pill" data-quick-pill="chat">💬 日常聊天</button>
-            <button type="button" class="qc-pill" data-quick-pill="codex">💻 写代码</button>
+            <button type="button" class="qc-pill" data-quick-pill="codex">💻 写代码/IDE</button>
             <button type="button" class="qc-pill" data-quick-pill="topup">🔐 充自己号</button>
             <button type="button" class="qc-pill" data-quick-pill="pro">🚀 专业高配</button>
-            <button type="button" class="qc-pill" data-quick-pill="tools">🎁 工具/白号</button>
+            <button type="button" class="qc-pill" data-quick-pill="grok">⚡ Grok / X</button>
+            <button type="button" class="qc-pill" data-quick-pill="tools">🎬 视频/设计/办公</button>
           </div>
         </div>
 
@@ -94,7 +102,7 @@
           <span id="marketResultCount">正在加载在售档位...</span>
           <span class="meta-guarantee">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            示例数据 · 演示预览
+            历史核验 · 透明边界
           </span>
         </div>
 

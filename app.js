@@ -7,10 +7,12 @@
 (function () {
   const ECOSYSTEMS = [
     { id: 'all', name: '全平台', color: '#F5A623' },
-    { id: 'openai', name: 'OpenAI / Codex', color: '#10A37F' },
-    { id: 'gemini', name: 'Gemini / 反重力', color: '#2563EB' },
-    { id: 'claude', name: 'Claude', color: '#D97757' },
-    { id: 'tools', name: '工具配套', color: '#7C3AED' }
+    { id: 'openai', name: 'OpenAI / ChatGPT', color: '#10A37F' },
+    { id: 'gemini', name: 'Google / Gemini', color: '#2563EB' },
+    { id: 'claude', name: 'Anthropic / Claude', color: '#D97757' },
+    { id: 'grok', name: 'Grok / X', color: '#0F172A' },
+    { id: 'coding', name: 'AI 编程 IDE', color: '#0EA5E9' },
+    { id: 'tools', name: '视频 / 设计 / 办公', color: '#7C3AED' }
   ];
 
   const SCENES = {
@@ -163,15 +165,23 @@
       const del = params.get('delivery') || 'all';
       const feat = params.get('feature') || '';
       const q = (params.get('q') || '').trim().toLowerCase();
+      const sort = params.get('sort') || 'default';
       let items = demo.products.slice();
       if (cat !== 'all') items = items.filter((p) => p.category === cat);
       if (del !== 'all') items = items.filter((p) => p.deliveryType === del);
       if (feat === 'chat') items = items.filter((p) => (p.sceneTags || []).includes('日常聊天'));
-      if (feat === 'codex') items = items.filter((p) => p.codexSupport === 'full' || p.antigravitySupport === 'supported');
+      if (feat === 'codex') items = items.filter((p) => p.codexSupport === 'full' || p.antigravitySupport === 'supported' || p.category === 'coding');
       if (feat === 'topup') items = items.filter((p) => p.deliveryType === 'topup');
-      if (feat === 'pro') items = items.filter((p) => /100|200|500|Ultra|Max/i.test(String(p.usdTier || '')));
+      if (feat === 'pro') items = items.filter((p) => /100|200|500|Ultra|Max|Heavy|高配/i.test(String(p.usdTier || '') + ' ' + String(p.tierGroup || '')));
       if (q) {
         items = items.filter((p) => (p.name + ' ' + p.subtitle + ' ' + p.plainDesc + ' ' + p.categoryLabel).toLowerCase().includes(q));
+      }
+      if (sort === 'price_asc') {
+        items.sort((a, b) => (Number(a.price) || 999999) - (Number(b.price) || 999999));
+      } else if (sort === 'price_desc') {
+        items.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else {
+        items.sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999));
       }
       return { items };
     }
@@ -198,6 +208,8 @@
     if (val.includes('openai') || val.includes('gpt') || val.includes('codex')) return 'openai';
     if (val.includes('gemini') || val.includes('google') || val.includes('反重力')) return 'gemini';
     if (val.includes('claude') || val.includes('anthropic')) return 'claude';
+    if (val.includes('grok') || val === 'x' || val.includes('twitter')) return 'grok';
+    if (val.includes('coding') || val.includes('cursor') || val.includes('kiro') || val.includes('copilot')) return 'coding';
     return 'tools';
   }
 
@@ -205,6 +217,8 @@
     if (catKey === 'openai') return 'ChatGPT';
     if (catKey === 'gemini') return 'Gemini';
     if (catKey === 'claude') return 'Claude';
+    if (catKey === 'grok') return 'Grok';
+    if (catKey === 'coding') return 'AI编程';
     return 'AI工具';
   }
 
@@ -300,10 +314,16 @@
       );
     }
     if (catKey === 'claude') {
-      return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
+      return '<div class="brand-mark-stack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg><span class="brand-tile-label">Claude</span></div>';
+    }
+    if (catKey === 'grok') {
+      return '<div class="brand-mark-stack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><line x1="7.5" y1="16.5" x2="16.5" y2="7.5"/><line x1="8" y1="8" x2="16" y2="16"/></svg><span class="brand-tile-label">Grok</span></div>';
+    }
+    if (catKey === 'coding') {
+      return '<div class="brand-mark-stack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/></svg><span class="brand-tile-label">IDE</span></div>';
     }
     const s = String(slug || '').toLowerCase();
-    if (s.includes('kling') || s.includes('capcut') || s.includes('heygen')) {
+    if (s.includes('kling') || s.includes('capcut') || s.includes('heygen') || s.includes('dreamina') || s.includes('suno')) {
       return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10,9.5 16,12 10,14.5" fill="currentColor" stroke="none"/></svg>';
     }
     if (s.includes('canva') || s.includes('muse')) {
@@ -437,6 +457,12 @@
     } else if (catKey === 'claude') {
       iconText = 'CLD';
       iconBg = 'linear-gradient(135deg, #D97757, #A84D30)';
+    } else if (catKey === 'grok') {
+      iconText = 'GRK';
+      iconBg = 'linear-gradient(135deg, #1E293B, #090D16)';
+    } else if (catKey === 'coding') {
+      iconText = 'IDE';
+      iconBg = 'linear-gradient(135deg, #0284C7, #1D4ED8)';
     }
 
     const stageDeliveryBadge = isBlankNoMember
@@ -1019,7 +1045,8 @@
     state.filters.sort = 'default';
     const searchInput = document.getElementById('globalSearchInput');
     if (searchInput) searchInput.value = '';
-    document.getElementById('searchClearBtn').classList.add('hidden');
+    const clearBtn = document.getElementById('searchClearBtn');
+    if (clearBtn) clearBtn.classList.add('hidden');
     selectCategory('all');
   }
 
@@ -2567,22 +2594,24 @@
 
     const searchInput = document.getElementById('globalSearchInput');
     const clearBtn = document.getElementById('searchClearBtn');
-    searchInput.addEventListener('input', () => {
-      state.filters.q = searchInput.value;
-      clearBtn.classList.toggle('hidden', !searchInput.value);
-      clearTimeout(state.searchTimer);
-      state.searchTimer = setTimeout(() => {
+    if (searchInput && clearBtn) {
+      searchInput.addEventListener('input', () => {
+        state.filters.q = searchInput.value;
+        clearBtn.classList.toggle('hidden', !searchInput.value);
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(() => {
+          if (state.activeTab === 'resources') renderResourcesGrid();
+          else loadProducts();
+        }, 220);
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.filters.q = '';
+        clearBtn.classList.add('hidden');
         if (state.activeTab === 'resources') renderResourcesGrid();
         else loadProducts();
-      }, 220);
-    });
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      state.filters.q = '';
-      clearBtn.classList.add('hidden');
-      if (state.activeTab === 'resources') renderResourcesGrid();
-      else loadProducts();
-    });
+      });
+    }
 
     // 1 排横向快捷分类胶囊
     document.querySelectorAll('#quickCatsRow .qc-pill').forEach((btn) => {
@@ -2596,10 +2625,10 @@
           selectCategory('all');
           return;
         }
-        if (key === 'tools') {
+        if (key === 'tools' || key === 'grok' || key === 'coding') {
           state.filters.delivery = 'all';
           state.filters.feature = '';
-          selectCategory('tools');
+          selectCategory(key);
           return;
         }
         state.filters.category = 'all';
