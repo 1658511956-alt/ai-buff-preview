@@ -4689,6 +4689,23 @@ body.theme-editorial-light .variant-opt.active {
 }
 
 /* ==================== 独立居中弹窗：售前须知与售后边界（叠在详情页上方） ==================== */
+html.is-scroll-locked,
+body.is-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.sheet-body.is-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  pointer-events: none;
+}
+
+.sheet-body {
+  overscroll-behavior: contain;
+}
+
 .notice-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -4696,6 +4713,9 @@ body.theme-editorial-light .variant-opt.active {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: 95;
+  touch-action: none;
+  overscroll-behavior: none;
+  cursor: pointer;
 }
 
 .notice-modal {
@@ -4712,6 +4732,7 @@ body.theme-editorial-light .variant-opt.active {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overscroll-behavior: none;
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.34);
   animation: nmPopIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -4737,6 +4758,7 @@ body.theme-editorial-light .variant-opt.active {
   background: #FFFFFF;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
+  touch-action: none;
 }
 
 .nm-title-wrap {
@@ -4768,8 +4790,12 @@ body.theme-editorial-light .variant-opt.active {
 
 .nm-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 12px 14px 16px;
 }
 
@@ -4781,6 +4807,7 @@ body.theme-editorial-light .variant-opt.active {
   display: flex;
   flex-direction: column;
   gap: 9px;
+  touch-action: none;
 }
 
 .nm-ack-wrap {

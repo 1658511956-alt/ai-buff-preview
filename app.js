@@ -637,18 +637,124 @@
     };
   }
 
-  /* ==================== 抽屉控制 ==================== */
+  /* ==================== 抽屉与弹窗滚动锁定（彻底杜绝手机端/桌面端滚动穿透） ==================== */
+  let sheetBodyLockCount = 0;
+  let noticeModalScrollGuardBound = false;
+
+  function updateScrollLocks() {
+    const anySheetOpen = ['filterSheet', 'detailSheet', 'genericSheet'].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+    const noticeOpen = Boolean(
+      document.getElementById('presalesNoticeModal') &&
+      !document.getElementById('presalesNoticeModal').classList.contains('hidden')
+    );
+
+    const lockPage = anySheetOpen || noticeOpen;
+    document.documentElement.classList.toggle('is-scroll-locked', lockPage);
+    document.body.classList.toggle('is-scroll-locked', lockPage);
+
+    const detailBody = document.getElementById('detailSheetBody');
+    if (detailBody) {
+      detailBody.classList.toggle('is-scroll-locked', noticeOpen);
+    }
+    sheetBodyLockCount = noticeOpen ? 2 : anySheetOpen ? 1 : 0;
+  }
+
+  function bindNoticeModalScrollGuards() {
+    if (noticeModalScrollGuardBound) return;
+    noticeModalScrollGuardBound = true;
+
+    const modalEl = document.getElementById('presalesNoticeModal');
+    const backdropEl = document.getElementById('presalesNoticeBackdrop');
+    const mBody = document.getElementById('presalesNoticeBody');
+    if (!modalEl || !backdropEl || !mBody) return;
+
+    let touchStartY = 0;
+
+    // 1. 遮罩层彻底禁止拖动/滚轮穿透（但保留轻点关闭）
+    backdropEl.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+    backdropEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    // 2. 弹窗内部触控边界防穿透（兼容 iOS Safari / 微信内置浏览器 / Android Chrome）
+    modalEl.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      touchStartY = e.touches[0].clientY;
+      // 若起始触点在滚动区内部且正好贴顶或贴底，轻推 1px 防止 iOS 立即把滑动手势移交给底层页面
+      if (mBody.contains(e.target) && mBody.scrollHeight > mBody.clientHeight) {
+        if (mBody.scrollTop <= 0) {
+          mBody.scrollTop = 1;
+        } else if (mBody.scrollTop + mBody.clientHeight >= mBody.scrollHeight) {
+          mBody.scrollTop = Math.max(0, mBody.scrollHeight - mBody.clientHeight - 1);
+        }
+      }
+    }, { passive: true });
+
+    modalEl.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      // 触点在弹窗头/尾（非正文滚动区）时，彻底禁止页面滚动
+      if (!mBody.contains(e.target)) {
+        e.preventDefault();
+        return;
+      }
+      const maxScroll = mBody.scrollHeight - mBody.clientHeight;
+      if (maxScroll <= 0) {
+        e.preventDefault();
+        return;
+      }
+      const curY = e.touches[0].clientY;
+      const deltaY = curY - touchStartY;
+      const atTop = mBody.scrollTop <= 1 && deltaY > 0;
+      const atBottom = mBody.scrollTop >= maxScroll - 1 && deltaY < 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // 3. 桌面端鼠标滚轮/触控板防穿透
+    modalEl.addEventListener('wheel', (e) => {
+      if (!mBody.contains(e.target)) {
+        e.preventDefault();
+        return;
+      }
+      const maxScroll = mBody.scrollHeight - mBody.clientHeight;
+      if (maxScroll <= 0) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = mBody.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom = mBody.scrollTop >= maxScroll - 1 && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // 4. 键盘 Esc 快捷关闭须知弹窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
+        closePresalesModal();
+      }
+    });
+  }
+
   function openSheet(sheetId) {
     clearToast();
     closeAllSheets(true);
     document.getElementById('sheetBackdrop').classList.remove('hidden');
     const sheet = document.getElementById(sheetId);
     if (sheet) sheet.classList.remove('hidden');
+    updateScrollLocks();
   }
 
   function closePresalesModal() {
     document.getElementById('presalesNoticeBackdrop')?.classList.add('hidden');
     document.getElementById('presalesNoticeModal')?.classList.add('hidden');
+    updateScrollLocks();
   }
 
   function closeAllSheets(keepBackdrop) {
@@ -661,6 +767,7 @@
     if (!keepBackdrop) {
       document.getElementById('sheetBackdrop').classList.add('hidden');
     }
+    updateScrollLocks();
   }
 
   /* ==================== 健康检查与鉴权 ==================== */
@@ -2011,6 +2118,8 @@
 
         backdropEl.classList.remove('hidden');
         modalEl.classList.remove('hidden');
+        bindNoticeModalScrollGuards();
+        updateScrollLocks();
         mBody.scrollTop = 0;
 
         const closeThisModal = () => {
