@@ -2179,8 +2179,7 @@
                 : '↓ 请滑到最底部阅读售前售后须知并填写订单，滑到底后出现同意勾选'}
             </div>
             <div class="nm-footer-actions">
-              <button type="button" class="btn-secondary notice-footer-back" id="backToBuyStepBtn">返回修改</button>
-              <button type="button" class="btn-gold notice-footer-go" id="confirmNoticePayBtn">确认并付款 ¥${initTotal} →</button>
+              <button type="button" class="btn-gold notice-footer-go ${hasReachedBottom ? '' : 'is-awaiting-read'}" id="confirmNoticePayBtn">确认并付款 ¥${initTotal} →</button>
             </div>
           `;
         }
@@ -2195,8 +2194,12 @@
         const bottomCueEl = document.getElementById('noticeBottomCue');
         const ackWrapEl = document.getElementById('noticeAckWrap');
         const noticeAckEl = document.getElementById('noticeWarrantyAck');
+        const confirmPayBtnRef = document.getElementById('confirmNoticePayBtn');
 
         const refreshReadStatus = (errorMsg = '') => {
+          if (confirmPayBtnRef) {
+            confirmPayBtnRef.classList.toggle('is-awaiting-read', !hasReachedBottom);
+          }
           if (!readStatusEl) return;
           readStatusEl.classList.remove('is-ready', 'is-checked', 'is-error', 'is-shake-error');
           if (errorMsg) {
@@ -2233,6 +2236,7 @@
 
         const checkBottomReached = () => {
           if (!canPlaceOrder || hasReachedBottom) return;
+          if (mBody.clientHeight < 80) return;
           const remaining = mBody.scrollHeight - mBody.scrollTop - mBody.clientHeight;
           if (remaining <= 40) {
             revealAckAtBottom();
@@ -2241,9 +2245,11 @@
 
         mBody.onscroll = checkBottomReached;
         requestAnimationFrame(() => {
-          if (canPlaceOrder && mBody.scrollHeight <= mBody.clientHeight + 12) {
-            revealAckAtBottom();
-          }
+          requestAnimationFrame(() => {
+            if (canPlaceOrder && mBody.clientHeight > 100 && mBody.scrollHeight <= mBody.clientHeight + 8) {
+              revealAckAtBottom();
+            }
+          });
         });
 
         const modalForm = document.getElementById('orderSubmitForm');
