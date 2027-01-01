@@ -256,11 +256,14 @@
     if (requiresManualConfirm || s.includes('人工') || s.includes('现开') || s.includes('先问')) {
       return { label: s || '人工确认', cls: 'manual', canOrder: true };
     }
-    if (s.includes('少') || s.includes('紧张') || (count !== null && count > 0 && count <= 5)) {
-      return { label: count !== null ? `余量少(${count})` : (s || '余量少'), cls: 'low', canOrder: true };
+    if (count !== null && count > 0 && count <= 3) {
+      return { label: `仅剩 ${count} 件`, cls: 'low', canOrder: true };
+    }
+    if (s.includes('少') || s.includes('紧张') || (count !== null && count > 3 && count <= 8)) {
+      return { label: '余量紧张', cls: 'low', canOrder: true };
     }
     return {
-      label: count !== null && count > 0 ? `${s || '充足'}(${count})` : (s || '充足'),
+      label: '现货充足',
       cls: 'abundant',
       canOrder: true
     };
@@ -629,6 +632,7 @@
       content: r.content !== undefined ? r.content : null,
       extractInfo: r.extract_info ?? r.extractInfo ?? null,
       imageUrl: r.imageUrl || r.image_url || '',
+      visualType: r.visualType || r.visual_type || '',
       claimedByMe: Boolean(r.claimedByMe || r.claimed_by_me),
       claimCount: Number(r.claimCount ?? r.claim_count ?? r.claimsCount ?? 0),
       status: r.status || 'approved',
@@ -2067,7 +2071,7 @@
                             ${isRecommended ? '<span class="variant-tag rec">推荐默认</span>' : ''}
                             ${isLowest ? '<span class="variant-tag low">最低起价</span>' : ''}
                           </div>
-                          <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · 余量 ${v.stockCount}</div>
+                          <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · ${v.stockCount <= 0 ? '已售罄' : v.stockCount <= 3 ? `仅剩${v.stockCount}件` : v.stockCount <= 8 ? '余量紧张' : '现货充足'}</div>
                         </div>
                       </div>
                       <div class="variant-opt-price">${v.price > 0 ? `¥${Number(v.price).toFixed(2)}` : '另询'}</div>
@@ -2941,7 +2945,7 @@
       <div class="resource-card">
         <div class="rc-head">
           <span class="rc-cat">${escapeHtml(r.category)}</span>
-          ${r.imageUrl ? '<span class="rc-claimed-tag">图文排查</span>' : `<span class="text-muted" style="font-size:11.5px;">${escapeHtml(r.authorName)}</span>`}
+          ${(r.imageUrl || r.visualType) ? '<span class="rc-claimed-tag">图文排查</span>' : `<span class="text-muted" style="font-size:11.5px;">${escapeHtml(r.authorName)}</span>`}
         </div>
         <div class="rc-title">${escapeHtml(r.title)}</div>
         <div class="rc-summary">${escapeHtml(r.summary)}</div>
@@ -2962,6 +2966,66 @@
     });
   }
 
+  function buildGuideVisualHtml(item, assetPrefix) {
+    const t = String(item.title || '');
+    if (item.visualType === 'chatgpt-login-3steps' || t.includes('成品号登录 + 2FA')) {
+      return `
+        <div class="res-login-flow">
+          <div class="rlf-step">
+            <div class="rlf-head">
+              <span class="rlf-badge">第 1 步</span>
+              <span class="rlf-title">用底部「电子邮件地址」入口登录</span>
+            </div>
+            <div class="rlf-mock">
+              <div class="rlf-mock-title">登录或注册</div>
+              <div class="rlf-mock-pill">使用 Google / Apple / 电话号码继续（勿点）</div>
+              <div class="rlf-mock-pill is-focus">电子邮件地址：输入发放的邮箱地址</div>
+              <div class="rlf-mock-pill is-dark">继续</div>
+            </div>
+          </div>
+
+          <div class="rlf-step">
+            <div class="rlf-head">
+              <span class="rlf-badge">第 2 步</span>
+              <span class="rlf-title">遇「检查收件箱」直接点底部「使用密码继续」</span>
+            </div>
+            <div class="rlf-mock">
+              <div class="rlf-mock-title">检查你的收件箱</div>
+              <div class="rlf-mock-sub">无需等待邮箱验证码，直接点下方按钮</div>
+              <div class="rlf-mock-pill is-focus">使用密码继续（点击这里输入发放密码）</div>
+            </div>
+          </div>
+
+          <div class="rlf-step">
+            <div class="rlf-head">
+              <span class="rlf-badge">第 3 步</span>
+              <span class="rlf-title">打开 2FA 取 6 位动态码填入完成登录</span>
+            </div>
+            <div class="rlf-mock">
+              <div class="rlf-mock-title">查看你的身份验证器应用</div>
+              <div class="rlf-mock-codebar">
+                <div class="rlf-url">2fa.live/tok/填入你的2FA密钥</div>
+                <div>返回每 30 秒刷新的 6 位数字：<span class="rlf-token">{"token":"123456"}</span></div>
+              </div>
+              <div class="rlf-mock-pill is-focus">把 6 位数字验证码填入输入框 → 点继续</div>
+            </div>
+          </div>
+
+          <div class="rlf-warn">
+            遇「设备数量已达上限」：按 <strong>Ctrl + Shift + N</strong> 开无痕模式登录（或清理缓存/换浏览器），严禁点击「取消订阅并提交退款申请」（点了不售后）。
+          </div>
+        </div>
+      `;
+    }
+    const guideImgUrl = item.imageUrl || (t.includes('设备数量已达上限') ? `${assetPrefix}assets/guides/device-limit.png` : t.includes('2FA') ? `${assetPrefix}assets/guides/2fa-code-error.png` : '');
+    if (!guideImgUrl) return '';
+    return `
+      <div class="res-guide-img-wrap">
+        <img src="${escapeHtml(guideImgUrl)}" alt="${escapeHtml(item.title)}" class="res-guide-img" loading="lazy" />
+      </div>
+    `;
+  }
+
   function openResourceDetailModal(resItem) {
     const titleEl = document.getElementById('genericSheetTitle');
     const bodyEl = document.getElementById('genericSheetBody');
@@ -2969,13 +3033,7 @@
 
     const renderBody = (item) => {
       const canReadFull = item.claimedByMe || item.content !== null;
-      const t = String(item.title || '');
-      const guideImgUrl = item.imageUrl || (t.includes('设备数量已达上限') ? './assets/guides/device-limit.png' : t.includes('2FA') ? './assets/guides/2fa-code-error.png' : '');
-      const guideImgHtml = guideImgUrl ? `
-        <div class="res-guide-img-wrap">
-          <img src="${escapeHtml(guideImgUrl)}" alt="${escapeHtml(item.title)}" class="res-guide-img" loading="lazy" />
-        </div>
-      ` : '';
+      const guideImgHtml = buildGuideVisualHtml(item, './');
       bodyEl.innerHTML = `
         <div class="detail-block">
           <div style="margin-bottom:6px;">
