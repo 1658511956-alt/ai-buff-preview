@@ -949,68 +949,53 @@
     const isBlank = Boolean(p.isBlankNoMember);
 
     let theme = 'cover-tools-vivid';
-    let wordmark = p.brandLabel || 'AI工具';
     let plaque = p.tierChipText || '标准';
-    let svg = '';
+    let img = 'tools-creative-prism.jpg';
 
     if (isBlank) {
       theme = 'cover-blank-slate';
-      wordmark = cat === 'openai' ? 'GPT 白号' : cat === 'gemini' ? 'Google 白号' : '基础白号';
-      plaque = '纯空号';
-      svg = '<svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8" stroke-dasharray="5 4"/><circle cx="32" cy="30" r="7"/><path d="M21 44c2.5-4.5 6.3-6.5 11-6.5s8.5 2 11 6.5"/></svg>';
+      plaque = cat === 'openai' ? 'GPT 空号' : cat === 'gemini' ? '谷歌空号' : '基础空号';
+      img = cat === 'openai' ? 'gpt-emerald.jpg' : cat === 'gemini' ? 'gemini-aurora.jpg' : 'grok-obsidian.jpg';
     } else if (cat === 'openai') {
       const isPro = /100|200|500/.test(usd) || slug.includes('pro-');
       const isEmerald = slug.includes('trial') || slug.includes('go-') || slug.includes('credits');
       theme = isPro ? 'cover-gpt-gold' : isEmerald ? 'cover-gpt-emerald' : 'cover-gpt-cosmic';
-      wordmark = slug.includes('credits') ? 'Codex' : 'ChatGPT';
-      plaque = isPro ? `PRO ${usd}` : slug.includes('go-') ? 'GO $8' : slug.includes('credits') ? '点数包' : 'PLUS+';
-      const strokeCol = isEmerald ? '#FFFFFF' : isPro ? '#FDE68A' : '#F5D0FE';
-      svg = `<svg viewBox="0 0 64 64" width="66" height="66" fill="none" stroke="${strokeCol}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M31 8.5a10.4 10.4 0 0 1 16.2 4.5 10.4 10.4 0 0 1 7.2 15.2 10.4 10.4 0 0 1-4.3 16.5 10.4 10.4 0 0 1-16.2 4.8 10.4 10.4 0 0 1-16-4.8 10.4 10.4 0 0 1-4.3-16.5A10.4 10.4 0 0 1 20.8 13 10.4 10.4 0 0 1 31 8.5Z"/><polygon points="32,21 41.5,26.5 41.5,37.5 32,43 22.5,37.5 22.5,26.5" stroke-width="2.8" fill="${isEmerald ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.14)'}"/></svg>`;
+      img = isPro ? 'gpt-pro-gold.jpg' : isEmerald ? 'gpt-emerald.jpg' : 'gpt-plus-cosmic.jpg';
+      plaque = isPro ? `PRO ${usd}` : slug.includes('go-') ? 'GO $8' : slug.includes('credits') ? 'CODEX 点数' : 'PLUS+';
     } else if (cat === 'gemini') {
       theme = 'cover-gemini-aurora';
-      wordmark = 'Gemini';
-      plaque = slug.includes('ultra-20x') ? 'ULTRA 20x' : slug.includes('ultra-5x') ? 'ULTRA 5x' : slug.includes('antigravity') ? 'PRO · 反重力' : 'PRO $20';
-      svg = '<svg viewBox="0 0 64 64" width="66" height="66" fill="none"><defs><linearGradient id="gemStarG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93C5FD"/><stop offset="50%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C084FC"/></linearGradient></defs><path d="M29 7c2 12.2 11.4 21.6 23.6 23.6C40.4 32.6 31 42 29 54.2 27 42 17.6 32.6 5.4 30.6 17.6 28.6 27 19.2 29 7Z" fill="url(#gemStarG)"/><path d="M49.5 38.5c.9 4.7 4.5 8.3 9.2 9.2-4.7.9-8.3 4.5-9.2 9.2-.9-4.7-4.5-8.3-9.2-9.2 4.7-.9 8.3-4.5 9.2-9.2Z" fill="#E0E7FF"/></svg>';
+      img = 'gemini-aurora.jpg';
+      plaque = slug.includes('ultra-20x') ? 'ULTRA 20x' : slug.includes('ultra-5x') ? 'ULTRA 5x' : slug.includes('antigravity') ? 'PRO · 反重力' : 'GEMINI PRO';
     } else if (cat === 'claude') {
       theme = 'cover-claude-amber';
-      wordmark = 'Claude';
-      plaque = slug.includes('max-20x') ? 'MAX 20x' : slug.includes('max-5x') ? 'MAX 5x' : slug.includes('kyc') ? '实名协助' : 'PRO $20';
-      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#FED7AA" stroke-width="4" stroke-linecap="round"><line x1="32" y1="9" x2="32" y2="55"/><line x1="9" y1="32" x2="55" y2="32"/><line x1="15.5" y1="15.5" x2="48.5" y2="48.5"/><line x1="48.5" y1="15.5" x2="15.5" y2="48.5"/><circle cx="32" cy="32" r="6" fill="#FDBA74"/></svg>';
+      img = 'claude-amber.jpg';
+      plaque = slug.includes('max-20x') ? 'MAX 20x' : slug.includes('max-5x') ? 'MAX 5x' : slug.includes('kyc') ? '实名协助' : 'CLAUDE PRO';
     } else if (cat === 'grok') {
       theme = 'cover-grok-obsidian';
-      wordmark = 'Grok';
-      plaque = slug.includes('ultra') ? 'ULTRA' : slug.includes('super') ? 'SUPER' : 'PLUS';
-      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round"><circle cx="32" cy="32" r="21"/><line x1="19" y1="45" x2="45" y2="19"/><line x1="21" y1="21" x2="43" y2="43"/></svg>';
+      img = 'grok-obsidian.jpg';
+      plaque = slug.includes('ultra') ? 'GROK ULTRA' : slug.includes('super') ? 'SUPER GROK' : 'GROK PLUS';
     } else if (cat === 'coding') {
       theme = 'cover-coding-cyber';
-      wordmark = slug.includes('cursor') ? 'Cursor' : slug.includes('kiro') ? 'Kiro' : 'Copilot';
-      plaque = slug.includes('kiro') ? 'PRO IDE' : slug.includes('cursor') ? 'AI IDE' : 'BASIC';
-      svg = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 20 10 32 22 44"/><polyline points="42 20 54 32 42 44"/><line x1="36" y1="15" x2="28" y2="49" stroke="#FDE68A"/></svg>';
+      img = 'coding-ide-cyber.jpg';
+      plaque = slug.includes('kiro') ? 'KIRO PRO' : slug.includes('cursor') ? 'CURSOR IDE' : 'COPILOT';
     } else {
       theme = 'cover-tools-vivid';
-      if (slug.includes('kling')) { wordmark = 'Kling 可灵'; plaque = 'AI 视频'; }
-      else if (slug.includes('dreamina')) { wordmark = '即梦 AI'; plaque = '视频/生图'; }
-      else if (slug.includes('capcut')) { wordmark = 'CapCut'; plaque = 'PRO 月卡'; }
-      else if (slug.includes('canva')) { wordmark = 'Canva'; plaque = 'PRO 年费'; }
-      else if (slug.includes('heygen')) { wordmark = 'HeyGen'; plaque = '数字人'; }
-      else if (slug.includes('notion')) { wordmark = 'Notion AI'; plaque = '3个月'; }
-      else if (slug.includes('perplexity')) { wordmark = 'Perplexity'; plaque = 'MAX'; }
-      else if (slug.includes('muse')) { wordmark = 'Muse AI'; plaque = '大额度'; }
-      else if (slug.includes('office')) { wordmark = 'Office 365'; plaque = '12个月'; }
-      else if (slug.includes('duolingo')) { wordmark = '多邻国'; plaque = 'SUPER'; }
-      else if (slug.includes('verify')) { wordmark = '验证配套'; plaque = '辅助服务'; }
-      else { wordmark = 'AI 定制'; plaque = '按需另询'; }
-
-      if (slug.includes('kling') || slug.includes('capcut') || slug.includes('heygen') || slug.includes('dreamina')) {
-        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#F5D0FE" stroke-width="3.6" stroke-linejoin="round"><rect x="9" y="14" width="46" height="36" rx="8"/><polygon points="27,24 43,32 27,40" fill="#FDE68A" stroke="none"/></svg>';
-      } else if (slug.includes('canva') || slug.includes('muse')) {
-        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#E9D5FF" stroke-width="3.6"><circle cx="32" cy="32" r="21"/><circle cx="24" cy="26" r="3" fill="#FDE68A"/><circle cx="40" cy="26" r="3" fill="#7DD3FC"/><circle cx="26" cy="40" r="3" fill="#F9A8D4"/></svg>';
-      } else {
-        svg = '<svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="#DDD6FE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="11" width="18" height="18" rx="4"/><rect x="35" y="11" width="18" height="18" rx="4"/><rect x="11" y="35" width="18" height="18" rx="4"/><rect x="35" y="35" width="18" height="18" rx="4" fill="rgba(253,224,71,0.28)"/></svg>';
-      }
+      img = 'tools-creative-prism.jpg';
+      if (slug.includes('kling')) plaque = '可灵 AI';
+      else if (slug.includes('dreamina')) plaque = '即梦 AI';
+      else if (slug.includes('capcut')) plaque = 'CAPCUT PRO';
+      else if (slug.includes('canva')) plaque = 'CANVA 年费';
+      else if (slug.includes('heygen')) plaque = 'HEYGEN';
+      else if (slug.includes('notion')) plaque = 'NOTION AI';
+      else if (slug.includes('perplexity')) plaque = 'PERPLEXITY';
+      else if (slug.includes('muse')) plaque = 'MUSE AI';
+      else if (slug.includes('office')) plaque = 'OFFICE 365';
+      else if (slug.includes('duolingo')) plaque = '多邻国';
+      else if (slug.includes('verify')) plaque = '验证配套';
+      else plaque = '按需定制';
     }
 
-    return { theme, wordmark, plaque, svg, hideWordmark: theme === 'cover-gpt-cosmic' || theme === 'cover-gpt-gold' };
+    return { theme, plaque, img };
   }
 
   function buildPresalesGuideHtml(item, selectedVariant, activeDelivery, activeWarrantyDesc, activeCodex, activeAg) {
@@ -1174,38 +1159,27 @@
       const price = formatPriceParts(p.price);
       const isInquiry = p.fulfillMode === 'inquiry' || p.price <= 0;
       const cover = getCoverVisualMeta(p);
+      const cleanMeta = `${p.stageTopLeft} · ${p.warrantyBadge}`;
       return `
-        <button type="button" class="buff-card" data-product-id="${escapeHtml(p.id)}">
-          <div class="card-stage ${cover.theme}" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 封面">
-            <div class="cover-art-ring" aria-hidden="true"></div>
-            <span class="stage-top-left" style="background:${p.stripColor}">${escapeHtml(p.stageTopLeft)}</span>
-            <span class="stage-top-right">${escapeHtml(p.warrantyBadge)}</span>
-            <div class="stage-visual-wrap">
-              <div class="stage-brand-tile ${p.isBlankNoMember ? 'is-blank' : ''}">
-                ${cover.svg}
-                ${cover.hideWordmark ? '' : `<span class="cover-brand-wordmark">${escapeHtml(cover.wordmark)}</span>`}
-              </div>
+        <button type="button" class="buff-card buff-card-clean" data-product-id="${escapeHtml(p.id)}">
+          <div class="card-stage card-stage-3d ${cover.theme}" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 封面">
+            <div class="stage-brand-tile cover-photo-wrap ${p.isBlankNoMember ? 'is-blank' : ''}">
+              <img class="cover-art-img" src="./covers/${escapeHtml(cover.img)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" />
             </div>
-            <span class="stage-scene-badge ${p.sceneMeta.cls}" title="${escapeHtml(p.sceneMeta.label)}">
-              ${p.sceneMeta.svg}
-              <span>${escapeHtml(p.sceneMeta.label)}</span>
-            </span>
-            <span class="cover-corner-plaque">${escapeHtml(cover.plaque)}</span>
+            <span class="stage-scene-badge sr-only-badge ${p.sceneMeta.cls}" aria-hidden="true"></span>
+            <span class="cover-corner-plaque cover-plaque-bevel">${escapeHtml(cover.plaque)}</span>
           </div>
-          <div class="card-body">
-            <div class="card-title">${escapeHtml(p.title)}</div>
-            <div class="card-badges-row">
-              ${p.cardTags.map((t) => `<span class="mini-tag ${t.cls}">${escapeHtml(t.text)}</span>`).join('')}
-            </div>
-            <div class="card-footer">
+          <div class="card-body card-body-clean">
+            <div class="card-title card-title-clean">${escapeHtml(p.title)}</div>
+            <div class="card-footer card-footer-clean">
               ${isInquiry ? `
-                <div class="price-wrap" style="font-size:13px;">按需另询</div>
+                <div class="price-wrap" style="font-size:14px;">按需另询</div>
               ` : `
                 <div class="price-wrap">
                   <span class="price-symbol">¥</span><span class="price-int">${price.intPart}</span><span class="price-dec">.${price.decPart}${p.hasMultiPrices ? '起' : ''}</span>
                 </div>
               `}
-              <span class="stock-pill ${p.stockInfo.cls}">${escapeHtml(p.stockInfo.label)}</span>
+              <span class="card-meta-muted">${escapeHtml(cleanMeta)}</span>
             </div>
           </div>
         </button>
@@ -2888,8 +2862,10 @@
         showToast('选档助手加载中，请稍候再试');
       }
     };
-    document.getElementById('marketTickerBtn').addEventListener('click', openBeginnerPicker);
-    document.getElementById('openPickerBtn').addEventListener('click', openBeginnerPicker);
+    const marketTickerBtn = document.getElementById('marketTickerBtn');
+    if (marketTickerBtn) marketTickerBtn.addEventListener('click', openBeginnerPicker);
+    const openPickerBtn = document.getElementById('openPickerBtn');
+    if (openPickerBtn) openPickerBtn.addEventListener('click', openBeginnerPicker);
 
     document.querySelectorAll('.rm-tab').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -31,71 +31,49 @@
     <main class="app-main" id="appMain">
       <!-- ==================== TAB 1: 市场 ==================== -->
       <section class="tab-view active" id="view-market">
-        <div class="market-hero">
+        <div class="market-hero market-hero-clean">
           <button type="button" class="picker-hero-card picker-hero-xl" id="marketTickerBtn" aria-label="三秒选购，测测我该买哪档">
-            <div class="phc-badge-line">
-              <span class="ticker-badge">🎯 新手必点 · 3秒选档</span>
-            </div>
             <div class="phc-title" id="liveTickerText">不知道买哪档？3 秒测测我该买哪档</div>
-            <div class="phc-steps-preview" aria-hidden="true">
-              <span class="phc-step-chip">① 选用途</span>
-              <span class="phc-step-arrow">→</span>
-              <span class="phc-step-chip">② 选预算/稳保</span>
-              <span class="phc-step-arrow">→</span>
-              <span class="phc-step-chip">③ 秒出推荐档位</span>
-            </div>
+            <div class="phc-desc-clean">答 2 个小问题，直接推荐最适合你的档位</div>
             <div class="phc-cta-bar">
-              <span>🎯 立即去测一测（3 秒出结果）</span>
+              <span>🎯 立即去测一测</span>
               <span class="phc-cta-arrow">›</span>
             </div>
           </button>
-
-          <!-- 全平台生态切换条（移至测一测大卡片正下方） -->
-          <div class="hero-platform-bar">
-            <button type="button" class="platform-switcher platform-switcher-hero" id="platformSwitcherBtn" aria-expanded="false">
-              <span class="platform-dot" id="currentPlatformDot"></span>
-              <span id="currentPlatformName">全平台</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <span class="hero-platform-hint">按品牌 / 生态快速切换（6 大分类）</span>
-
-            <!-- 生态分类下拉面板 -->
-            <div class="platform-dropdown hidden" id="platformDropdown">
-              <div class="pd-title">切换 AI 生态分类（全品类）</div>
-              <div class="pd-grid" id="platformGrid"></div>
-            </div>
-          </div>
         </div>
 
         <!-- 按需弹窗挂载宿主（不占首页版面） -->
         <div id="marketBeginnerMount" class="hidden"></div>
 
-        <!-- 吸顶排序与筛选栏 -->
-        <div class="sticky-filter-bar" id="marketFilterBar">
-          <button type="button" class="sf-item active" data-sort="default">综合热门</button>
-          <button type="button" class="sf-item" data-sort="price">
-            <span>价格</span>
-            <span id="priceSortArrows">↕</span>
-          </button>
-          <button type="button" class="sf-item sf-filter-trigger" id="openFilterBtn">
-            <span>筛选</span>
-            <span class="filter-count hidden" id="activeFilterCount">0</span>
-          </button>
-          <button type="button" class="sf-item sf-picker-trigger" id="openPickerBtn">
-            <span>🎯 帮我选</span>
-          </button>
+        <!-- 单行极简控制条：全平台 + 综合 + 价格 + 筛选 -->
+        <div class="sticky-filter-bar sticky-filter-unified" id="marketFilterBar">
+          <div class="unified-plat-wrap">
+            <button type="button" class="platform-switcher platform-switcher-inline" id="platformSwitcherBtn" aria-expanded="false">
+              <span class="platform-dot" id="currentPlatformDot"></span>
+              <span id="currentPlatformName">全平台</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="platform-dropdown hidden" id="platformDropdown">
+              <div class="pd-title">切换 AI 生态分类</div>
+              <div class="pd-grid" id="platformGrid"></div>
+            </div>
+          </div>
+
+          <div class="unified-sort-group">
+            <button type="button" class="sf-item active" data-sort="default">综合</button>
+            <button type="button" class="sf-item" data-sort="price">
+              <span>价格</span>
+              <span id="priceSortArrows">↕</span>
+            </button>
+            <button type="button" class="sf-item sf-filter-trigger" id="openFilterBtn">
+              <span>筛选</span>
+              <span class="filter-count hidden" id="activeFilterCount">0</span>
+            </button>
+          </div>
         </div>
 
-        <div class="market-meta-row">
-          <span id="marketResultCount">正在加载在售档位...</span>
-          <span class="meta-guarantee">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            历史核验 · 透明边界
-          </span>
-        </div>
-
-        <!-- 核心 2~4 列 BUFF 网格 -->
-        <div class="item-grid" id="marketItemGrid">
+        <!-- 核心 2~4 列极简 3D 封面网格 -->
+        <div class="item-grid item-grid-clean" id="marketItemGrid">
           <div class="skel-card" aria-hidden="true"></div>
           <div class="skel-card" aria-hidden="true"></div>
           <div class="skel-card" aria-hidden="true"></div>
