@@ -885,8 +885,17 @@
   function selectCategory(cat) {
     state.filters.category = cat;
     const ec = ECOSYSTEMS.find((x) => x.id === cat) || ECOSYSTEMS[0];
-    document.getElementById('currentPlatformName').textContent = ec.name;
-    document.getElementById('currentPlatformDot').style.background = ec.color;
+    const dotEl = document.getElementById('currentPlatformDot');
+    if (dotEl) dotEl.style.background = ec.color;
+    const headingEl = document.getElementById('edListHeading');
+    if (headingEl) {
+      headingEl.textContent = cat === 'all' ? '全品类精选档位' : `${ec.name} · 精选档位`;
+    }
+    document.querySelectorAll('#edCatStrip .ed-cat-tab').forEach((tab) => {
+      const isAct = tab.dataset.edCat === cat;
+      tab.classList.toggle('active', isAct);
+      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
     renderPlatformGrid();
     loadProducts();
   }
@@ -1130,6 +1139,195 @@
     `;
   }
 
+  function renderBrandSquircleIcon(p) {
+    const slug = String(p.slug || '').toLowerCase();
+    const cat = p.category;
+    const usd = String(p.usdTier || '');
+    const isBlank = Boolean(p.isBlankNoMember);
+
+    // 1. OpenAI / ChatGPT — 精确对标参考图1（浅灰白圆角方形 + 极简纯黑六瓣交织绳结；Pro高阶用黑金）
+    if (cat === 'openai') {
+      const isPro = /100|200|500/.test(usd) || slug.includes('pro-');
+      const bgCls = isBlank ? 'sq-light sq-blank' : isPro ? 'sq-dark-gold' : 'sq-light';
+      const stroke = isPro ? '#F5C869' : '#111111';
+      return `
+        <div class="ed-squircle ${bgCls}" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M31.2 9.5a10.2 10.2 0 0 1 15.8 4.4 10.2 10.2 0 0 1 7.1 14.9 10.2 10.2 0 0 1-4.2 16.2 10.2 10.2 0 0 1-15.9 4.7 10.2 10.2 0 0 1-15.7-4.7 10.2 10.2 0 0 1-4.2-16.2 10.2 10.2 0 0 1 7.1-14.9 10.2 10.2 0 0 1 10-4.4Z"/>
+            <polygon points="32,21.5 41.2,26.8 41.2,37.2 32,42.5 22.8,37.2 22.8,26.8" stroke-width="3"/>
+            <line x1="32" y1="21.5" x2="32" y2="10.2"/>
+            <line x1="41.2" y1="26.8" x2="51" y2="21.2"/>
+            <line x1="41.2" y1="37.2" x2="51" y2="42.8"/>
+            <line x1="32" y1="42.5" x2="32" y2="53.8"/>
+            <line x1="22.8" y1="37.2" x2="13" y2="42.8"/>
+            <line x1="22.8" y1="26.8" x2="13" y2="21.2"/>
+          </svg>
+        </div>`;
+    }
+
+    // 2. Google Gemini — 精确对标参考图2（浅灰白圆角方形 + 蓝紫渐变四角星）
+    if (cat === 'gemini') {
+      const isUltra = slug.includes('ultra');
+      const bgCls = isBlank ? 'sq-light sq-blank' : isUltra ? 'sq-dark' : 'sq-light';
+      const gid = isUltra ? 'gemGradU' : 'gemGradL';
+      return `
+        <div class="ed-squircle ${bgCls}" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
+            <defs>
+              <linearGradient id="${gid}" x1="12" y1="48" x2="54" y2="14" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3B82F6"/>
+                <stop offset="52%" stop-color="#6C73F2"/>
+                <stop offset="100%" stop-color="#A274D8"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 6C34.2 21.8 42.2 29.8 58 32C42.2 34.2 34.2 42.2 32 58C29.8 42.2 21.8 34.2 6 32C21.8 29.8 29.8 21.8 32 6Z" fill="url(#${gid})"/>
+          </svg>
+        </div>`;
+    }
+
+    // 3. Grok / X — 精确对标参考图3（浅灰白圆角方形 + 极简纯黑斜切彗星环）
+    if (cat === 'grok') {
+      return `
+        <div class="ed-squircle sq-light" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
+            <path d="M40.5 17.5A17.5 17.5 0 0 0 18.2 43.2L14 51l9.5-5.5A17.5 17.5 0 0 0 46.2 22.8" stroke="#111111" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M16 49L49 14" stroke="#111111" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M49 14L41.5 28L36 22.5Z" fill="#111111"/>
+          </svg>
+        </div>`;
+    }
+
+    // 4. Anthropic Claude — 精确对标参考图4（深炭灰圆角方形 + 极简浅灰白多射线星芒）
+    if (cat === 'claude') {
+      return `
+        <div class="ed-squircle sq-charcoal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="35" height="35" fill="none" stroke="#EBEBEB" stroke-width="4.2" stroke-linecap="round">
+            <line x1="32" y1="32" x2="25" y2="12"/>
+            <line x1="32" y1="32" x2="43" y2="14"/>
+            <line x1="32" y1="32" x2="52" y2="25"/>
+            <line x1="32" y1="32" x2="53" y2="38"/>
+            <line x1="32" y1="32" x2="44" y2="49"/>
+            <line x1="32" y1="32" x2="31" y2="53"/>
+            <line x1="32" y1="32" x2="18" y2="48"/>
+            <line x1="32" y1="32" x2="12" y2="36"/>
+            <line x1="32" y1="32" x2="14" y2="22"/>
+            <circle cx="32" cy="32" r="5.5" fill="#EBEBEB" stroke="none"/>
+          </svg>
+        </div>`;
+    }
+
+    // 5. AI 编程 IDE（Cursor / Kiro / Copilot）
+    if (cat === 'coding') {
+      if (slug.includes('cursor')) {
+        return `
+          <div class="ed-squircle sq-dark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+              <polygon points="32,9 53,21 53,43 32,55 11,43 11,21" fill="#2A2D35" stroke="#F8FAFC" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="32,9 53,21 32,33 11,21" fill="#F8FAFC"/>
+              <polygon points="32,33 53,21 53,43 32,55" fill="#94A3B8"/>
+            </svg>
+          </div>`;
+      }
+      if (slug.includes('kiro')) {
+        return `
+          <div class="ed-squircle sq-lavender" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+              <path d="M18 46V26a14 14 0 0 1 28 0v20l-6-4-8 5-8-5-6 4Z" fill="#7C3AED"/>
+              <circle cx="27" cy="27" r="2.8" fill="#FFFFFF"/>
+              <circle cx="37" cy="27" r="2.8" fill="#FFFFFF"/>
+            </svg>
+          </div>`;
+      }
+      return `
+        <div class="ed-squircle sq-light" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#111111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="13" y="20" width="38" height="24" rx="10"/>
+            <line x1="25" y1="29" x2="25" y2="35"/>
+            <line x1="39" y1="29" x2="39" y2="35"/>
+          </svg>
+        </div>`;
+    }
+
+    // 6. 效率与创意工具（逐一专属极简 App Icon）
+    if (slug.includes('canva')) {
+      return `
+        <div class="ed-squircle sq-canva" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <path d="M43 22.5A14.5 14.5 0 1 0 43 41.5" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('capcut')) {
+      return `
+        <div class="ed-squircle sq-light" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#111111" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 18L44 38a4 4 0 0 1-2.4 7.2H20a4 4 0 0 1-4-4V36"/>
+            <path d="M16 46L44 26a4 4 0 0 0-2.4-7.2H20a4 4 0 0 0-4 4V28"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('notion')) {
+      return `
+        <div class="ed-squircle sq-light" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <rect x="13" y="12" width="38" height="40" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="3.2"/>
+            <path d="M23 42V22h4.2l10.2 13.8V22H41v20h-4L26.6 28V42H23Z" fill="#111111"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('perplexity')) {
+      return `
+        <div class="ed-squircle sq-teal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round">
+            <rect x="17" y="17" width="30" height="30" rx="4"/>
+            <line x1="32" y1="11" x2="32" y2="53"/>
+            <line x1="17" y1="32" x2="47" y2="32"/>
+            <path d="M20 17l12 15 12-15"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('kling') || slug.includes('dreamina') || slug.includes('heygen')) {
+      const bgCls = slug.includes('kling') ? 'sq-dark' : slug.includes('heygen') ? 'sq-lavender' : 'sq-light';
+      const fill = slug.includes('kling') ? '#34D399' : slug.includes('heygen') ? '#6366F1' : '#111111';
+      return `
+        <div class="ed-squircle ${bgCls}" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+            <rect x="11" y="16" width="42" height="32" rx="8" stroke="${fill}" stroke-width="3.6"/>
+            <polygon points="27,25 41,32 27,39" fill="${fill}"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('office')) {
+      return `
+        <div class="ed-squircle sq-warm" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+            <path d="M16 42V21l20-8 12 4v30l-12 4-20-6 20 2V20l-12 4v18l-8 0Z" fill="#EA580C"/>
+          </svg>
+        </div>`;
+    }
+    if (slug.includes('duolingo')) {
+      return `
+        <div class="ed-squircle sq-duo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <circle cx="24" cy="31" r="8" fill="#FFFFFF"/>
+            <circle cx="40" cy="31" r="8" fill="#FFFFFF"/>
+            <circle cx="25" cy="31" r="3.8" fill="#1F2937"/>
+            <circle cx="39" cy="31" r="3.8" fill="#1F2937"/>
+            <polygon points="29,39 35,39 32,45" fill="#FBBF24"/>
+          </svg>
+        </div>`;
+    }
+    return `
+      <div class="ed-squircle sq-light" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="32" height="32" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round">
+          <rect x="14" y="14" width="14" height="14" rx="4"/>
+          <rect x="36" y="14" width="14" height="14" rx="4"/>
+          <rect x="14" y="36" width="14" height="14" rx="4"/>
+          <rect x="36" y="36" width="14" height="14" rx="4" fill="#111111"/>
+        </svg>
+      </div>`;
+  }
+
   function renderProductsGrid() {
     const grid = document.getElementById('marketItemGrid');
     const countEl = document.getElementById('marketResultCount');
@@ -1139,7 +1337,7 @@
     updateFilterBadgeCount();
 
     if (countEl) {
-      countEl.textContent = `共 ${list.length} 款全品类核验配置`;
+      countEl.textContent = `${list.length}款`;
     }
 
     if (list.length === 0) {
@@ -1159,28 +1357,29 @@
       const price = formatPriceParts(p.price);
       const isInquiry = p.fulfillMode === 'inquiry' || p.price <= 0;
       const cover = getCoverVisualMeta(p);
-      const cleanMeta = `${p.stageTopLeft} · ${p.warrantyBadge}`;
+      const rowSub = `${p.stageTopLeft} · ${p.plainDesc || p.subtitle || ''}`;
       return `
-        <button type="button" class="buff-card buff-card-clean" data-product-id="${escapeHtml(p.id)}">
-          <div class="card-stage card-stage-3d ${cover.theme}" aria-label="${escapeHtml(p.brandLabel)} ${escapeHtml(p.sceneMeta.label)} 封面">
-            <div class="stage-brand-tile cover-photo-wrap ${p.isBlankNoMember ? 'is-blank' : ''}">
-              <img class="cover-art-img" src="./covers/${escapeHtml(cover.img)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" />
-            </div>
+        <button type="button" class="buff-card ed-media-row" data-product-id="${escapeHtml(p.id)}">
+          <div class="stage-brand-tile ed-thumb-wrap ${p.isBlankNoMember ? 'is-blank' : ''}">
+            ${renderBrandSquircleIcon(p)}
             <span class="stage-scene-badge sr-only-badge ${p.sceneMeta.cls}" aria-hidden="true"></span>
-            <span class="cover-corner-plaque cover-plaque-bevel">${escapeHtml(cover.plaque)}</span>
           </div>
-          <div class="card-body card-body-clean">
-            <div class="card-title card-title-clean">${escapeHtml(p.title)}</div>
-            <div class="card-footer card-footer-clean">
-              ${isInquiry ? `
-                <div class="price-wrap" style="font-size:14px;">按需另询</div>
-              ` : `
-                <div class="price-wrap">
-                  <span class="price-symbol">¥</span><span class="price-int">${price.intPart}</span><span class="price-dec">.${price.decPart}${p.hasMultiPrices ? '起' : ''}</span>
-                </div>
-              `}
-              <span class="card-meta-muted">${escapeHtml(cleanMeta)}</span>
+          <div class="ed-row-mid">
+            <div class="ed-row-title-line">
+              <span class="card-title ed-row-title">${escapeHtml(p.title)}</span>
+              <span class="ed-hairline-pill">${escapeHtml(p.warrantyBadge)}</span>
             </div>
+            <div class="ed-row-sub">${escapeHtml(rowSub)}</div>
+          </div>
+          <div class="ed-row-right">
+            ${isInquiry ? `
+              <div class="ed-row-price is-inquiry">另询</div>
+            ` : `
+              <div class="ed-row-price">
+                <span class="ed-price-yen">¥</span><span class="ed-price-num">${price.intPart}</span><span class="ed-price-dec">${price.decPart === '00' ? '' : `.${price.decPart}`}${p.hasMultiPrices ? '起' : ''}</span>
+              </div>
+            `}
+            <span class="ed-row-stock">${escapeHtml(p.stockInfo.label)}</span>
           </div>
         </button>
       `;
@@ -2751,19 +2950,40 @@
     const headerUserBtn = document.getElementById('headerUserBtn');
     if (headerUserBtn) headerUserBtn.addEventListener('click', () => switchTab('profile'));
 
-    const swBtn = document.getElementById('platformSwitcherBtn');
-    const dd = document.getElementById('platformDropdown');
-    swBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = dd.classList.contains('hidden');
-      dd.classList.toggle('hidden', !willOpen);
-      swBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-    document.addEventListener('click', (e) => {
-      if (!dd.classList.contains('hidden') && !dd.contains(e.target) && !swBtn.contains(e.target)) {
-        dd.classList.add('hidden');
-        swBtn.setAttribute('aria-expanded', 'false');
+    const edCatStrip = document.getElementById('edCatStrip');
+    if (edCatStrip) {
+      edCatStrip.querySelectorAll('.ed-cat-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetCat = tab.dataset.edCat || 'all';
+          state.filters.delivery = 'all';
+          state.filters.feature = '';
+          selectCategory(targetCat);
+        });
+      });
+    } else {
+      const swBtn = document.getElementById('platformSwitcherBtn');
+      const dd = document.getElementById('platformDropdown');
+      if (swBtn && dd) {
+        swBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = dd.classList.contains('hidden');
+          dd.classList.toggle('hidden', !willOpen);
+          swBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', (e) => {
+          if (!dd.classList.contains('hidden') && !dd.contains(e.target) && !swBtn.contains(e.target)) {
+            dd.classList.add('hidden');
+            swBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
       }
+    }
+
+    document.querySelectorAll('[data-poster-slug]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const slug = card.dataset.posterSlug;
+        if (slug) openProductDetail(slug);
+      });
     });
 
     const searchInput = document.getElementById('globalSearchInput');
