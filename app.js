@@ -3123,15 +3123,11 @@
   function openOrderLookupModal() {
     const titleEl = document.getElementById('genericSheetTitle');
     const bodyEl = document.getElementById('genericSheetBody');
-    titleEl.textContent = '订单号 + 联系方式查单';
+    titleEl.textContent = '联系方式查单';
     bodyEl.innerHTML = `
       <form id="orderLookupForm">
         <div class="detail-block">
-          换设备或清理缓存后，输入下单时的<strong>订单号</strong>与预留的<strong>联系微信/邮箱</strong>即可找回并同步到本机订单页。
-        </div>
-        <div class="form-field">
-          <label>订单号（必填）</label>
-          <input type="text" class="form-input" name="orderNo" placeholder="例如：AB-20270101-XXXXXX" required />
+          换设备或清理缓存后，输入下单时预留的<strong>联系微信/邮箱</strong>即可找回并同步到本机订单页。
         </div>
         <div class="form-field">
           <label>下单预留联系方式（必填）</label>
@@ -3147,13 +3143,15 @@
       e.preventDefault();
       setInlineError(form, '');
       const fd = new FormData(form);
+      const contact = String(fd.get('contact') || '').trim();
+      if (!contact) {
+        setInlineError(form, '请输入下单预留的联系微信或邮箱');
+        return;
+      }
       try {
         await apiFetch('/api/orders/lookup', {
           method: 'POST',
-          body: {
-            orderNo: String(fd.get('orderNo') || '').trim(),
-            contact: String(fd.get('contact') || '').trim()
-          }
+          body: { contact }
         });
         closeAllSheets();
         showToast('查单成功，已同步到本机订单页');
@@ -3178,10 +3176,9 @@
 
     const guestHintHtml = !state.user ? `
       <div class="guest-sync-bar" style="grid-column:1 / -1;margin:0;">
-        <span>游客免登订单已保存在本机 · 登录账号可跨设备永久同步</span>
+        <span>游客免登订单已保存在本机 · 凭联系方式随时找回</span>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-sm btn-sm-outline" style="min-height:28px;padding:2px 9px;font-size:11.5px;" id="guestLookupInlineBtn">凭单号查单</button>
-          <button type="button" class="btn-sm btn-sm-primary" style="min-height:28px;padding:2px 9px;font-size:11.5px;" id="guestLoginInlineBtn">登录同步</button>
+          <button type="button" class="btn-sm btn-sm-outline" style="min-height:28px;padding:2px 9px;font-size:11.5px;" id="guestLookupInlineBtn">查单</button>
         </div>
       </div>
     ` : '';
@@ -3196,10 +3193,10 @@
         ${guestHintHtml}
         <div class="empty-state">
           <div class="es-icon">📦</div>
-          <div>${!state.user ? '本机暂无游客订单，可直接免登下单或凭订单号找回' : '该状态下暂无订单'}</div>
+          <div>${!state.user ? '本机暂无游客订单，可直接免登下单或凭联系方式找回' : '该状态下暂无订单'}</div>
           <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
             <button type="button" class="btn-sm btn-sm-primary" id="goMarketFromOrdersBtn">去市场选购</button>
-            <button type="button" class="btn-sm btn-sm-outline" id="emptyLookupOrderBtn">凭订单号查单</button>
+            <button type="button" class="btn-sm btn-sm-outline" id="emptyLookupOrderBtn">凭联系方式查单</button>
           </div>
         </div>
       `;
@@ -4022,7 +4019,7 @@
       });
     });
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
-    document.getElementById('openLookupOrderBtn').addEventListener('click', () => showToast('演示预览模式：已禁用真实查单'));
+    document.getElementById('openLookupOrderBtn').addEventListener('click', openOrderLookupModal);
 
     document.getElementById('sheetBackdrop').addEventListener('click', () => closeAllSheets());
     document.querySelectorAll('[data-close-sheet="true"]').forEach((btn) => {

@@ -1658,7 +1658,7 @@ a {
   background: #FFFFFF;
   border-top: 1px solid #E2E8F0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   z-index: 40;
   box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
 }
@@ -3871,8 +3871,8 @@ body.theme-editorial-light .buff-tabbar {
   right: auto;
   bottom: max(12px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  width: calc(100% - 28px);
-  max-width: 440px;
+  width: calc(100% - 40px);
+  max-width: 360px;
   height: 60px;
   padding: 5px 7px;
   border-radius: 999px;
