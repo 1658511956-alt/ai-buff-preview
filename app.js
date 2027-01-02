@@ -2837,11 +2837,11 @@
           <div class="pay1688-panel-body">
             <div class="pay1688-qr-frame">
               <img src="${escapeHtml(wxDisplayQrImg)}" onerror="this.onerror=null;this.src='${WECHAT_QR_IMG_LOCAL}';" alt="微信收款码" class="qr-zoom-img" data-qr-preview-src="${escapeHtml(wxDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(isFixedWxQr ? `微信扫码付 ¥${amountStr}（已定额免手输）` : `微信扫码付 ¥${amountStr}`)}" />
-              <div class="pay1688-qr-cap">${isFixedWxQr ? `已固定金额 ¥${amountStr}（免手输）· 一起吃青蛙（**舟）` : (isWeChatBrowser ? '长按二维码识别付款 · 一起吃青蛙（**舟）' : '微信扫一扫付款 · 一起吃青蛙（**舟）')}</div>
-              <button type="button" class="qr-zoom-hint" data-qr-preview-src="${escapeHtml(wxDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(isFixedWxQr ? `微信扫码付 ¥${amountStr}（已定额免手输）` : `微信扫码付 ¥${amountStr}`)}">🔍 点图弹窗放大 · 长按识别更灵敏</button>
+              <div class="pay1688-qr-cap">${isFixedWxQr ? `已固定金额 ¥${amountStr}（免手输）· 一起吃青蛙（**舟）` : '长按保存图片 → 微信「扫一扫」选相册付款'}</div>
+              <button type="button" class="qr-zoom-hint" data-qr-preview-src="${escapeHtml(wxDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(isFixedWxQr ? `微信扫码付 ¥${amountStr}（已定额免手输）` : `微信扫码付 ¥${amountStr}`)}">🔍 点图放大 / 长按保存到相册</button>
             </div>
             <div class="pay1688-steps">
-              <div><strong>①</strong> ${isFixedWxQr ? `${isWeChatBrowser ? '长按识别上方二维码' : '截屏/保存上方二维码用微信「扫一扫」'}，已固定金额 <strong>¥${amountStr}</strong>（无需手输）` : `${isWeChatBrowser ? '长按识别上方微信收款码直接付款' : '截屏/保存上方收款码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）`}</div>
+              <div><strong>①</strong> ${isFixedWxQr ? '长按上方二维码选<strong>「保存到相册」</strong>（或截屏）→ 打开微信「扫一扫」选相册，已固定金额 <strong>¥' + amountStr + '</strong>（免手输）' : '长按上方二维码选<strong>「保存到相册」</strong>（或截屏）→ 打开微信「扫一扫」选相册付款（金额 <strong>¥' + amountStr + '</strong>）'}</div>
               <div><strong>②</strong> 付款备注请填订单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
               <div><strong>③</strong> 确认收到款项后，本页自动同步发放卡密</div>
             </div>
