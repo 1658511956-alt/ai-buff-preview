@@ -22,33 +22,568 @@
     coding: '💻'
   };
 
-  var QUIZ_USES = [
-    { id: 'chat', icon: '💬', label: '日常聊天/写文案', sub: '问答、润色、总结资料' },
-    { id: 'coding', icon: '💻', label: '写代码/跑项目', sub: '需要 Codex / 反重力 / 强编程' },
-    { id: 'heavy', icon: '🚀', label: '重度工作/额度拉满', sub: '每天高强度跑任务不限量' },
-    { id: 'media', icon: '🎬', label: '剪辑/做图/视频', sub: '设计出图、剪辑、视频生成' }
+  /* ==================== 人性化选品小助手（零术语 · 场景对话 · 实时商品直连） ==================== */
+  var HUMAN_QUIZ_SCENES = [
+    {
+      id: 'chat',
+      icon: '💬',
+      label: '日常聊天 · 写文案 / 查资料',
+      sub: '写周报、润色文章、学生论文翻译、日常问答'
+    },
+    {
+      id: 'coding',
+      icon: '💻',
+      label: '写代码 · 改 Bug / 做开发',
+      sub: '写脚本、接编程助手、前后端与日常开发提效'
+    },
+    {
+      id: 'wool',
+      icon: '🎁',
+      label: '福利活动价 · 长期省钱',
+      sub: '花一百出头用半年~18个月，性价比拉满（无质保）'
+    },
+    {
+      id: 'media',
+      icon: '🎬',
+      label: '剪视频 · 做图 / 效率办公',
+      sub: '国际剪映、可画设计、AI 生图视频、Notion / Office'
+    },
+    {
+      id: 'heavy',
+      icon: '🚀',
+      label: '重度高频 · 专业大额度',
+      sub: '深度研究、长项目开发，不想动不动被限额'
+    },
+    {
+      id: 'newbie',
+      icon: '🌱',
+      label: '纯新手 · 先花小钱试试水',
+      sub: '没用过 AI，先花几十块钱感受一下好不好用'
+    }
   ];
 
+  var HUMAN_QUIZ_FOLLOWUPS = {
+    chat: {
+      question: '明白啦！平时用来写文案、查资料，你更看重哪种省心方式？',
+      options: [
+        { id: 'stable', icon: '🛡️', label: '100~150 元 · 省心稳用一整月', sub: '大多数人首选！到手直接登，30 天掉线或封号都包赔' },
+        { id: 'own', icon: '🔐', label: '想充到我自己常用号里', sub: '保留自己原来的聊天记录，不想来回换号' },
+        { id: 'budget', icon: '🪙', label: '100 元以内 · 门槛低先用起来', sub: '¥55~¥99 就能用上，花小钱先体验主力功能' }
+      ]
+    },
+    coding: {
+      question: '写代码最怕不好用或额度不够，你平时开发更偏哪一种？',
+      options: [
+        { id: 'main', icon: '⚡', label: '120~150 元 · 性价比写码主力', sub: '支持编程插件、整月稳用，或者直接冲活动大额积分' },
+        { id: 'ide', icon: '🧩', label: '常用编程 IDE 或带反重力环境', sub: 'Cursor / Kiro / Copilot / Gemini 反重力按需挑' },
+        { id: 'own', icon: '🔐', label: '直接充在自己号里长期写项目', sub: '保留自己的账号和历史对话，适合主力开发者' },
+        { id: 'pro', icon: '🔥', label: '重度开发 · 要超大额度不卡手', sub: 'ChatGPT Pro / Claude Max / Ultra，大项目专用' }
+      ]
+    },
+    wool: {
+      question: '福利活动价主打低价长周期（注意：活动特惠均无质保），你想捡哪一类？',
+      options: [
+        { id: 'long', icon: '✨', label: 'AI 聊天长周期（能用 6~18 个月）', sub: '¥110~¥140 一次买断大半年，折合每月十几块' },
+        { id: 'codex', icon: '💻', label: '写代码大额积分神车（$100 额度）', sub: '¥120 给自己号直充 2500 积分，开发超划算' },
+        { id: 'all', icon: '📦', label: '把所有福利活动价一起排给我看', sub: '聊天、写代码、Notion AI 全都列出来挑' }
+      ]
+    },
+    media: {
+      question: '做内容或办公，你最常用的是哪一类软件？',
+      options: [
+        { id: 'video', icon: '🎬', label: '剪视频 / AI 生成视频与图片', sub: '国际剪映 CapCut、可灵、即梦、HeyGen' },
+        { id: 'design', icon: '🎨', label: '做海报 / 设计 / 创意生图', sub: 'Canva 可画年费、Muse AI 创意工具' },
+        { id: 'office', icon: '📝', label: '记笔记 / 办公套件 / 学外语', sub: 'Notion AI、Office 365 全年、多邻国 Super' }
+      ]
+    },
+    heavy: {
+      question: '重度高配看重额度和稳定性（满 ¥500 均走专属客服 1 对 1 对接），你更习惯哪家？',
+      options: [
+        { id: 'gpt', icon: '⚡', label: 'ChatGPT 旗舰 Pro（$100 / $200 / $500）', sub: '深度思考与写码最强，按项目强度挑档位' },
+        { id: 'gc', icon: '💎', label: 'Gemini Ultra / Claude Max 高配', sub: '超长上下文、长文分析与前端写码利器' },
+        { id: 'compare', icon: '🤝', label: '我不挑品牌，按预算从低到高排给我', sub: '从几百块进阶到千元顶配，一次对比清楚' }
+      ]
+    },
+    newbie: {
+      question: '第一次接触 AI，完全不用花冤枉钱！你打算先拿多少预算试水？',
+      options: [
+        { id: 'tiny', icon: '🪙', label: '35~60 元 · 最低门槛先尝鲜', sub: '花一顿饭钱先用上，觉得好用下个月再换稳保档' },
+        { id: 'steady', icon: '👍', label: '90~120 元 · 一步到位省心入门', sub: '不想折腾，直接买 3 个月或 30 天双保，上手最轻松' },
+        { id: 'long', icon: '🎁', label: '110~140 元 · 买一次用大半年', sub: '福利活动价长周期，适合想少续费的朋友（无质保）' }
+      ]
+    }
+  };
+
+  var HUMAN_QUIZ_PLANS = {
+    'instant': {
+      summary: '帮你直接挑了全站卖得最稳、口碑最好的 3 个档位！完全不懂怎么选的话，直接闭眼冲第一个「30天双保成品号」最省心。',
+      picks: [
+        {
+          slug: 'gpt-plus-30d',
+          tag: '🏆 闭眼稳选 · 最多人买',
+          why: '日常聊天、写文案、写代码全都能打，现成号到手直接登，30 天内掉会员或封号都包赔，几乎零踩坑。',
+          caution: '发货给你现成独立账号直接登录使用；不支持多人共享或违规高频并发。'
+        },
+        {
+          slug: 'gpt-plus-topup',
+          altLabel: '🔐 想充到自己号里选这个',
+          why: '直接把会员充到你自己的 ChatGPT 账号上，原来的对话和工作记录全部保留。',
+          caution: '下单后需要配合完成本人号代充，适合已经习惯用自己老号的朋友。'
+        },
+        {
+          slug: 'gemini-pro-web',
+          altLabel: '💰 预算想控制在百元内选这个',
+          why: '不到一百块能用整整 3 个月，折合每天只要一块钱，平时查资料、看长文超划算。',
+          caution: '网页版成品号，仅保首次登录成功；如果你需要 30 天全程质保，还是选上面第一款更安心。'
+        }
+      ]
+    },
+    'chat:stable': {
+      summary: '日常写文案、查资料又要省心不折腾，首选「ChatGPT Plus 30天双保」最稳；想留自己历史记录看第二款。',
+      picks: [
+        {
+          slug: 'gpt-plus-30d',
+          tag: '🏆 最稳首选',
+          why: '综合能力最均衡，写文章、总结资料、偶尔写段脚本都能搞定，而且带 30 天掉线+封号双保。',
+          caution: '给你现成独享账号直接登，不用绑定海外银行卡；请勿多人共用同一账号。'
+        },
+        {
+          slug: 'gpt-plus-topup',
+          altLabel: '🔐 想充自己常用号选这个',
+          why: '贵 20 块但能充在你自己的账号上，历史记录和自定义指令都不会丢。',
+          caution: '本人号代充，具体到账与质保边界以商品页说明为准。'
+        },
+        {
+          slug: 'gemini-pro-topup',
+          altLabel: '✨ 平时更常用谷歌生态选这个',
+          why: '直接充到你的谷歌账号里，结合谷歌搜索与超长文档阅读非常好用。',
+          caution: '保 30 天会员失效（官方封号不保），不含反重力，下单前留意谷歌账号协议地区。'
+        }
+      ]
+    },
+    'chat:own': {
+      summary: '想把会员充在自己常用号里、不丢聊天记录，下面三款分别对应 ChatGPT、Gemini 和 Claude 的本人号直充。',
+      picks: [
+        {
+          slug: 'gpt-plus-topup',
+          tag: '🏆 自己号首选',
+          why: '直接充到你自己的 ChatGPT 账号，所有历史对话、GPTs 收藏原封不动保留。',
+          caution: '请确认你自己的账号能正常登录使用，代充方式和质保以商品详情页为准。'
+        },
+        {
+          slug: 'gemini-pro-topup',
+          altLabel: '✨ 习惯用谷歌账号选这个',
+          why: '充到自己谷歌号里，看 PDF 长报告、写总结、和谷歌全家桶配合非常顺手。',
+          caution: '保 30 天会员失效，不含反重力担保，下单前需核对账号协议归属地。'
+        },
+        {
+          slug: 'claude-pro-topup',
+          altLabel: '✍️ 追求极致中文文笔选这个',
+          why: '公认中文写作和深度思考最像真人的模型，适合高频写长文、做精修的朋友。',
+          caution: '本人号月充，请按详情页说明确认账号状态与质保范围。'
+        }
+      ]
+    },
+    'chat:budget': {
+      summary: '百元以内想先用起来，首选「Gemini 3个月成品」每天只要约 1 块钱；如果非 ChatGPT 不可，看下面 ¥55 体验号。',
+      picks: [
+        {
+          slug: 'gemini-pro-web',
+          tag: '🏆 百元内最值',
+          why: '¥94 直接用 3 个月，折合一个月才 31 块，日常提问、翻译、看长文档完全够用。',
+          caution: '这款仅保首次登录成功，主打低价长用；如果需要全程 30 天质保建议加到 ¥120 买 GPT 双保。'
+        },
+        {
+          slug: 'gpt-plus-trial',
+          altLabel: '🪙 想花最少钱先试 ChatGPT',
+          why: '¥55 就能上手体验正版 ChatGPT Plus 完整能力，试完顺手再换整月稳保也不迟。',
+          caution: '短期体验成品号，仅保首登，不适合存放重要长期聊天记录。'
+        },
+        {
+          slug: 'grok-plus-30d',
+          altLabel: '⚡ 爱追全网实时热点选这个',
+          why: '独享月卡不到百元，擅长抓最新实时资讯和开放式问答，风格很直爽。',
+          caution: '成品号独享使用，下单前在详情页确认质保与登录说明。'
+        }
+      ]
+    },
+    'coding:main': {
+      summary: '写代码追求稳和性价比，首选「ChatGPT Plus 30天双保」；如果你已经有号且只缺编程积分，第二款 $100 活动额度超香！',
+      picks: [
+        {
+          slug: 'gpt-plus-30d',
+          tag: '🏆 写码主力首选',
+          why: '支持写代码插件（Codex），写脚本、改 Bug、日常对话一举两得，还带 30 天双保很省心。',
+          caution: '现成独享成品号，到手直接登就能开干；切勿多人共享账号。'
+        },
+        {
+          slug: 'codex-edu-100-wool',
+          altLabel: '🎁 已有号想白捡大额积分选这个',
+          why: '¥120 给自己号直充官方 $100（2500 积分）活动额度，写代码性价比极高。',
+          caution: '注意：属于福利活动价，无质保（不包后续官方活动回收或政策变动），介意请选常规档。'
+        },
+        {
+          slug: 'codex-credits-250',
+          altLabel: '🔋 常规官方点数充值选这个',
+          why: '常规官方额度点数充值，适合按需补充 Codex 写代码额度的开发者。',
+          caution: '保到账直充，适合已经在使用 Codex 的老手按需补仓。'
+        }
+      ]
+    },
+    'coding:ide': {
+      summary: '如果你习惯直接在编程编辑器里让 AI 自动改代码，这几款专门针对 IDE / 反重力环境，按顺手的工具直接挑。',
+      picks: [
+        {
+          slug: 'gemini-pro-antigravity',
+          tag: '🏆 带反重力环境首选',
+          why: '成品号自带反重力资格，配合 Gemini 写前后端代码与长上下文非常爽。',
+          caution: '带反重力成品号对网络环境有一定要求，详情页有完整使用注意事项，买前记得看一眼。'
+        },
+        {
+          slug: 'cursor-pro',
+          altLabel: '🧩 习惯用 Cursor 写项目选这个',
+          why: '目前最火的 AI 编程编辑器配套账号，门槛只要几十块，接手现有代码库特别快。',
+          caution: '点进去查看具体交付方式与质保说明后再拍。'
+        },
+        {
+          slug: 'kiro-pro',
+          altLabel: '⚡ 想试试新锐 AI IDE 选这个',
+          why: '¥65 就能上手 Kiro Pro 编程成品号，适合想低成本体验规范化 AI 写项目的开发者。',
+          caution: '成品号直登，具体质保边界以详情页为准。'
+        }
+      ]
+    },
+    'coding:own': {
+      summary: '习惯用自己老号长期写项目、保留完整上下文，下面这三款都是直接充到你本人账号的方案。',
+      picks: [
+        {
+          slug: 'gpt-plus-topup',
+          tag: '🏆 自己号写码首选',
+          why: '充到自己 ChatGPT 账号，支持 Codex 编程插件，项目对话和习惯全部留着。',
+          caution: '本人号月充，请确认账号状态正常并查看详情页的质保档说明。'
+        },
+        {
+          slug: 'claude-pro-topup',
+          altLabel: '💎 写前端/复杂架构强烈看这个',
+          why: 'Claude 写代码逻辑和代码整洁度口碑极佳，充到自己号里长期用非常舒服。',
+          caution: '本人号代充，详情页写明了账号要求与售后边界。'
+        },
+        {
+          slug: 'codex-edu-100-wool',
+          altLabel: '🎁 只要大额编程积分选这个',
+          why: '免提供密码直充 $100（2500积分）官方活动额度到自己号，性价比非常突出。',
+          caution: '注意：福利活动价无质保，介意官方活动政策变动的话请选常规档。'
+        }
+      ]
+    },
+    'coding:pro': {
+      summary: '重度写代码、每天高强度跑任务，直接上高阶大额度档才不卡手！提醒：满 ¥500 全部由专属客服 1 对 1 对接确认，更稳妥。',
+      picks: [
+        {
+          slug: 'gpt-pro-100',
+          tag: '🏆 重度开发首选',
+          why: 'ChatGPT Pro $100 档，写代码和深度推理额度比普通 Plus 高出一大截，重度干活刚刚好。',
+          caution: '满 ¥500 走专属客服 1 对 1 对接确认库存与细节，无需直接扫码，更放心。'
+        },
+        {
+          slug: 'gemini-ultra-5x',
+          altLabel: '✨ 需要高配反重力+超大上下文',
+          why: 'Gemini Ultra 5x 本人号稳保版，30 天稳保，兼顾反重力与超长代码库分析。',
+          caution: '满 ¥500 走专属客服 1 对 1 确认后再办理。'
+        },
+        {
+          slug: 'claude-max-5x',
+          altLabel: '🔥 重度 Claude Code 玩家选这个',
+          why: '5 倍大额度 Claude Max，长对话连续改大项目不容易撞额度墙。',
+          caution: '满 ¥500 由专属客服 1 对 1 对接确认。'
+        }
+      ]
+    },
+    'wool:long': {
+      summary: '挑好了两款最火的长周期福利号！提前跟你讲清楚：福利活动价因为价格压得很低，【全部无质保】，接受这个前提再入手最值。',
+      picks: [
+        {
+          slug: 'gemini-pro-18m-wool',
+          tag: '🏆 性价比之王',
+          why: '¥110 买 6-18 个月官方活动长周期号，用满半年就回本好几倍，日常问 AI、查资料超爽。',
+          caution: '⚠️ 福利活动价【无质保】，售出不退不补，默认不含反重力；介意的话请选常规保 30 天档。'
+        },
+        {
+          slug: 'gemini-plus-12m-wool',
+          altLabel: '✨ 6-12个月福利版备选',
+          why: '¥140 拿 6-12 个月官方活动福利成品号，适合想长期用 Gemini 少折腾续费的朋友。',
+          caution: '⚠️ 福利活动价【无质保】，售出不退不补，官方活动条款可能变动，下单前确认接受。'
+        },
+        {
+          slug: 'gpt-plus-30d',
+          altLabel: '🛡️ 如果想要有质保的稳妥档',
+          why: '担心活动号没质保的话，花 ¥120 买常规 30 天双保 ChatGPT Plus，掉线封号都包赔。',
+          caution: '30 天双保成品号，适合追求 100% 省心的朋友。'
+        }
+      ]
+    },
+    'wool:codex': {
+      summary: '写代码想薅官方大羊毛，首选这辆 $100 活动积分神车！同样提前说清楚：福利活动价【无质保】，介意请选常规档。',
+      picks: [
+        {
+          slug: 'codex-edu-100-wool',
+          tag: '🏆 编程羊毛神车',
+          why: '¥120 给自己号直充官网 $100（2500积分）官方活动额度，免账密，写代码性价比炸裂。',
+          caution: '⚠️ 福利活动价【无质保】，不包官方后续回收或政策变动，下单即默认接受。'
+        },
+        {
+          slug: 'codex-credits-250',
+          altLabel: '🔋 常规官方点数充值备选',
+          why: '常规官方额度点数充值，价格只多 ¥30，稳妥保到账。',
+          caution: '直充到本人号，具体边界看详情页说明。'
+        },
+        {
+          slug: 'gpt-plus-30d',
+          altLabel: '🛡️ 想顺带日常聊天+30天双保',
+          why: '同样 ¥120，直接拿 ChatGPT Plus 30 天双保成品号，聊天写码两不误还带质保。',
+          caution: '现成独享成品号，30 天掉线封号双保。'
+        }
+      ]
+    },
+    'wool:all': {
+      summary: '这是全站 4 款福利活动价里目前最值得看的三款！提醒一句：福利活动价统一【无质保】，主打低价搏高性价比。',
+      picks: [
+        {
+          slug: 'gemini-pro-18m-wool',
+          tag: '🏆 长周期聊天首选',
+          why: '¥110 拿 6-18 个月长周期 Gemini Pro，平时查资料写总结几乎等于白嫖。',
+          caution: '⚠️ 福利活动价【无质保】，售出不退不补，不含反重力。'
+        },
+        {
+          slug: 'codex-edu-100-wool',
+          altLabel: '💻 程序员首选 $100 活动积分',
+          why: '¥120 直充自己号 2500 积分官方活动额度，写代码非常顶。',
+          caution: '⚠️ 福利活动价【无质保】，不包官方后续政策调整或回收。'
+        },
+        {
+          slug: 'notion-ai-3m-wool',
+          altLabel: '📝 记笔记/写文档必看 ¥55',
+          why: '¥55 解锁 3 个月 Notion 商业版 + 内置 AI，做知识库和笔记整理超顺手。',
+          caution: '⚠️ 福利活动价【无质保】，激活链接一经发出不支持退换。'
+        }
+      ]
+    },
+    'media:video': {
+      summary: '剪视频和 AI 生成视频/图片，按你平时最常用的工具选就行，几十到一百块就能开正版会员！',
+      picks: [
+        {
+          slug: 'capcut-pro',
+          tag: '🏆 剪辑最常用',
+          why: '国际版剪映 CapCut 个人 Pro 1 个月，特效、AI 字幕、抠像素材全解锁，做短视频效率翻倍。',
+          caution: '成品号交付，点进去看清登录设备与质保说明。'
+        },
+        {
+          slug: 'kling-standard',
+          altLabel: '🎥 想直接 AI 生成视频选这个',
+          why: '可灵国际版 Standard 1 个月成品，图生视频、文生视频画质和动态都非常稳。',
+          caution: '独立成品号使用，具体额度与质保以商品详情页为准。'
+        },
+        {
+          slug: 'jimeng-trial',
+          altLabel: '✨ 做 AI 海报/生图短视频看这个',
+          why: '¥66 就能上手即梦 Dreamina 国际版体验号，出图出视频审美很在线。',
+          caution: '体验成品号，买前在详情页看清质保边界。'
+        }
+      ]
+    },
+    'media:design': {
+      summary: '做海报、PPT 排版和创意设计，直接看下面两款高性价比会员，省掉自己找素材的大把时间。',
+      picks: [
+        {
+          slug: 'canva-pro',
+          tag: '🏆 做图/PPT 全年首选',
+          why: 'Canva 可画 Pro 团队年费代开通，整整用一年！海量模板、一键抠图、做小红书/PPT 超级快。',
+          caution: '支持充到自己常用账号，买前在详情页确认开通流程与质保说明。'
+        },
+        {
+          slug: 'muse-ai',
+          altLabel: '🎨 想要 AI 创意大模型出图选这个',
+          why: '¥70 拿 Muse AI 创意大模型额度号，适合做创意视觉探索和灵感草图。',
+          caution: '成品号交付，具体额度与售后边界以详情页为准。'
+        },
+        {
+          slug: 'jimeng-trial',
+          altLabel: '✨ 想低门槛 AI 生图看这个',
+          why: '¥66 即可体验即梦国际版生图与视频能力，新手上手很快。',
+          caution: '体验成品号，详情页看清质保条款。'
+        }
+      ]
+    },
+    'media:office': {
+      summary: '写笔记、做办公文档或学外语，这三款都是花小钱用很久的高性价比效率神器。',
+      picks: [
+        {
+          slug: 'office-365-12m',
+          tag: '🏆 办公全年最划算',
+          why: '¥68 直接用 12 个月 Office 365 Plus，Word / Excel / PPT 全套正版办公，折合一个月不到 6 块。',
+          caution: '办公成品号交付，具体网盘空间与使用注意看详情页说明。'
+        },
+        {
+          slug: 'notion-ai-3m-wool',
+          altLabel: '🎁 记笔记+AI 整理选 ¥55 活动价',
+          why: '¥55 激活 3 个月 Notion 商业版（含内置 AI），总结笔记、管待办非常好用。',
+          caution: '⚠️ 福利活动价【无质保】，激活链接发出不退换；如需常规服务可选下方 Notion 常规版。'
+        },
+        {
+          slug: 'duolingo-super',
+          altLabel: '🦉 每天学外语打卡选这个',
+          why: '多邻国 Super 个人月卡，无限红心、无广告、错题强化，坚持学英语/日语很轻松。',
+          caution: '详情页看清开通方式与售后说明。'
+        }
+      ]
+    },
+    'heavy:gpt': {
+      summary: 'ChatGPT Pro 系列是全站额度最顶的旗舰档，满 ¥500 全部走专属客服 1 对 1 确认对接，稳妥放心！',
+      picks: [
+        {
+          slug: 'gpt-pro-100',
+          tag: '🏆 旗舰入门最均衡',
+          why: '$100 档 Pro 已经能满足 90% 的重度办公与写代码需求，深度推理不轻易撞上限。',
+          caution: '满 ¥500 不走自助扫码，点进去直接联系专属客服 1 对 1 核对库存和细节。'
+        },
+        {
+          slug: 'gpt-pro-200',
+          altLabel: '🔥 全天候重度拉满选 $200 档',
+          why: '官网标准 $200 Pro 档位，适合每天高强度深度研究、连续跑复杂任务的专业用户。',
+          caution: '满 ¥500 由专属客服 1 对 1 对接确认。'
+        },
+        {
+          slug: 'gpt-pro-500',
+          altLabel: '👑 团队/极限重度看 $500 顶配',
+          why: '本人号代充最高配档位，把算力和额度直接拉到天花板。',
+          caution: '满 ¥500 专属客服 1 对 1 人工确认后办理。'
+        }
+      ]
+    },
+    'heavy:gc': {
+      summary: '偏爱超长上下文、深度写长文或前端/全栈开发的话，Gemini Ultra 和 Claude Max 是公认天花板，满 ¥500 走专属客服 1 对 1 对接。',
+      picks: [
+        {
+          slug: 'gemini-ultra-5x',
+          tag: '🏆 稳保高配首选',
+          why: 'Gemini Ultra 5x 本人号 30 天稳保版，既能充自己号又有 30 天保障，兼顾反重力与大额度。',
+          caution: '满 ¥500 走专属客服 1 对 1 确认账号归属地和交付细节。'
+        },
+        {
+          slug: 'claude-max-5x',
+          altLabel: '💻 重度写代码/长文选 Claude Max 5x',
+          why: '5 倍大额度 Claude，长文润色和大型代码库重构口碑极高。',
+          caution: '满 ¥500 由专属客服 1 对 1 确认办理。'
+        },
+        {
+          slug: 'gemini-ultra-20x',
+          altLabel: '🚀 预算充裕直接冲 Ultra 20x',
+          why: '20 倍超大额度本人号代充，适合重度视频生成、海量长文档分析用户。',
+          caution: '满 ¥500 由专属客服 1 对 1 对接确认。'
+        }
+      ]
+    },
+    'heavy:compare': {
+      summary: '帮你按预算从低到高排好了三个最值的高配阶梯：从 ¥260 进阶到 ¥750 旗舰稳保，一眼看清怎么加钱最值！',
+      picks: [
+        {
+          slug: 'claude-pro-topup',
+          tag: '💡 轻高配 · ¥260 起步',
+          why: '比普通 ChatGPT Plus 强在长文写作与代码整洁度，本人号代充，预算最友好。',
+          caution: '低于 ¥500 可直接自助下单，下单前在详情页确认账号要求。'
+        },
+        {
+          slug: 'gpt-pro-100',
+          altLabel: '🏆 中高配 · 综合最强 $100 档',
+          why: '预算到七百左右，ChatGPT Pro $100 档的深度思考和写码体验会有质的飞跃。',
+          caution: '满 ¥500 走专属客服 1 对 1 对接确认。'
+        },
+        {
+          slug: 'gemini-ultra-5x',
+          altLabel: '💎 高配稳保 · Gemini Ultra 5x',
+          why: '30 天本人号稳保，带反重力且上下文极大，适合长期重度主力。',
+          caution: '满 ¥500 走专属客服 1 对 1 对接确认。'
+        }
+      ]
+    },
+    'newbie:tiny': {
+      summary: '第一次接触 AI，先花几十块钱试水完全明智！首选 ¥55 ChatGPT 短期体验号，到手就能直接聊天体验。',
+      picks: [
+        {
+          slug: 'gpt-plus-trial',
+          tag: '🏆 最低门槛尝鲜',
+          why: '¥55 就能用上正版 ChatGPT Plus 全部主力功能，上手零门槛，试完喜欢再买整月稳保。',
+          caution: '短期体验成品号，仅保首次登录成功，不建议存重要长期资料。'
+        },
+        {
+          slug: 'gpt-blank-email',
+          altLabel: '🔑 只想要一个干净免费基础号选 ¥35',
+          why: '¥35 拿专属邮箱纯净白号（不含付费会员），适合自己先用免费版或后续自己充会员。',
+          caution: '注意：这是空号不含 Plus 会员哦，仅保首登，想直接体验付费会员请选上面 ¥55 那款。'
+        },
+        {
+          slug: 'gemini-pro-web',
+          altLabel: '💡 多加一点直接用 3 个月选 ¥94',
+          why: '多花 ¥39 直接用整整 3 个月 Gemini Pro，算下来反而更划算。',
+          caution: '网页版成品号，仅保首次登录成功。'
+        }
+      ]
+    },
+    'newbie:steady': {
+      summary: '新手不想被各种术语绕晕、想买完就安稳用，首选「ChatGPT Plus 30天双保」，用满一个月有售后兜底最省心！',
+      picks: [
+        {
+          slug: 'gpt-plus-30d',
+          tag: '🏆 新手闭眼稳选',
+          why: '发你现成账号直接登录，不用自己注册也不用海外银行卡，30 天内掉会员或封号都包赔。',
+          caution: '独立账号请自己使用，不要分享给多人同时登录。'
+        },
+        {
+          slug: 'gemini-pro-web',
+          altLabel: '💰 想省钱且一次用 3 个月选 ¥94',
+          why: '不到一百块能用 3 个月，平时问问题、写总结、翻译文档完全够用。',
+          caution: '仅保首次登录成功，主打长周期低价；想要 30 天全程质保选上面第一款。'
+        },
+        {
+          slug: 'gpt-plus-topup',
+          altLabel: '🔐 已经有自己号想直接升级选 ¥140',
+          why: '如果你之前注册过免费 ChatGPT 账号，可以花 ¥140 直接帮你升级成会员，记录全保留。',
+          caution: '本人号代充，详情页有完整步骤说明。'
+        }
+      ]
+    },
+    'newbie:long': {
+      summary: '想花一次钱用大半年不用天天续费，看下面两款长周期福利活动号！提前讲明：福利活动价【无质保】，接受这个前提再拍。',
+      picks: [
+        {
+          slug: 'gemini-pro-18m-wool',
+          tag: '🏆 长期省钱首选',
+          why: '¥110 拿 6-18 个月官方活动长周期号，平时当随身 AI 助手用，算下来每天不到几毛钱。',
+          caution: '⚠️ 福利活动价【无质保】，售出不退不补，不含反重力；想要质保兜底看第三款。'
+        },
+        {
+          slug: 'gemini-plus-12m-wool',
+          altLabel: '✨ 6-12个月福利版备选',
+          why: '¥140 拿 6-12 个月官方活动福利成品号，到手即用。',
+          caution: '⚠️ 福利活动价【无质保】，售出不退不补。'
+        },
+        {
+          slug: 'gpt-plus-30d',
+          altLabel: '🛡️ 更看重有质保选 30 天双保',
+          why: '如果第一次买更图安心，¥120 的 ChatGPT Plus 带 30 天掉线+封号双保，售后有兜底。',
+          caution: '30 天双保成品号，新手踩坑率最低。'
+        }
+      ]
+    }
+  };
+
+  var QUIZ_USES = HUMAN_QUIZ_SCENES;
   var QUIZ_PREFS = [
     { id: 'budget', icon: '🪙', label: '越便宜越好', sub: '先低成本试水体验' },
     { id: 'stable', icon: '🛡️', label: '省心稳用', sub: '保 15~30 天少折腾' },
     { id: 'own_account', icon: '🔐', label: '充自己号', sub: '保留聊天记录更安心' }
   ];
-
-  var QUIZ_REASONS = {
-    'chat:budget': '日常聊天先试水，选低门槛档每天不到两块钱。',
-    'chat:stable': '日常高频问答直接选稳保中杯，期内掉订省心补。',
-    'chat:own_account': '想留历史对话记录，优先冲自己号更踏实。',
-    'coding:budget': '写代码先试水，认准带编程支持的高性价比入门档。',
-    'coding:stable': '写代码最怕半路断档，直接冲稳保+编程双达标档。',
-    'coding:own_account': '主力开发又要留项目上下文，充自己号或长稳档最合适。',
-    'heavy:budget': '重度需求又要控预算，选同价位额度最顶的高配档。',
-    'heavy:stable': '重度干活直接上大杯/超大杯稳保，额度充裕不卡手。',
-    'heavy:own_account': '专业重度且留记录，高配直充档一步到位。',
-    'media:budget': '做图剪辑低成本入手，直接解锁常用专业会员。',
-    'media:stable': '创作工具挑长周期稳用档，省去反复换号麻烦。',
-    'media:own_account': '素材资产要沉淀在自己号里，选直充/个人档最稳。'
-  };
+  var QUIZ_REASONS = {};
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -800,124 +1335,310 @@
     );
   }
 
+  function findLiveProductBySlug(slug) {
+    if (!slug || !Array.isArray(state.apiProducts) || !state.apiProducts.length) return null;
+    for (var i = 0; i < state.apiProducts.length; i++) {
+      var p = state.apiProducts[i];
+      if (p && p.slug === slug) return p;
+    }
+    return null;
+  }
+
+  function findLiveProductById(id) {
+    if (id == null || !Array.isArray(state.apiProducts) || !state.apiProducts.length) return null;
+    var strId = String(id);
+    for (var i = 0; i < state.apiProducts.length; i++) {
+      var p = state.apiProducts[i];
+      if (p && String(p.id) === strId) return p;
+    }
+    return null;
+  }
+
+  function estimateLivePeriodDays(p) {
+    var text = String((p && (p.name + ' ' + (p.usdTier || '') + ' ' + (p.subtitle || ''))) || '');
+    if (/6-18个月|18个月/.test(text)) return 360;
+    if (/6-12个月|12个月|年费|全年/.test(text)) return 365;
+    if (/3个月|3月/.test(text)) return 90;
+    if (/7天/.test(text)) return 7;
+    if (/15天/.test(text)) return 15;
+    return 30;
+  }
+
+  function formatLiveDailyBadge(p) {
+    var price = Number(p && p.price || 0);
+    if (!price) return '按需咨询';
+    var days = estimateLivePeriodDays(p);
+    var daily = price / days;
+    var dailyStr = daily < 1 ? ('约 ¥' + daily.toFixed(2) + '/天') : ('约 ¥' + daily.toFixed(1) + '/天');
+    if (daily <= 1.2) return dailyStr + ' · 比矿泉水还便宜';
+    if (daily <= 4.5) return dailyStr + ' · 一杯豆浆钱';
+    if (daily <= 10) return dailyStr + ' · 不到半杯咖啡';
+    if (daily <= 30) return dailyStr + ' · 一杯奶茶换效率翻倍';
+    return dailyStr + ' · 专业高配生产力';
+  }
+
+  function isLiveSoldOut(p) {
+    if (!p) return true;
+    var st = String(p.stockStatus || p.stock_status || '');
+    if (/售罄|无货|缺货|out_of_stock|sold_out/i.test(st)) return true;
+    if (p.stockCount != null && Number(p.stockCount) === 0 && !/人工确认/.test(st)) return true;
+    return false;
+  }
+
+  function resolveHumanQuizResult(sceneId, subId) {
+    var key = sceneId === 'instant' ? 'instant' : (sceneId + ':' + subId);
+    var plan = HUMAN_QUIZ_PLANS[key];
+    if (!plan && sceneId && HUMAN_QUIZ_FOLLOWUPS[sceneId] && HUMAN_QUIZ_FOLLOWUPS[sceneId].options.length) {
+      var fallbackSub = HUMAN_QUIZ_FOLLOWUPS[sceneId].options[0].id;
+      plan = HUMAN_QUIZ_PLANS[sceneId + ':' + fallbackSub];
+    }
+    if (!plan) plan = HUMAN_QUIZ_PLANS.instant;
+
+    var resolved = [];
+    (plan.picks || []).forEach(function (entry) {
+      var live = findLiveProductBySlug(entry.slug);
+      if (live) {
+        resolved.push({
+          live: live,
+          soldOut: isLiveSoldOut(live),
+          tag: entry.tag || '',
+          altLabel: entry.altLabel || '',
+          why: entry.why || live.plainDesc || '',
+          caution: entry.caution || live.warrantyDesc || ''
+        });
+      }
+    });
+
+    // 若全部未命中实时表（如独立无后端演示页），降级从静态档位表兜底
+    if (!resolved.length && state.data && Array.isArray(state.data.items) && state.data.items.length) {
+      state.data.items.slice(0, 3).forEach(function (it, idx) {
+        resolved.push({
+          live: {
+            id: it.id,
+            slug: it.apiSlug || it.id,
+            name: String(it.name || '').replace(/\s*⭐\s*$/, ''),
+            price: it.price,
+            deliveryLabel: it.delivery || '成品号',
+            warrantyBadge: shortenWarranty(it.warranty),
+            stockStatus: '充足',
+            plainDesc: it.oneLiner || ''
+          },
+          soldOut: false,
+          tag: idx === 0 ? '🏆 推荐首选' : '',
+          altLabel: idx === 1 ? '💡 备选方案' : '✨ 进阶备选',
+          why: it.oneLiner || '结合你的用法与预算精选推荐。',
+          caution: humanizeBoundary(it.boundary || it.warranty || '以页面具体说明为准。')
+        });
+      });
+    }
+
+    // 确保有现货的永远排在第一顺位，不把已售罄推作 #1 首选
+    if (resolved.length > 1 && resolved[0].soldOut) {
+      var firstInStockIdx = -1;
+      for (var i = 1; i < resolved.length; i++) {
+        if (!resolved[i].soldOut) {
+          firstInStockIdx = i;
+          break;
+        }
+      }
+      if (firstInStockIdx > 0) {
+        var moved = resolved.splice(firstInStockIdx, 1)[0];
+        moved.tag = moved.tag || '🏆 现货首选';
+        resolved.unshift(moved);
+      }
+    }
+
+    return {
+      summary: plan.summary || '结合你刚选的需求，帮你挑好了最顺手、最值的几款：',
+      picks: resolved
+    };
+  }
+
   function renderQuizInner(isModal) {
     var step = state.quizStep;
-    var dots =
-      '<div class="abf-quiz-steps">' +
-        '<span class="abf-step-dot ' + (step === 1 ? 'active' : 'done') + '"></span>' +
-        '<span class="abf-step-dot ' + (step === 2 ? 'active' : (step === 3 ? 'done' : '')) + '"></span>' +
-        '<span>' + (step < 3 ? ('第 ' + step + '/2 步') : '匹配完成') + '</span>' +
+    var chosenScene = HUMAN_QUIZ_SCENES.filter(function (s) { return s.id === state.quizUse; })[0];
+    var followup = chosenScene ? HUMAN_QUIZ_FOLLOWUPS[chosenScene.id] : null;
+    var chosenSub = (followup && followup.options)
+      ? followup.options.filter(function (o) { return o.id === state.quizPref; })[0]
+      : null;
+
+    var progressHtml =
+      '<div class="abf-hq-progress">' +
+        '<div class="abf-hq-steps-bar">' +
+          '<span class="abf-hq-seg ' + (step >= 1 ? (step > 1 ? 'is-done' : 'is-active') : '') + '"></span>' +
+          '<span class="abf-hq-seg ' + (step >= 2 ? (step > 2 ? 'is-done' : 'is-active') : '') + '"></span>' +
+          '<span class="abf-hq-seg ' + (step >= 3 ? 'is-done' : '') + '"></span>' +
+        '</div>' +
+        '<span class="abf-hq-step-txt">' + (step === 1 ? '第 1 步 · 说说用途' : (step === 2 ? '第 2 步 · 预算与习惯' : '帮你挑好了')) + '</span>' +
       '</div>';
 
     var body = '';
+
     if (step === 1) {
       body =
-        '<div class="abf-quiz-q"><span>① 你主要拿 AI 来干嘛？</span></div>' +
-        '<div class="abf-quiz-grid-2">' +
-          QUIZ_USES.map(function (u) {
-            return (
-              '<button type="button" class="abf-quiz-opt" data-abf-action="quiz-use" data-id="' + u.id + '">' +
-                '<span class="abf-quiz-opt-main"><span>' + u.icon + '</span><span>' + esc(u.label) + '</span></span>' +
-                '<span class="abf-quiz-opt-sub">' + esc(u.sub) + '</span>' +
-              '</button>'
-            );
-          }).join('') +
-        '</div>';
-    } else if (step === 2) {
-      var chosenUse = QUIZ_USES.filter(function (u) { return u.id === state.quizUse; })[0];
-      body =
-        '<div class="abf-quiz-q">' +
-          '<span>② 你更看重什么？（已选：' + esc(chosenUse ? chosenUse.label : '') + '）</span>' +
-          '<button type="button" class="abf-quiz-back" data-abf-action="quiz-back">← 重选</button>' +
+        '<div class="abf-hq-bubble">' +
+          '<span class="abf-hq-avatar" aria-hidden="true">👋</span>' +
+          '<div class="abf-hq-bubble-txt"><strong>不用背那些英文名字！</strong>告诉我你平时主要拿它干嘛，我直接帮你挑最省钱、最顺手的那一款。</div>' +
         '</div>' +
-        '<div class="abf-quiz-grid-3">' +
-          QUIZ_PREFS.map(function (p) {
+        '<div class="abf-hq-scene-grid">' +
+          HUMAN_QUIZ_SCENES.map(function (u) {
             return (
-              '<button type="button" class="abf-quiz-opt" data-abf-action="quiz-pref" data-id="' + p.id + '">' +
-                '<span class="abf-quiz-opt-main"><span>' + p.icon + '</span><span>' + esc(p.label) + '</span></span>' +
-                '<span class="abf-quiz-opt-sub">' + esc(p.sub) + '</span>' +
+              '<button type="button" class="abf-hq-opt" data-abf-action="quiz-use" data-id="' + esc(u.id) + '">' +
+                '<span class="abf-hq-opt-ico" aria-hidden="true">' + u.icon + '</span>' +
+                '<span class="abf-hq-opt-body">' +
+                  '<span class="abf-hq-opt-title">' + esc(u.label) + '</span>' +
+                  '<span class="abf-hq-opt-sub">' + esc(u.sub) + '</span>' +
+                '</span>' +
+                '<span class="abf-hq-opt-arrow" aria-hidden="true">›</span>' +
               '</button>'
             );
           }).join('') +
+        '</div>' +
+        '<button type="button" class="abf-hq-shortcut" data-abf-action="quiz-instant">' +
+          '<span>✨ 懒得选？直接给我大家买得最多、最稳的那款</span>' +
+          '<span aria-hidden="true">→</span>' +
+        '</button>';
+    } else if (step === 2 && followup) {
+      body =
+        '<div class="abf-hq-trail">' +
+          '<span class="abf-hq-trail-chip">' + (chosenScene ? (chosenScene.icon + ' ' + esc(chosenScene.label)) : '') + '</span>' +
+          '<button type="button" class="abf-hq-trail-edit" data-abf-action="quiz-back">换一个用途</button>' +
+        '</div>' +
+        '<div class="abf-hq-bubble">' +
+          '<span class="abf-hq-avatar" aria-hidden="true">💡</span>' +
+          '<div class="abf-hq-bubble-txt">' + esc(followup.question) + '</div>' +
+        '</div>' +
+        '<div class="abf-hq-followup-list">' +
+          followup.options.map(function (p) {
+            return (
+              '<button type="button" class="abf-hq-opt abf-hq-opt-wide" data-abf-action="quiz-pref" data-id="' + esc(p.id) + '">' +
+                '<span class="abf-hq-opt-ico" aria-hidden="true">' + p.icon + '</span>' +
+                '<span class="abf-hq-opt-body">' +
+                  '<span class="abf-hq-opt-title">' + esc(p.label) + '</span>' +
+                  '<span class="abf-hq-opt-sub">' + esc(p.sub) + '</span>' +
+                '</span>' +
+                '<span class="abf-hq-opt-arrow" aria-hidden="true">›</span>' +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+        '<div class="abf-hq-step2-foot">' +
+          '<button type="button" class="abf-hq-link-btn" data-abf-action="quiz-back">← 返回上一步</button>' +
+          '<button type="button" class="abf-hq-link-btn is-gold" data-abf-action="quiz-skip">跳过这步，直接看推荐 →</button>' +
         '</div>';
     } else {
-      var res = computeQuizMatches(state.quizUse, state.quizPref, state.quizShift);
-      var levelMap = getLevelMap();
-      var picksHtml = res.picks.length
-        ? res.picks.map(function (it, idx) {
-            var lv = levelMap[it.tierLevel] || LEVEL_META_FALLBACK[it.tierLevel] || LEVEL_META_FALLBACK[2];
-            var inPk = state.compareIds.indexOf(it.id) !== -1;
-            var roleClass = it._pickRole === 'secondary' ? 'is-secondary' : (idx === 0 || it._pickRole === 'primary' ? 'is-primary' : '');
-            var roleTagHtml = it._pickRole === 'secondary'
-              ? '<span class="abf-secondary-tag">' + esc(it._pickBrandBadge || '次选') + '</span>'
-              : (it._pickBrandBadge
-                ? '<span class="abf-star-tag ' + (it.brand === 'google' ? 'is-gemini' : '') + '">' + esc(it._pickBrandBadge) + '</span>'
-                : (idx === 0 ? '<span class="abf-star-tag">首选</span>' : ''));
-            return (
-              '<div class="abf-quiz-pick-card ' + roleClass + '">' +
-                '<div class="abf-quiz-pick-head">' +
-                  '<div class="abf-quiz-pick-title">' +
-                    '<span class="abf-tier-chip" style="background:' + esc(lv.color) + '">' + esc(lv.code) + ' ' + esc(lv.cup) + '</span>' +
-                    '<span class="abf-quiz-pick-name">' + esc(it.name) + '</span>' +
-                    roleTagHtml +
-                  '</div>' +
-                  '<span class="abf-quiz-pick-price abf-tabular">' + esc(formatPriceWithUnit(it)) + '</span>' +
-                '</div>' +
-                '<div class="abf-quiz-pick-line">' + esc(it.oneLiner) + ' · ' + esc(formatDailyText(it)) + '</div>' +
-                '<div class="abf-quiz-pick-foot">' +
-                  '<div class="abf-tags-3">' +
-                    '<span class="abf-tag abf-tag-delivery ' + (isOwnAccountItem(it) ? 'is-own' : '') + '">' + esc(it.delivery) + '</span>' +
-                    '<span class="abf-tag ' + (isStableItem(it) ? 'abf-tag-warranty-stable' : 'abf-tag-warranty-entry') + '">' + esc(shortenWarranty(it.warranty)) + '</span>' +
-                    '<span class="abf-tag ' + (it.codingSupport ? 'abf-tag-coding-yes' : 'abf-tag-coding-no') + '">' + esc(it.codingTag) + '</span>' +
-                  '</div>' +
-                  '<div style="display:flex;gap:5px;">' +
-                    '<button type="button" class="abf-mini-btn abf-mini-btn-primary" data-abf-action="open-detail" data-id="' + esc(it.id) + '">看细节</button>' +
-                    '<button type="button" class="abf-mini-btn ' + (inPk ? 'abf-mini-btn-gold' : '') + '" data-abf-action="toggle-compare" data-id="' + esc(it.id) + '">' + (inPk ? '✓ 已加PK' : '+ PK') + '</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('')
-        : '<div class="abf-empty"><div class="abf-empty-title">当前条件暂无匹配档位</div><div style="font-size:12px;">请点下方「重新测一次」调整需求或交付方式</div></div>';
+      var res = resolveHumanQuizResult(state.quizUse || 'instant', state.quizPref || '');
+      var primary = res.picks[0] || null;
+      var alts = res.picks.slice(1);
+
+      var trailChips = [];
+      if (state.quizUse === 'instant') {
+        trailChips.push('✨ 全站闭眼稳选');
+      } else {
+        if (chosenScene) trailChips.push(chosenScene.icon + ' ' + chosenScene.label);
+        if (chosenSub) trailChips.push(chosenSub.icon + ' ' + chosenSub.label);
+      }
+
+      var primaryHtml = '';
+      if (primary) {
+        var p = primary.live;
+        var priceNum = Number(p.price || 0);
+        var isHigh = priceNum >= 500;
+        var deliveryTxt = p.deliveryLabel || (p.deliveryType === 'topup' ? '充自己号' : (p.deliveryType === 'service' ? '配套服务' : '现成直登'));
+        var warrantyTxt = p.warrantyBadge || (Number(p.warrantyDays) >= 30 ? '30天保' : (Number(p.warrantyDays) === 0 ? '无质保' : '见详情'));
+        var stockTxt = primary.soldOut ? '暂时缺货' : (formatStockStatus(p) || '现货');
+        var isNoWar = /无质保/.test(warrantyTxt) || Number(p.warrantyDays) === 0;
+
+        primaryHtml =
+          '<div class="abf-hq-best-card">' +
+            '<div class="abf-hq-best-top">' +
+              '<span class="abf-hq-best-badge">' + esc(primary.tag || '🏆 最适合你 · 首选') + '</span>' +
+              '<span class="abf-hq-stock-pill ' + (primary.soldOut ? 'is-out' : 'is-ok') + '">' + esc(stockTxt) + '</span>' +
+            '</div>' +
+            '<div class="abf-hq-best-head">' +
+              '<div class="abf-hq-best-name">' + esc(p.name) + '</div>' +
+              '<div class="abf-hq-best-price abf-tabular">' + (priceNum > 0 ? ('¥' + esc(formatPriceNum(priceNum))) : '按需询价') + '</div>' +
+            '</div>' +
+            '<div class="abf-hq-best-meta">' +
+              '<span class="abf-hq-meta-pill">' + esc(deliveryTxt) + '</span>' +
+              '<span class="abf-hq-meta-pill ' + (isNoWar ? 'is-warn' : 'is-safe') + '">' + esc(warrantyTxt) + '</span>' +
+              '<span class="abf-hq-meta-daily">' + esc(formatLiveDailyBadge(p)) + '</span>' +
+            '</div>' +
+            '<div class="abf-hq-explain">' +
+              '<div class="abf-hq-explain-row">' +
+                '<span class="abf-hq-explain-lbl">为什么推这款</span>' +
+                '<span class="abf-hq-explain-val">' + esc(primary.why) + '</span>' +
+              '</div>' +
+              '<div class="abf-hq-explain-row is-caution">' +
+                '<span class="abf-hq-explain-lbl">买前说清楚</span>' +
+                '<span class="abf-hq-explain-val">' + esc(primary.caution) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="abf-hq-primary-cta" data-abf-action="quiz-open-live" data-live-id="' + esc(p.id) + '" data-slug="' + esc(p.slug || '') + '">' +
+              (isHigh ? '查看详情 · 联系专属客服 →' : '就选这款 · 直接去看看 →') +
+            '</button>' +
+          '</div>';
+      }
+
+      var altsHtml = '';
+      if (alts.length) {
+        altsHtml =
+          '<div class="abf-hq-alt-sec">' +
+            '<div class="abf-hq-alt-title">也可以看看这 ' + alts.length + ' 个备选</div>' +
+            '<div class="abf-hq-alt-list">' +
+              alts.map(function (item) {
+                var ap = item.live;
+                var aPrice = Number(ap.price || 0);
+                var aWar = ap.warrantyBadge || (Number(ap.warrantyDays) === 0 ? '无质保' : '见详情');
+                var aNoWar = /无质保/.test(aWar) || Number(ap.warrantyDays) === 0;
+                return (
+                  '<div class="abf-hq-alt-card">' +
+                    '<div class="abf-hq-alt-top">' +
+                      '<span class="abf-hq-alt-tag">' + esc(item.altLabel || '💡 备选方案') + '</span>' +
+                      '<span class="abf-hq-alt-price abf-tabular">' + (aPrice > 0 ? ('¥' + esc(formatPriceNum(aPrice))) : '询价') + '</span>' +
+                    '</div>' +
+                    '<div class="abf-hq-alt-name">' + esc(ap.name) + '</div>' +
+                    '<div class="abf-hq-alt-why">' + esc(item.why) + '</div>' +
+                    '<div class="abf-hq-alt-foot">' +
+                      '<div class="abf-hq-alt-badges">' +
+                        '<span class="abf-hq-meta-pill ' + (aNoWar ? 'is-warn' : 'is-safe') + '">' + esc(aWar) + '</span>' +
+                        (aPrice >= 500 ? '<span class="abf-hq-meta-pill">专属客服对接</span>' : '') +
+                      '</div>' +
+                      '<button type="button" class="abf-hq-alt-btn" data-abf-action="quiz-open-live" data-live-id="' + esc(ap.id) + '" data-slug="' + esc(ap.slug || '') + '">去看看 →</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
       body =
         '<div class="abf-quiz-result">' +
-          '<div class="abf-quiz-reason">' +
-            '<span class="abf-quiz-reason-tag">选档结论</span>' +
-            '<span>' + esc(res.reason) + '</span>' +
+          '<div class="abf-hq-trail">' +
+            trailChips.map(function (c) { return '<span class="abf-hq-trail-chip">' + esc(c) + '</span>'; }).join('') +
+            '<button type="button" class="abf-hq-trail-edit" data-abf-action="quiz-reset">重选</button>' +
           '</div>' +
-          (res.notice ? '<div class="abf-quiz-notice">' + esc(res.notice) + '</div>' : '') +
-          '<div class="abf-quiz-picks">' +
-            picksHtml +
+          '<div class="abf-hq-bubble is-done">' +
+            '<span class="abf-hq-avatar" aria-hidden="true">🎯</span>' +
+            '<div class="abf-hq-bubble-txt">' + esc(res.summary) + '</div>' +
           '</div>' +
-          '<div class="abf-quiz-shift-bar">' +
-            '<div class="abf-quiz-shift-group">' +
-              '<button type="button" class="abf-mini-btn" data-abf-action="quiz-shift" data-delta="-1" ' + (!res.canLower ? 'disabled' : '') + '>⬇ 看看低一档</button>' +
-              '<button type="button" class="abf-mini-btn" data-abf-action="quiz-shift" data-delta="1" ' + (!res.canHigher ? 'disabled' : '') + '>⬆ 看看高一档</button>' +
-            '</div>' +
-            '<button type="button" class="abf-mini-btn" data-abf-action="quiz-reset">↻ 重新测一次</button>' +
+          primaryHtml +
+          altsHtml +
+          '<div class="abf-hq-bottom-help">' +
+            '<button type="button" class="abf-hq-help-btn" data-abf-action="quiz-reset">↻ 换个条件再测一次</button>' +
+            '<button type="button" class="abf-hq-help-btn is-qq" data-abf-action="copy-qq">💬 拿不准？复制 QQ 群 1140169004 问客服</button>' +
           '</div>' +
         '</div>';
     }
 
     if (isModal) {
-      return (
-        '<div class="abf-quiz-top">' +
-          '<span class="abf-quiz-badge">🎯 2步极速选档</span>' +
-          dots +
-        '</div>' +
-        body
-      );
+      return progressHtml + body;
     }
 
     return (
-      '<section class="abf-quiz-card" aria-label="3秒测测我该买哪档">' +
-        '<div class="abf-quiz-top">' +
-          '<div class="abf-sec-title-wrap">' +
-            '<span class="abf-quiz-badge">🎯 3秒测档</span>' +
-            '<h2 class="abf-sec-title">测测我该买哪档</h2>' +
-          '</div>' +
-          dots +
-        '</div>' +
+      '<section class="abf-quiz-card" aria-label="选品小助手 · 3秒测一测">' +
+        progressHtml +
         body +
       '</section>'
     );
@@ -1359,7 +2080,7 @@
           '<button type="button" class="abf-mini-btn" data-abf-action="copy-quote" data-id="' + esc(item.id) + '">📋 复制介绍</button>' +
         '</div>';
     } else if (state.activeModal === 'picker') {
-      title = '3 秒测测我该买哪档';
+      title = '选品小助手 · 帮你挑最值那款';
       bodyHtml = renderQuizInner(true);
     } else if (state.activeModal === 'compare') {
       var list = state.compareIds.map(findItem).filter(Boolean);
@@ -1440,8 +2161,12 @@
     }
 
     backdrop.classList.add('is-open');
+    if (document.body) {
+      document.body.dataset.abfPrevOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+    }
     backdrop.innerHTML =
-      '<div class="abf-modal-sheet" role="dialog" aria-modal="true">' +
+      '<div class="abf-modal-sheet abf-modal-' + esc(state.activeModal) + '" role="dialog" aria-modal="true">' +
         '<div class="abf-modal-handle"></div>' +
         '<div class="abf-modal-head">' +
           '<h3 class="abf-modal-title">' + esc(title) + '</h3>' +
@@ -1449,6 +2174,8 @@
         '</div>' +
         '<div class="abf-modal-body">' + bodyHtml + '</div>' +
       '</div>';
+    var modalBodyEl = backdrop.querySelector('.abf-modal-body');
+    if (modalBodyEl) modalBodyEl.scrollTop = 0;
   }
 
   function renderAll() {
@@ -1477,6 +2204,10 @@
   /* ==================== 交互事件统一代理 ==================== */
   function closeModal() {
     state.activeModal = null;
+    if (document.body) {
+      document.body.style.overflow = document.body.dataset.abfPrevOverflow || '';
+      delete document.body.dataset.abfPrevOverflow;
+    }
     if (els.modalBackdrop) {
       els.modalBackdrop.classList.remove('is-open');
       els.modalBackdrop.innerHTML = '';
@@ -1607,6 +2338,7 @@
 
       case 'quiz-use':
         state.quizUse = id;
+        state.quizPref = '';
         state.quizStep = 2;
         state.quizShift = 0;
         renderAll();
@@ -1618,6 +2350,49 @@
         state.quizShift = 0;
         renderAll();
         break;
+
+      case 'quiz-skip': {
+        var fup = HUMAN_QUIZ_FOLLOWUPS[state.quizUse];
+        state.quizPref = (fup && fup.options && fup.options[0]) ? fup.options[0].id : '';
+        state.quizStep = 3;
+        state.quizShift = 0;
+        renderAll();
+        break;
+      }
+
+      case 'quiz-instant':
+        state.quizUse = 'instant';
+        state.quizPref = 'instant';
+        state.quizStep = 3;
+        state.quizShift = 0;
+        renderAll();
+        break;
+
+      case 'quiz-open-live': {
+        var liveId = target.getAttribute('data-live-id') || '';
+        var liveSlug = target.getAttribute('data-slug') || '';
+        var liveProd = findLiveProductById(liveId) || findLiveProductBySlug(liveSlug);
+        closeModal();
+        var cb = state.options && (state.options.onSelectProduct || state.options.onSelect);
+        if (typeof cb === 'function' && liveProd) {
+          cb(liveProd, liveProd);
+        } else if (liveId) {
+          var fallbackItem = findItem(liveId);
+          if (fallbackItem) {
+            handleBuyNow(fallbackItem);
+          } else {
+            showToast('已选定商品，请在主列表点开查看');
+          }
+        }
+        break;
+      }
+
+      case 'copy-qq': {
+        copyToClipboard('1140169004', function (ok) {
+          showToast(ok ? '✅ 已复制官方 QQ 群号 1140169004，去 QQ 搜群咨询客服' : '官方 QQ 群号：1140169004');
+        });
+        break;
+      }
 
       case 'quiz-back':
         state.quizStep = 1;
@@ -1820,6 +2595,10 @@
     },
 
     openPicker: function () {
+      state.quizStep = 1;
+      state.quizUse = '';
+      state.quizPref = '';
+      state.quizShift = 0;
       state.activeModal = 'picker';
       renderModal();
     },

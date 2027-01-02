@@ -1251,6 +1251,10 @@
 
     grid.querySelectorAll('[data-ec-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (state.filters.feature === 'promo' || state.filters.quickPill === 'promo') {
+          state.filters.feature = '';
+          state.filters.quickPill = 'all';
+        }
         selectCategory(btn.dataset.ecPick);
         document.getElementById('platformDropdown').classList.add('hidden');
         document.getElementById('platformSwitcherBtn').setAttribute('aria-expanded', 'false');
@@ -1762,9 +1766,12 @@
       badge.classList.toggle('hidden', n === 0);
     }
 
-    document.querySelectorAll('#quickCatsRow .qc-pill').forEach((b) => {
-      b.classList.toggle('active', b.dataset.quickPill === state.filters.quickPill);
-    });
+    const promoBtn = document.getElementById('promoQuickBtn');
+    if (promoBtn) {
+      const isPromoOn = state.filters.feature === 'promo' || state.filters.quickPill === 'promo';
+      promoBtn.classList.toggle('active', isPromoOn);
+      promoBtn.setAttribute('aria-pressed', isPromoOn ? 'true' : 'false');
+    }
   }
 
   function resetAllFilters() {
@@ -1811,7 +1818,7 @@
         <div class="sub-filter-strip" style="padding:0;flex-wrap:wrap">
           ${[
             { k: '', l: '不限' },
-            { k: 'promo', l: '🎁 官方羊毛/长期福利' },
+            { k: 'promo', l: '🎁 福利活动价（无质保）' },
             { k: 'chat', l: '日常聊天' },
             { k: 'codex', l: '可写代码(Codex)' },
             { k: 'antigravity', l: '支持反重力' },
@@ -4342,35 +4349,25 @@
 
     setupSearchAutocomplete();
 
-    // 1 排横向快捷分类胶囊
-    document.querySelectorAll('#quickCatsRow .qc-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.quickPill;
-        state.filters.quickPill = key;
-        if (key === 'all') {
+    // 全平台旁「福利活动价」单按钮开关（点一次看福利活动价，再点一次恢复全部）
+    const promoQuickBtn = document.getElementById('promoQuickBtn');
+    if (promoQuickBtn) {
+      promoQuickBtn.addEventListener('click', () => {
+        const isActive = state.filters.feature === 'promo' || state.filters.quickPill === 'promo';
+        if (isActive) {
+          state.filters.quickPill = 'all';
+          state.filters.feature = '';
+          state.filters.delivery = 'all';
+          selectCategory('all');
+        } else {
+          state.filters.quickPill = 'promo';
           state.filters.category = 'all';
           state.filters.delivery = 'all';
-          state.filters.feature = '';
+          state.filters.feature = 'promo';
           selectCategory('all');
-          return;
         }
-        if (key === 'tools' || key === 'grok' || key === 'coding') {
-          state.filters.delivery = 'all';
-          state.filters.feature = '';
-          selectCategory(key);
-          return;
-        }
-        state.filters.category = 'all';
-        if (key === 'topup') {
-          state.filters.delivery = 'topup';
-          state.filters.feature = '';
-        } else {
-          state.filters.delivery = 'all';
-          state.filters.feature = key;
-        }
-        selectCategory('all');
       });
-    });
+    }
 
     document.querySelectorAll('#marketFilterBar .sf-item[data-sort]').forEach((btn) => {
       btn.addEventListener('click', () => {

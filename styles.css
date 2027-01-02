@@ -6301,38 +6301,51 @@ body.theme-editorial-light .pay1688-safety-bar {
 .upstream-badge.out { background: #FEE2E2; color: #991B1B; }
 .upstream-badge.wait { background: #FEF3C7; color: #92400E; }
 
-.ed-quick-cats-wrap {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 2px 14px 8px;
+/* ==================== 首页全平台旁「福利活动价」单胶囊样式 ==================== */
+body.theme-editorial-light .filter-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
-body.theme-editorial-light .ed-quick-cats-wrap .qc-pill {
-  background: #FFFFFF;
-  color: #334155;
-  border: 1px solid #E2E8F0;
+body.theme-editorial-light .ed-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #B45309;
   font-size: 12.5px;
   font-weight: 700;
-  padding: 6px 13px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.14s ease;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08);
+  transition: all 0.15s ease;
 }
 
-body.theme-editorial-light .ed-quick-cats-wrap .qc-pill.qc-pill-promo {
-  background: #FFFBEB;
-  border-color: #FCD34D;
-  color: #B45309;
+body.theme-editorial-light .ed-promo-pill:hover {
+  background: #FEF3C7;
+  border-color: #F59E0B;
 }
 
-body.theme-editorial-light .ed-quick-cats-wrap .qc-pill.active {
-  background: #111827;
-  color: #FFFFFF;
-  border-color: #111827;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-}
-
-body.theme-editorial-light .ed-quick-cats-wrap .qc-pill.qc-pill-promo.active {
-  background: linear-gradient(135deg, #D97706, #B45309);
+body.theme-editorial-light .ed-promo-pill.active {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
   border-color: #B45309;
   color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.25);
+}
+
+@media (max-width: 420px) {
+  body.theme-editorial-light .filter-bar-left {
+    gap: 6px;
+  }
+  body.theme-editorial-light .ed-promo-pill {
+    padding: 0 10px;
+    font-size: 12px;
+  }
 }

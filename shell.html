@@ -50,7 +50,7 @@
               </div>
               <div class="ed-sqh-text">
                 <div class="ed-sqh-title" id="liveTickerText">不知道买哪档？<strong>3 秒</strong>测测我该买哪档</div>
-                <div class="ed-sqh-sub">答 2 个小问题，覆盖 41 款全品类，直接给出最合适档位</div>
+                <div class="ed-sqh-sub">不用懂英文术语，2 步挑出最顺手、最省钱的那一款</div>
               </div>
             </div>
             <div class="ed-sqh-cta">立即去测一测 ›</div>
@@ -69,33 +69,26 @@
           </button>
         </div>
 
-        <!-- 快捷场景/羊毛栏目条（常逛找官方羊毛 & 高性价比长周期神车） -->
-        <div class="ed-quick-cats-wrap">
-          <div class="quick-cats" id="quickCatsRow">
-            <button type="button" class="qc-pill active" data-quick-pill="all">全部档位</button>
-            <button type="button" class="qc-pill qc-pill-promo" data-quick-pill="promo">🎁 官方羊毛 · 长周期福利</button>
-            <button type="button" class="qc-pill" data-quick-pill="codex">💻 可写代码</button>
-            <button type="button" class="qc-pill" data-quick-pill="warranty30">🛡️ 30天稳保</button>
-            <button type="button" class="qc-pill" data-quick-pill="topup">⚡ 充自己号</button>
-            <button type="button" class="qc-pill" data-quick-pill="pro">✨ 专业高配</button>
-          </div>
-        </div>
-
         <!-- 按需弹窗挂载宿主（不占首页版面） -->
         <div id="marketBeginnerMount" class="hidden"></div>
 
-        <!-- 商城原有单行控制条：全平台下拉 + 综合 / 价格 / 筛选（浅色轻盈样式） -->
+        <!-- 商城单行控制条：全平台 + 福利活动价 ｜ 综合 / 价格 / 筛选 -->
         <div class="sticky-filter-bar ed-shop-filter-bar" id="marketFilterBar">
-          <div class="unified-plat-wrap">
-            <button type="button" class="platform-switcher ed-plat-btn" id="platformSwitcherBtn" aria-expanded="false">
-              <span class="platform-dot" id="currentPlatformDot"></span>
-              <span id="currentPlatformName">全平台</span>
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="platform-dropdown ed-plat-dropdown hidden" id="platformDropdown">
-              <div class="pd-title">切换 AI 生态分类（6 大类）</div>
-              <div class="pd-grid" id="platformGrid"></div>
+          <div class="filter-bar-left">
+            <div class="unified-plat-wrap">
+              <button type="button" class="platform-switcher ed-plat-btn" id="platformSwitcherBtn" aria-expanded="false">
+                <span class="platform-dot" id="currentPlatformDot"></span>
+                <span id="currentPlatformName">全平台</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="platform-dropdown ed-plat-dropdown hidden" id="platformDropdown">
+                <div class="pd-title">切换 AI 生态分类（6 大类）</div>
+                <div class="pd-grid" id="platformGrid"></div>
+              </div>
             </div>
+            <button type="button" class="ed-promo-pill" id="promoQuickBtn" data-quick-pill="promo" aria-pressed="false">
+              <span>🎁 福利活动价</span>
+            </button>
           </div>
 
           <div class="unified-sort-group ed-sort-links">
