@@ -35,6 +35,7 @@
     products: [],
     allProducts: [],
     productStats: null,
+    marketTrends: null,
     filters: {
       category: 'all',
       delivery: 'all',
@@ -262,6 +263,9 @@
     }
     if (cleanUrl === '/api/auth/me') {
       return { user: null };
+    }
+    if (cleanUrl === '/api/market-trends') {
+      return demo.marketTrends || { ok: false, plans: {}, slugMap: {} };
     }
     if (cleanUrl.startsWith('/api/products/')) {
       const idStr = decodeURIComponent(cleanUrl.slice('/api/products/'.length).split('?')[0]);
@@ -1852,43 +1856,82 @@
     openSheet('filterSheet');
   }
 
-  /* ==================== BUFF 风格参考价格走势折线图 ==================== */
-  function buildReferencePriceSeries(basePrice, seedKey, rangeKey) {
-    const price = Number(basePrice || 0);
-    if (!Number.isFinite(price) || price <= 0) return [];
-    let hash = 0;
-    const seedStr = `${seedKey}:${rangeKey}`;
-    for (let i = 0; i < seedStr.length; i += 1) {
-      hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+  /* ==================== 真实全网行情走势折线图（基于实采历史统计） ==================== */
+  function getRealMarketTrend(item, rangeKey) {
+    const mt = state.marketTrends;
+    if (!mt || !mt.plans || !mt.slugMap || !item || !item.slug) return null;
+    const cfg = mt.slugMap[item.slug];
+    if (!cfg || !cfg.planId) return null;
+    const plan = mt.plans[cfg.planId];
+    if (!plan) return null;
+
+    const weekly = Array.isArray(plan.weekly) ? plan.weekly : [];
+    const daily = Array.isArray(plan.daily) ? plan.daily : [];
+    const supportsLongRange = weekly.length >= 2;
+    let effectiveRange = rangeKey || '7d';
+    if (!supportsLongRange && effectiveRange !== '7d') effectiveRange = '7d';
+    if (effectiveRange === '7d' && daily.length < 2 && supportsLongRange) {
+      effectiveRange = '30d';
     }
-    const counts = { '7d': 7, '30d': 10, '90d': 10 };
-    const ampMap = { '7d': 0.045, '30d': 0.09, '90d': 0.14 };
-    const n = counts[rangeKey] || 7;
-    const maxAmp = ampMap[rangeKey] || 0.06;
-    const trendBias = (Math.abs(hash) % 3 === 0 ? -0.02 : 0.035);
-    const pts = [];
-    for (let i = 0; i < n - 1; i += 1) {
-      const progress = i / (n - 1);
-      const wave = Math.sin((i + 1) * 1.45 + (hash % 7)) * maxAmp * 0.48;
-      const drift = (1 - progress) * (trendBias + maxAmp * 0.35);
-      const val = Math.max(1, price * (1 + drift + wave));
-      pts.push(Number(val.toFixed(price < 20 ? 2 : 1)));
+
+    let rawList = [];
+    if (effectiveRange === '90d' && supportsLongRange) {
+      rawList = weekly.slice();
+    } else if (effectiveRange === '30d' && supportsLongRange) {
+      rawList = weekly.slice(-5);
+    } else {
+      rawList = daily.slice();
     }
-    pts.push(Number(price.toFixed(2)));
-    return pts;
+
+    const useMedian = cfg.metric === 'median';
+    const points = rawList
+      .map((pt) => {
+        const val = useMedian && pt.median !== null && pt.median !== undefined && Number(pt.median) > 0
+          ? Number(pt.median)
+          : Number(pt.lowest || 0);
+        return {
+          label: String(pt.label || ''),
+          fullLabel: String(pt.fullLabel || pt.label || ''),
+          val,
+          lowest: Number(pt.lowest || val),
+          median: pt.median !== null && pt.median !== undefined ? Number(pt.median) : null,
+          shops: pt.shops !== null && pt.shops !== undefined ? Number(pt.shops) : null,
+        };
+      })
+      .filter((pt) => Number.isFinite(pt.val) && pt.val > 0);
+
+    if (points.length < 2) return null;
+    const hasMixedMedianLowest = useMedian && points.some((p) => p.median === null);
+    return {
+      planName: plan.name || cfg.planId,
+      metricLabel: hasMixedMedianLowest
+        ? '全网日更行情'
+        : useMedian
+        ? '全网店铺中位价'
+        : '全网在售最低价',
+      effectiveRange,
+      supportsLongRange,
+      dateLabel: mt.dateLabel || '',
+      todayLowest: Number(plan.todayLowest || points[points.length - 1].lowest || 0),
+      todayMedian: Number(plan.todayMedian || points[points.length - 1].median || 0),
+      shopsInStock: Number(plan.shopsInStock || 0),
+      points,
+    };
   }
 
-  function renderPriceChartSVG(containerEl, points, rangeKey) {
-    if (!containerEl || !points || points.length < 2) return;
+  function renderPriceChartSVG(containerEl, trendData) {
+    const points = trendData && Array.isArray(trendData.points) ? trendData.points : [];
+    if (!containerEl || points.length < 2) return;
     const w = 340;
-    const h = 132;
-    const padL = 42;
-    const padR = 14;
-    const padT = 22;
+    const h = 136;
+    const padL = 44;
+    const padR = 16;
+    const padT = 24;
     const padB = 22;
 
-    const minVal = Math.min(...points);
-    const maxVal = Math.max(...points);
+    const vals = points.map((p) => p.val);
+    const minVal = Math.min(...vals);
+    const maxVal = Math.max(...vals);
     const span = Math.max(maxVal - minVal, Math.max(minVal * 0.05, 1));
     const yMin = Math.max(0, minVal - span * 0.2);
     const yMax = maxVal + span * 0.22;
@@ -1898,10 +1941,10 @@
     const plotH = h - padT - padB;
     const decimals = maxVal < 20 ? 1 : 0;
 
-    const coords = points.map((val, i) => {
+    const coords = points.map((pt, i) => {
       const x = padL + (i / (points.length - 1)) * plotW;
-      const y = padT + (1 - (val - yMin) / yRange) * plotH;
-      return { x, y, val, idx: i };
+      const y = padT + (1 - (pt.val - yMin) / yRange) * plotH;
+      return { x, y, val: pt.val, label: pt.label, fullLabel: pt.fullLabel, idx: i };
     });
 
     const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
@@ -1919,16 +1962,13 @@
       `;
     }
 
-    const labelMap = {
-      '7d': ['7天前', '4天前', '当前'],
-      '30d': ['30天前', '15天前', '当前'],
-      '90d': ['90天前', '45天前', '当前']
-    };
-    const xLabels = labelMap[rangeKey] || ['起', '中', '当前'];
+    const firstPt = coords[0];
+    const midPt = coords[Math.floor((coords.length - 1) / 2)];
+    const lastPt = coords[coords.length - 1];
     const xLabelHtml = `
-      <text x="${padL}" y="${h - 5}" text-anchor="start" font-size="9.5" fill="#64748B">${xLabels[0]}</text>
-      <text x="${(padL + plotW / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9.5" fill="#64748B">${xLabels[1]}</text>
-      <text x="${w - padR}" y="${h - 5}" text-anchor="end" font-size="9.5" fill="#64748B">${xLabels[2]}</text>
+      <text x="${padL}" y="${h - 5}" text-anchor="start" font-size="9.5" fill="#64748B">${escapeHtml(firstPt.label)}</text>
+      ${coords.length >= 3 ? `<text x="${midPt.x.toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9.5" fill="#64748B">${escapeHtml(midPt.label)}</text>` : ''}
+      <text x="${w - padR}" y="${h - 5}" text-anchor="end" font-size="9.5" fill="#64748B">${escapeHtml(lastPt.label)}</text>
     `;
 
     const dotsHtml = coords.map((c, idx) => {
@@ -1936,24 +1976,23 @@
       return `
         <g class="chart-pt" data-pt-idx="${idx}" style="cursor:pointer;">
           <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="transparent" />
-          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 3.8 : 2.5}" fill="${isLast ? '#E6930E' : '#2F74FF'}" stroke="#FFFFFF" stroke-width="1.5" />
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 3.8 : 2.6}" fill="${isLast ? '#E6930E' : '#2F74FF'}" stroke="#FFFFFF" stroke-width="1.5" />
         </g>
       `;
     }).join('');
 
     const formatTipVal = (v) => `¥${Number(v).toFixed(v < 100 ? 2 : 0)}`;
     const renderTipMarkup = (c) => {
-      const txt = formatTipVal(c.val);
-      const boxW = Math.max(54, txt.length * 6.5 + 14);
+      const txt = `${c.label ? `${c.label} · ` : ''}${formatTipVal(c.val)}`;
+      const boxW = Math.max(66, txt.length * 6.4 + 14);
       const rx = Math.max(padL, Math.min(c.x - boxW / 2, w - padR - boxW));
       const ry = Math.max(2, c.y - 22);
       return `
         <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${boxW.toFixed(1)}" height="17" rx="4" fill="#1B2331" />
-        <text x="${(rx + boxW / 2).toFixed(1)}" y="${(ry + 11.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCD34D">${txt}</text>
+        <text x="${(rx + boxW / 2).toFixed(1)}" y="${(ry + 11.5).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#FCD34D">${escapeHtml(txt)}</text>
       `;
     };
 
-    const lastPt = coords[coords.length - 1];
     containerEl.innerHTML = `
       <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
         <defs>
@@ -2063,38 +2102,39 @@
         }
       }
 
-      const chartPoints = !isInquiry
-        ? buildReferencePriceSeries(activePrice, `${item.slug || item.id}-${selectedVariant ? selectedVariant.id : 0}`, chartRange)
-        : [];
+      const trendData = !isInquiry ? getRealMarketTrend(item, chartRange) : null;
       let chartSectionHtml = '';
-      if (chartPoints.length >= 2) {
-        const firstP = chartPoints[0];
-        const lastP = chartPoints[chartPoints.length - 1];
+      if (trendData && trendData.points.length >= 2) {
+        const pts = trendData.points;
+        const firstP = pts[0].val;
+        const lastP = pts[pts.length - 1].val;
         const diffPct = firstP > 0 ? (((lastP - firstP) / firstP) * 100).toFixed(1) : '0.0';
-        const isDown = Number(diffPct) <= 0;
-        const minHist = Math.min(...chartPoints).toFixed(activePrice < 100 ? 2 : 0);
-        const maxHist = Math.max(...chartPoints).toFixed(activePrice < 100 ? 2 : 0);
-        const avgHist = (chartPoints.reduce((a, b) => a + b, 0) / chartPoints.length).toFixed(activePrice < 100 ? 2 : 0);
+        const diffNum = Number(diffPct);
+        const isDown = diffNum <= 0;
+        const fmt = (n) => Number(n || 0).toFixed(Number(n || 0) < 100 ? 2 : 0);
+        const changeBadgeText = Math.abs(diffNum) < 0.05 ? '持平' : `${isDown ? '↓' : '↑'} ${Math.abs(diffNum)}%`;
 
         chartSectionHtml = `
           <div class="chart-section">
             <div class="chart-head">
               <div class="chart-title-group">
-                <span class="chart-title">价格行情走势</span>
-                <span class="chart-ref-tag">参考行情</span>
-                <span class="chart-change ${isDown ? 'down' : 'up'}">${isDown ? '↓' : '↑'} ${Math.abs(Number(diffPct))}%</span>
+                <span class="chart-title">全网真实行情</span>
+                <span class="chart-ref-tag">${escapeHtml(trendData.metricLabel)}</span>
+                <span class="chart-change ${isDown ? 'down' : 'up'}">${changeBadgeText}</span>
               </div>
               <div class="chart-range-tabs">
-                <button type="button" class="cr-btn ${chartRange === '7d' ? 'active' : ''}" data-chart-range="7d">7天</button>
-                <button type="button" class="cr-btn ${chartRange === '30d' ? 'active' : ''}" data-chart-range="30d">30天</button>
-                <button type="button" class="cr-btn ${chartRange === '90d' ? 'active' : ''}" data-chart-range="90d">90天</button>
+                <button type="button" class="cr-btn ${trendData.effectiveRange === '7d' ? 'active' : ''}" data-chart-range="7d">7天</button>
+                ${trendData.supportsLongRange ? `
+                  <button type="button" class="cr-btn ${trendData.effectiveRange === '30d' ? 'active' : ''}" data-chart-range="30d">近4周</button>
+                  <button type="button" class="cr-btn ${trendData.effectiveRange === '90d' ? 'active' : ''}" data-chart-range="90d">9周大盘</button>
+                ` : ''}
               </div>
             </div>
             <div class="chart-svg-wrap" id="detailPriceChart"></div>
             <div class="chart-stats-bar">
-              <span>区间最低 <strong>¥${minHist}</strong></span>
-              <span>区间均价 <strong>¥${avgHist}</strong></span>
-              <span>区间最高 <strong>¥${maxHist}</strong></span>
+              <span>全网最低 <strong>¥${fmt(trendData.todayLowest)}</strong></span>
+              <span>店铺中位 <strong>${trendData.todayMedian > 0 ? `¥${fmt(trendData.todayMedian)}` : '-'}</strong></span>
+              <span>在售店铺 <strong>${trendData.shopsInStock > 0 ? `${trendData.shopsInStock}家` : '-'}</strong></span>
             </div>
           </div>
         `;
@@ -2599,8 +2639,8 @@
         });
       });
 
-      if (chartPoints.length >= 2) {
-        renderPriceChartSVG(document.getElementById('detailPriceChart'), chartPoints, chartRange);
+      if (trendData && trendData.points.length >= 2) {
+        renderPriceChartSVG(document.getElementById('detailPriceChart'), trendData);
         bodyEl.querySelectorAll('[data-chart-range]').forEach((btn) => {
           btn.addEventListener('click', () => {
             syncFormInputs();
@@ -4474,7 +4514,50 @@
     });
   }
 
+  function guardOfficialOrigin() {
+    const ALLOWED_HOSTS = new Set([
+      '1658511956-alt.github.io',
+      'node.tailcf6b7c.ts.net',
+      'localhost',
+      '127.0.0.1'
+    ]);
+    const host = String(window.location.hostname || '').toLowerCase();
+    if (ALLOWED_HOSTS.has(host)) return;
+    if (document.getElementById('officialOriginWarnBanner')) return;
+    const OFFICIAL_URL = 'https://1658511956-alt.github.io/ai-buff-preview/';
+    const banner = document.createElement('div');
+    banner.id = 'officialOriginWarnBanner';
+    banner.setAttribute('role', 'alert');
+    banner.style.cssText = [
+      'position:sticky',
+      'top:0',
+      'z-index:2147483647',
+      'background:#B91C1C',
+      'color:#FFFFFF',
+      'padding:10px 14px',
+      'font-size:13px',
+      'line-height:1.5',
+      'font-weight:700',
+      'text-align:center',
+      'box-shadow:0 4px 14px rgba(0,0,0,0.22)'
+    ].join(';');
+    banner.innerHTML =
+      '⚠️ 安全提醒：当前页面不是官方域名（' + escapeHtml(host || '本地副本') + '），请勿扫码付款或填写账号。 ' +
+      '<a href="' + OFFICIAL_URL + '" style="color:#FEF08A;text-decoration:underline;margin-left:6px;white-space:nowrap;">前往唯一官方站点 →</a>';
+    document.body.insertBefore(banner, document.body.firstChild);
+  }
+
+  async function loadMarketTrends() {
+    try {
+      const mt = await apiFetch('/api/market-trends', { method: 'GET' });
+      if (mt && mt.plans) state.marketTrends = mt;
+    } catch (_e) {
+      // ignore non-fatal trend fetch failures
+    }
+  }
+
   async function init() {
+    guardOfficialOrigin();
     bindNoZoomGuards();
     renderPlatformGrid();
     bindGlobalEvents();
@@ -4482,8 +4565,13 @@
       copyText(OFFICIAL_QQ_GROUP, `已复制官方 QQ 群号：${OFFICIAL_QQ_GROUP}`);
     });
     startLiveVersionWatcher();
+    const demoTrends = window.__AIBUFF_DEMO_DATA__ && window.__AIBUFF_DEMO_DATA__.marketTrends;
+    if (demoTrends && demoTrends.plans) {
+      state.marketTrends = demoTrends;
+    }
     await Promise.all([fetchHealth(), fetchMe()]);
     await Promise.all([
+      loadMarketTrends(),
       loadProducts(),
       loadResources(),
       loadOrders(),
