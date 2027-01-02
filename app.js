@@ -284,6 +284,8 @@
       if (feat === 'codex') items = items.filter((p) => p.codexSupport === 'full' || p.antigravitySupport === 'supported' || p.category === 'coding');
       if (feat === 'topup') items = items.filter((p) => p.deliveryType === 'topup');
       if (feat === 'pro') items = items.filter((p) => /100|200|500|Ultra|Max|Heavy|高配/i.test(String(p.usdTier || '') + ' ' + String(p.tierGroup || '')));
+      if (feat === 'promo' || feat === 'wool') items = items.filter((p) => p.tierGroup === '官方羊毛' || (p.sceneTags || []).some((t) => /羊毛/.test(String(t))));
+      if (feat === 'warranty30') items = items.filter((p) => Number(p.warrantyDays || 0) >= 30);
       if (q) {
         items = items.filter((p) => (p.name + ' ' + p.subtitle + ' ' + p.plainDesc + ' ' + p.categoryLabel).toLowerCase().includes(q));
       }
@@ -1809,6 +1811,7 @@
         <div class="sub-filter-strip" style="padding:0;flex-wrap:wrap">
           ${[
             { k: '', l: '不限' },
+            { k: 'promo', l: '🎁 官方羊毛/长期福利' },
             { k: 'chat', l: '日常聊天' },
             { k: 'codex', l: '可写代码(Codex)' },
             { k: 'antigravity', l: '支持反重力' },
