@@ -2599,8 +2599,18 @@
       }
 
       footerEl.classList.remove('hidden');
+      const isHighTicket = !isInquiry && Number(activePrice) >= HIGH_TICKET_THRESHOLD;
       if (isInquiry) {
-        footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>按需另询档位，暂不自助下单</button>`;
+        footerEl.innerHTML = `<button type="button" class="btn-gold" style="width:100%" id="highTicketContactBtn">联系客服核价与排期 →</button>`;
+      } else if (isHighTicket) {
+        const unitStr = Number(activePrice).toFixed(2);
+        footerEl.innerHTML = `
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">高阶档位 · 人工 1 对 1 对接</div>
+            <div class="text-gold" style="font-size:17.5px;font-weight:900;">¥${unitStr}</div>
+          </div>
+          <button type="button" class="btn-gold" style="flex:1.05;" id="highTicketContactBtn">联系客服下单 →</button>
+        `;
       } else if (!activeStockInfo.canOrder) {
         footerEl.innerHTML = `<button type="button" class="btn-secondary" style="width:100%" disabled>当前规格已售罄</button>`;
       } else {
@@ -2617,6 +2627,14 @@
         `;
       }
 
+      const htContactBtn = document.getElementById('highTicketContactBtn');
+      if (htContactBtn) {
+        htContactBtn.addEventListener('click', () => {
+          closeAllSheets();
+          openHighTicketServiceSheet(item, activePrice, activeDelivery, warrantyDurationText);
+        });
+      }
+
       const stepSubmitBtn = document.getElementById('fixedSubmitOrderBtn');
       if (stepSubmitBtn) {
         stepSubmitBtn.addEventListener('click', () => openNoticeModal());
@@ -2624,6 +2642,61 @@
     };
 
     renderDetailContent();
+  }
+
+  const HIGH_TICKET_THRESHOLD = 500;
+  const OFFICIAL_QQ_GROUP = '1140169004';
+  const WECHAT_GROUP_QR_IMG = '';
+
+  function openHighTicketServiceSheet(item, activePrice, activeDelivery, warrantyText) {
+    stopPaySheetTimers();
+    const titleEl = document.getElementById('genericSheetTitle');
+    const bodyEl = document.getElementById('genericSheetBody');
+    const amountStr = Number(activePrice || 0).toFixed(2);
+    const consultText = `你好，我要办理：${item.title}（¥${amountStr}，${activeDelivery}），请协助确认实时库存与开通流程。`;
+
+    titleEl.textContent = '高价档位 · 专属客服对接';
+    bodyEl.innerHTML = `
+      <div class="ht-svc-card">
+        <div class="ht-svc-head">
+          <div class="ht-svc-title">${escapeHtml(item.title)}</div>
+          <div class="ht-svc-price">¥${amountStr}</div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.55;">
+          <div>交付方式：<strong>${escapeHtml(activeDelivery)}</strong> · 质保边界：<strong>${escapeHtml(warrantyText)}</strong></div>
+          <div style="margin-top:4px;color:#B45309;font-weight:700;">💡 满 ¥500 高阶档位统一走人工 1 对 1 核验排期，不直接线上扣款，确保账号与库存稳妥后再办理。</div>
+        </div>
+      </div>
+
+      <div class="ht-svc-qr-box">
+        ${WECHAT_GROUP_QR_IMG ? `
+          <img src="${escapeHtml(WECHAT_GROUP_QR_IMG)}" alt="官方微信客服群二维码" />
+          <div style="font-size:13px;font-weight:800;color:#111827;">长按 / 微信扫码进客服群对接</div>
+          <div style="font-size:11.5px;color:#64748B;margin-top:3px;">进群发送下方商品信息，客服 1 对 1 核验开通</div>
+        ` : `
+          <div style="font-size:13.5px;font-weight:800;color:#111827;margin-bottom:4px;">💬 微信客服群二维码</div>
+          <div style="font-size:12px;color:#64748B;line-height:1.55;">微信群二维码正在同步中，当前请直接加入下方<strong>官方 QQ 群</strong>极速对接办理</div>
+        `}
+      </div>
+
+      <div class="ht-svc-qq-box">
+        <div style="min-width:0;">
+          <div style="font-size:11.5px;color:#1D4ED8;font-weight:800;">官方交流 / 大额对接 QQ 群</div>
+          <div style="font-size:17px;font-weight:900;color:#0F172A;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:2px;">${OFFICIAL_QQ_GROUP}</div>
+        </div>
+        <button type="button" class="btn-sm btn-sm-primary" id="htCopyQqGroupBtn">复制 QQ 群号</button>
+      </div>
+
+      <button type="button" class="btn-gold" id="htCopyConsultMsgBtn">一键复制本品咨询信息发群/客服</button>
+    `;
+    openSheet('genericSheet');
+
+    document.getElementById('htCopyQqGroupBtn')?.addEventListener('click', () => {
+      copyText(OFFICIAL_QQ_GROUP, `已复制官方 QQ 群号：${OFFICIAL_QQ_GROUP}`);
+    });
+    document.getElementById('htCopyConsultMsgBtn')?.addEventListener('click', () => {
+      copyText(consultText, '已复制商品咨询信息，进群粘贴即可极速对接');
+    });
   }
 
   function buildPayBrandSvg(channel) {
@@ -4345,6 +4418,9 @@
     bindNoZoomGuards();
     renderPlatformGrid();
     bindGlobalEvents();
+    document.getElementById('officialQqGroupBar')?.addEventListener('click', () => {
+      copyText(OFFICIAL_QQ_GROUP, `已复制官方 QQ 群号：${OFFICIAL_QQ_GROUP}`);
+    });
     startLiveVersionWatcher();
     await Promise.all([fetchHealth(), fetchMe()]);
     await Promise.all([
