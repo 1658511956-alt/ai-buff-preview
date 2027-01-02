@@ -5258,11 +5258,11 @@ body.is-scroll-locked {
 }
 
 .pay1688-qr-frame {
-  width: 188px;
-  min-height: 164px;
+  width: 212px;
+  min-height: 196px;
   height: auto;
   margin: 0 auto 10px;
-  padding: 10px;
+  padding: 12px 12px 10px;
   border-radius: 14px;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
@@ -5272,14 +5272,72 @@ body.is-scroll-locked {
   align-items: center;
   justify-content: center;
   position: relative;
+  touch-action: auto !important;
+  -webkit-touch-callout: default !important;
 }
 
-.pay1688-qr-frame img {
+.pay1688-qr-frame img,
+.pay1688-qr-bare img,
+.qr-zoom-img {
   display: block;
-  width: 164px;
-  height: 164px;
+  width: 188px;
+  height: 188px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 0 !important;
+  touch-action: auto !important;
+  -webkit-touch-callout: default !important;
+  -webkit-user-select: auto !important;
+  user-select: auto !important;
+  pointer-events: auto !important;
+  cursor: zoom-in;
+}
+
+.qr-zoom-hint {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.qr-lightbox-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  touch-action: auto !important;
+  -webkit-touch-callout: default !important;
+}
+
+.qr-lightbox-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+  touch-action: auto !important;
+  -webkit-touch-callout: default !important;
+}
+
+.qr-lightbox-card img {
+  display: block;
+  width: 248px;
+  height: 248px;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 0 !important;
+  touch-action: auto !important;
+  -webkit-touch-callout: default !important;
+  -webkit-user-select: auto !important;
+  user-select: auto !important;
 }
 
 .pay1688-qr-cap {

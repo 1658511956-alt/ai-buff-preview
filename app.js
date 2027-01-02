@@ -2704,6 +2704,45 @@
     });
   }
 
+  function openQrPreview(imgSrc, captionText) {
+    if (!imgSrc) return;
+    let absUrl = imgSrc;
+    try {
+      absUrl = new URL(imgSrc, window.location.href).href;
+    } catch (_e) {
+      // keep raw
+    }
+    if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
+      try {
+        window.WeixinJSBridge.invoke('imagePreview', {
+          current: absUrl,
+          urls: [absUrl],
+        });
+        return;
+      } catch (_e) {
+        // fallback to custom clean lightbox
+      }
+    }
+    const old = document.getElementById('qrLightboxOverlay');
+    if (old) old.remove();
+    const mask = document.createElement('div');
+    mask.id = 'qrLightboxOverlay';
+    mask.className = 'qr-lightbox-mask';
+    mask.innerHTML = `
+      <div class="qr-lightbox-card">
+        <img src="${escapeHtml(absUrl)}" alt="长按识别二维码" />
+        <div style="margin-top:10px;font-size:13px;font-weight:800;color:#0F172A;">${escapeHtml(captionText || '长按上方二维码识别付款')}</div>
+        <div style="margin-top:4px;font-size:11.5px;color:#64748B;">微信内长按图片即可直接弹出「识别图中二维码」</div>
+        <button type="button" class="btn-secondary" style="margin-top:12px;width:100%;" id="closeQrLightboxBtn">关闭返回</button>
+      </div>
+    `;
+    document.body.appendChild(mask);
+    mask.addEventListener('click', (ev) => {
+      if (ev.target === mask) mask.remove();
+    });
+    document.getElementById('closeQrLightboxBtn')?.addEventListener('click', () => mask.remove());
+  }
+
   function buildPayBrandSvg(channel) {
     if (channel === 'alipay') {
       return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.6 14.3c-1.8-.6-3.7-1.4-4.7-1.9.7-1.3 1.3-2.9 1.6-4.4H12V6.4h4.4V5.1H12V3h-1.8v2.1H5.8v1.3h4.4V8H6.5v1.3h6.9c-.3 1-.7 2-1.2 2.9-1.7-.7-3.4-1.1-4.8-1.1-2.2 0-3.7 1.2-3.7 3 0 1.9 1.6 3.1 3.9 3.1 2 0 3.7-.9 5-2.3 1.7.9 4.2 2 6.8 3.1l.9-1.8c-.5-.2-1.1-.4-1.7-.9Zm-11 .9c-1.4 0-2.2-.6-2.2-1.5 0-1 .9-1.6 2.3-1.6 1.1 0 2.3.4 3.6 1-1 1.4-2.3 2.1-3.7 2.1Z"/></svg>';
@@ -2794,8 +2833,9 @@
           </div>
           <div class="pay1688-panel-body">
             <div class="pay1688-qr-frame">
-              <img src="${escapeHtml(wxDisplayQrImg)}" onerror="this.onerror=null;this.src='${WECHAT_QR_IMG_LOCAL}';" alt="微信收款码" />
+              <img src="${escapeHtml(wxDisplayQrImg)}" onerror="this.onerror=null;this.src='${WECHAT_QR_IMG_LOCAL}';" alt="微信收款码" class="qr-zoom-img" data-qr-preview-src="${escapeHtml(wxDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(isFixedWxQr ? `微信扫码付 ¥${amountStr}（已定额免手输）` : `微信扫码付 ¥${amountStr}`)}" />
               <div class="pay1688-qr-cap">${isFixedWxQr ? `已固定金额 ¥${amountStr}（免手输）· 一起吃青蛙（**舟）` : (isWeChatBrowser ? '长按二维码识别付款 · 一起吃青蛙（**舟）' : '微信扫一扫付款 · 一起吃青蛙（**舟）')}</div>
+              <button type="button" class="qr-zoom-hint" data-qr-preview-src="${escapeHtml(wxDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(isFixedWxQr ? `微信扫码付 ¥${amountStr}（已定额免手输）` : `微信扫码付 ¥${amountStr}`)}">🔍 点图弹窗放大 · 长按识别更灵敏</button>
             </div>
             <div class="pay1688-steps">
               <div><strong>①</strong> ${isFixedWxQr ? `${isWeChatBrowser ? '长按识别上方二维码' : '截屏/保存上方二维码用微信「扫一扫」'}，已固定金额 <strong>¥${amountStr}</strong>（无需手输）` : `${isWeChatBrowser ? '长按识别上方微信收款码直接付款' : '截屏/保存上方收款码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）`}</div>
@@ -2817,8 +2857,9 @@
               ${buildPayBrandSvg('alipay')} ${isMobileDevice ? `打开支付宝 App 直接付款 ¥${amountStr} ↗` : `电脑端请用手机支付宝扫下方收款码 ¥${amountStr}`}
             </a>
             <div class="pay1688-qr-frame" id="alipayQrFrameBox">
-              <img src="${escapeHtml(aliDisplayQrImg)}" onerror="this.onerror=null;this.src='${ALIPAY_QR_IMG_LOCAL}';" alt="支付宝收款码" />
+              <img src="${escapeHtml(aliDisplayQrImg)}" onerror="this.onerror=null;this.src='${ALIPAY_QR_IMG_LOCAL}';" alt="支付宝收款码" class="qr-zoom-img" data-qr-preview-src="${escapeHtml(aliDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(`支付宝扫一扫付 ¥${amountStr}`)}" />
               <div class="pay1688-qr-cap">${isWeChatBrowser ? '微信内长按保存图片 → 打开支付宝扫一扫' : `已自动带入 ¥${amountStr} 与单号备注 · 支付宝扫一扫`}</div>
+              <button type="button" class="qr-zoom-hint" data-qr-preview-src="${escapeHtml(aliDisplayQrImg)}" data-qr-preview-cap="${escapeHtml(`支付宝扫一扫付 ¥${amountStr}`)}">🔍 点图放大 / 长按保存</button>
             </div>
             <div class="pay1688-steps">
               <div><strong>①</strong> ${isWeChatBrowser ? '微信限制直跳支付宝：点右上角「···」→「在浏览器打开」即可一键拉起支付宝，或保存上方码去支付宝扫一扫' : isMobileDevice ? '点击上方蓝色按钮直接唤醒支付宝 App 付款，未弹出时可扫上方收款码' : '请直接打开手机支付宝「扫一扫」上方收款码完成付款'}</div>
@@ -2883,6 +2924,12 @@
         btn.addEventListener('click', () => {
           payChannel = btn.dataset.payChannel;
           renderPayBody();
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-qr-preview-src]').forEach((el) => {
+        el.addEventListener('click', () => {
+          openQrPreview(el.dataset.qrPreviewSrc, el.dataset.qrPreviewCap);
         });
       });
 
