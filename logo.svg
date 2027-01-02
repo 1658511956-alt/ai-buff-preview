@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <clipPath id="bt-clip"><rect x="8" y="8" width="240" height="240" rx="64"/></clipPath>
+    <linearGradient id="bt-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+      <stop offset="48%" stop-color="#F8FAFC" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="bt-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bt-caustic" cx="62%" cy="94%" r="56%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bt-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="32%" stop-color="#E0F2FE" stop-opacity="0.48"/>
+      <stop offset="70%" stop-color="#94A3B8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="bt-main" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#bt-clip)">
+    <rect x="8" y="8" width="240" height="240" rx="64" fill="url(#bt-body)"/>
+    <rect x="8" y="8" width="240" height="240" rx="64" fill="url(#bt-caustic)"/>
+    <path d="M 8 8 L 248 8 L 248 92 Q 128 134 8 88 Z" fill="url(#bt-sheen)"/>
+    <ellipse cx="56" cy="38" rx="60" ry="22" transform="rotate(-18 56 38)" fill="#FFFFFF" opacity="0.46"/>
+  </g>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="62.5" fill="none" stroke="url(#bt-rim)" stroke-width="3"/>
+  <rect x="13" y="13" width="230" height="230" rx="59" fill="none" stroke="#FFFFFF" stroke-opacity="0.44" stroke-width="1.2"/>
+  
+          <g transform="translate(128, 128) rotate(-42)" fill="url(#bt-main)">
+            <rect x="-50" y="-52" width="60" height="22" rx="11" opacity="0.58"/>
+            <circle cx="34" cy="-41" r="11" fill="#2563EB"/>
+            <rect x="-62" y="-11" width="124" height="22" rx="11"/>
+            <rect x="-26" y="30" width="84" height="22" rx="11" opacity="0.80"/>
+          </g>
+        
+</svg>

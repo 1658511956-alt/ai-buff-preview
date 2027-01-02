@@ -2277,6 +2277,94 @@ a {
   flex-wrap: wrap;
 }
 
+.admin-header .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.admin-brand-text {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: #F8FAFC;
+  white-space: nowrap;
+}
+
+.admin-gate-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 13px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #EEF2F7;
+}
+
+.admin-gate-brand-name {
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: #0F172A;
+  line-height: 1.15;
+}
+
+.admin-gate-brand-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+/* AI·BUFF 官方 Aqua 液态玻璃 Logo 底座适配（兼容浅色玻璃顶栏与深色商家顶栏，零杂边） */
+.brand-aqua-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.brand-aqua-tile::before {
+  content: "";
+  position: absolute;
+  inset: 3.3%;
+  border-radius: 26.6%;
+  background: linear-gradient(145deg, #FFFFFF 0%, #EFF6FF 55%, #DBEAFE 100%);
+  box-shadow: 0 2.5px 7px rgba(37, 99, 235, 0.16), 0 1px 2px rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+}
+
+.brand-aqua-tile > img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.brand-aqua-tile-sm {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-aqua-tile-admin {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-aqua-tile-admin::before {
+  background: linear-gradient(145deg, #FFFFFF 0%, #E0F2FE 60%, #BAE6FD 100%);
+  box-shadow: 0 3px 10px rgba(56, 189, 248, 0.28), 0 1px 3px rgba(2, 6, 23, 0.45);
+}
+
+.brand-aqua-tile-lg {
+  width: 40px;
+  height: 40px;
+}
+
 .admin-header-actions {
   display: flex;
   align-items: center;
@@ -3326,9 +3414,17 @@ body.theme-editorial-light .ed-shop-header .header-row-centered {
 }
 
 body.theme-editorial-light .ed-shop-header .header-brand-center {
-  display: flex;
-  align-items: baseline;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  max-width: calc(100% - 108px);
+}
+
+.ed-brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
 }
 
 .ed-brand-mark {
@@ -3336,12 +3432,18 @@ body.theme-editorial-light .ed-shop-header .header-brand-center {
   font-weight: 900;
   letter-spacing: -0.3px;
   color: #111827;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .ed-brand-sub {
   font-size: 12px;
   font-weight: 600;
   color: #6B7280;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ed-icon-btn {
@@ -5156,14 +5258,15 @@ body.is-scroll-locked {
 }
 
 .pay1688-qr-frame {
-  width: 176px;
-  height: 176px;
+  width: min(100%, 248px);
+  min-height: 176px;
+  height: auto;
   margin: 0 auto 10px;
-  padding: 10px;
-  border-radius: 14px;
+  padding: 8px;
+  border-radius: 16px;
   background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5172,10 +5275,20 @@ body.is-scroll-locked {
 }
 
 .pay1688-qr-frame img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 340px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 10px;
+}
+
+.pay1688-qr-cap {
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.35;
 }
 
 .pay1688-qr-badge {

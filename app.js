@@ -144,11 +144,96 @@
     }
   }
 
-  async function apiFetch(url, _options = {}) {
+  const LIVE_API_ORIGIN = 'https://node.tailcf6b7c.ts.net';
+  const LIVE_GUEST_TOKEN_KEY = 'ab_live_guest_token';
+  const ALIPAY_DIRECT_URL = 'https://qr.alipay.com/tsx12521okq5ppdda40ha55';
+  const WECHAT_QR_IMG_LOCAL = './assets/pay/wechat-qr.jpg';
+  const ALIPAY_QR_IMG_LOCAL = './assets/pay/alipay-qr.png';
+  let liveApiOnline = true;
+
+  function getStoredGuestToken() {
+    try {
+      return localStorage.getItem(LIVE_GUEST_TOKEN_KEY) || '';
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  function saveStoredGuestToken(token) {
+    if (!token) return;
+    try {
+      localStorage.setItem(LIVE_GUEST_TOKEN_KEY, String(token));
+    } catch (_e) {
+      // ignore storage quota errors
+    }
+  }
+
+  async function tryLiveBackendFetch(url, options = {}) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), options.timeoutMs || 5500) : null;
+    try {
+      const headers = { ...(options.headers || {}) };
+      const guestToken = getStoredGuestToken();
+      if (guestToken) headers['X-Guest-Token'] = guestToken;
+      let body = options.body;
+      if (body !== undefined && body !== null && typeof body !== 'string') {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(body);
+      }
+      const res = await fetch(`${LIVE_API_ORIGIN}${url}`, {
+        method: options.method || 'GET',
+        headers,
+        body,
+        mode: 'cors',
+        credentials: 'omit',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_e) {
+        data = {};
+      }
+      if (data && data.guestToken) {
+        saveStoredGuestToken(data.guestToken);
+      }
+      liveApiOnline = true;
+      if (!res.ok) {
+        const err = new Error(data.error || data.message || `请求失败 (${res.status})`);
+        err.status = res.status;
+        err.isHttpError = true;
+        throw err;
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function apiFetch(url, options = {}) {
     const demo = window.__AIBUFF_DEMO_DATA__ || { products: [], resources: [] };
     const cleanUrl = String(url || '');
+    const method = String(options.method || 'GET').toUpperCase();
+
+    try {
+      return await tryLiveBackendFetch(cleanUrl, options);
+    } catch (err) {
+      if (err && err.isHttpError) {
+        throw err;
+      }
+      liveApiOnline = false;
+    }
+
     if (cleanUrl === '/api/health') {
-      return { demoMode: true, publicBaseUrl: '', payContact: '演示模式已禁用真实收款与联系方式' };
+      return {
+        demoMode: false,
+        publicBaseUrl: '',
+        payContact: '付款后如未自动同步，请复制订单号联系站长微信核款发号',
+        alipayUrl: ALIPAY_DIRECT_URL,
+        wechatPayUrl: WECHAT_QR_IMG_LOCAL,
+        alipayQrImage: ALIPAY_QR_IMG_LOCAL,
+        wechatQrImage: WECHAT_QR_IMG_LOCAL
+      };
     }
     if (cleanUrl === '/api/auth/me') {
       return { user: null };
@@ -156,8 +241,8 @@
     if (cleanUrl.startsWith('/api/products/')) {
       const idStr = decodeURIComponent(cleanUrl.slice('/api/products/'.length).split('?')[0]);
       const found = demo.products.find((p) => String(p.id) === idStr || p.slug === idStr);
-      if (!found) throw new Error('示例商品不存在');
-      return { product: found };
+      if (!found) throw new Error('商品不存在');
+      return { item: found, product: found };
     }
     if (cleanUrl.startsWith('/api/products')) {
       const qs = cleanUrl.includes('?') ? cleanUrl.split('?')[1] : '';
@@ -197,10 +282,12 @@
       if (rcat !== 'all') items = items.filter((r) => r.category === rcat);
       return { items };
     }
-    if (cleanUrl === '/api/orders') {
+    if (cleanUrl === '/api/orders' && method === 'GET') {
       return { items: [] };
     }
-    throw new Error('演示预览模式已禁用真实下单、付款、登录及后台接口');
+    const offErr = new Error('实时下单服务暂时离线，请扫码付款后复制订单信息联系客服处理');
+    offErr.isOffline = true;
+    throw offErr;
   }
 
   /* ==================== 字段映射（白话卡片 + 多规格） ==================== */
@@ -2362,7 +2449,7 @@
           });
         }
 
-        const handleConfirmNoticePay = () => {
+        const handleConfirmNoticePay = async () => {
           syncFormInputs();
           const ackChecked = Boolean(document.getElementById('noticeWarrantyAck')?.checked);
 
@@ -2424,10 +2511,37 @@
           }
 
           const finalTotalNum = Number((activePrice * formState.qty).toFixed(2));
+          try {
+            const createdRes = await apiFetch('/api/orders', {
+              method: 'POST',
+              body: {
+                productId: Number(item.id),
+                variantId: selectedVariant ? Number(selectedVariant.id) : null,
+                qty: formState.qty,
+                contact: formState.contact.trim(),
+                targetAccount: formState.targetAccount.trim(),
+                warrantyAck: true
+              }
+            });
+            const liveOrder = normalizeOrder(createdRes.order || createdRes);
+            closePresalesModal();
+            closeAllSheets();
+            loadOrders().catch(() => {});
+            openConfirmPaySheet(liveOrder, true);
+            return;
+          } catch (err) {
+            if (err && err.isHttpError) {
+              if (modalForm) setInlineError(modalForm, err.message);
+              showToast(err.message);
+              return;
+            }
+          }
+
           const rndCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+          const nowTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
           const previewOrder = {
             id: `preview-${rndCode}`,
-            orderNo: `AB-20270101-${rndCode}`,
+            orderNo: `AB-${nowTag}-${rndCode}`,
             productTitle: item.title,
             variantName: activeVariantCleanName,
             qty: formState.qty,
@@ -2437,7 +2551,8 @@
             warrantyDesc: warrantyDurationText,
             statusRaw: 'pending_pay',
             statusLabel: '待付款',
-            deliveryPayload: ''
+            deliveryPayload: '',
+            isOfflineFallback: true
           };
           closePresalesModal();
           openConfirmPaySheet(previewOrder, true);
@@ -2582,6 +2697,9 @@
       const channelName = payChannel === 'alipay' ? '支付宝' : '微信支付';
       const defaultNote = userEditedPayNote ? customPayNote : makeDefaultNote(payChannel);
       const amountStr = Number(order.totalPrice || 0).toFixed(2);
+      const aliDirectUrl = (state.health.alipayUrl && !/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(state.health.alipayUrl))
+        ? state.health.alipayUrl
+        : ALIPAY_DIRECT_URL;
 
       const wxPanelHtml = `
         <div class="pay1688-panel is-wx">
@@ -2591,11 +2709,11 @@
           </div>
           <div class="pay1688-panel-body">
             <div class="pay1688-qr-frame">
-              ${buildPlaceholderQrSvg('wechat')}
-              <span class="pay1688-qr-badge">微信收款码 · 待接入真实通道</span>
+              <img src="${WECHAT_QR_IMG_LOCAL}" alt="微信收款码" />
+              <div class="pay1688-qr-cap">${isWeChatBrowser ? '长按二维码识别付款 · 一起吃青蛙（**舟）' : '微信扫一扫付款 · 一起吃青蛙（**舟）'}</div>
             </div>
             <div class="pay1688-steps">
-              <div><strong>①</strong> ${isWeChatBrowser ? '长按识别上方微信二维码直接付款' : '截屏/保存上方二维码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）</div>
+              <div><strong>①</strong> ${isWeChatBrowser ? '长按识别上方微信收款码直接付款' : '截屏/保存上方收款码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）</div>
               <div><strong>②</strong> 付款备注请填订单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
               <div><strong>③</strong> 确认收到款项后，本页自动同步发放卡密</div>
             </div>
@@ -2613,18 +2731,15 @@
             <button type="button" class="pay1688-jump-btn is-ali" id="alipayDirectJumpBtn">
               ${buildPayBrandSvg('alipay')} 打开支付宝 App 直接付款 ¥${amountStr} ↗
             </button>
+            <div class="pay1688-qr-frame">
+              <img src="${ALIPAY_QR_IMG_LOCAL}" alt="支付宝收款码" />
+              <div class="pay1688-qr-cap">打开支付宝「扫一扫」或截屏识别付款</div>
+            </div>
             <div class="pay1688-steps">
-              <div><strong>①</strong> ${isWeChatBrowser ? '当前在微信内，若无法直跳请点右上角「···」用浏览器打开，或扫下方二维码' : '点击上方蓝色按钮直接跳转支付宝完成付款'}</div>
+              <div><strong>①</strong> ${isWeChatBrowser ? '微信内可直接保存上方码用支付宝扫一扫，或点右上角「···」用浏览器打开一键直跳' : '手机端可直接点上方蓝色按钮跳支付宝，或使用支付宝扫一扫上方收款码'}</div>
               <div><strong>②</strong> 付款金额 <strong>¥${amountStr}</strong>，备注单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
               <div><strong>③</strong> 确认收款后本页自动同步发放卡密</div>
             </div>
-            <details class="pay1688-qr-details" ${isWeChatBrowser ? 'open' : ''}>
-              <summary>或使用支付宝扫一扫二维码付款 ▾</summary>
-              <div class="pay1688-qr-frame" style="margin-top:8px;">
-                ${buildPlaceholderQrSvg('alipay')}
-                <span class="pay1688-qr-badge">支付宝收款码 · 待接入真实通道</span>
-              </div>
-            </details>
           </div>
         </div>
       `;
@@ -2695,9 +2810,9 @@
       if (aliJumpBtn) {
         aliJumpBtn.addEventListener('click', () => {
           if (isWeChatBrowser) {
-            showToast('微信内限制直跳支付宝，请点右上角用浏览器打开或扫下方码');
+            showToast('微信内限制直跳支付宝，请长按保存下方收款码用支付宝扫一扫，或右上角用浏览器打开');
           } else {
-            showToast('已预留支付宝一键跳转入口，接入收款通道后将直接拉起支付宝 App');
+            window.location.href = aliDirectUrl;
           }
         });
       }
@@ -2712,8 +2827,27 @@
           customPayNote = val;
         });
       }
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        setInlineError(form, '');
+        const payNote = String(new FormData(form).get('payNote') || '').trim();
+        if (!order.isOfflineFallback && !String(order.id).startsWith('preview-')) {
+          try {
+            const data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/confirm-pay`, {
+              method: 'POST',
+              body: { payNote, payChannel }
+            });
+            const updated = normalizeOrder(data.order || data);
+            await Promise.all([loadOrders().catch(() => {}), loadProducts().catch(() => {})]);
+            renderPayResultSheet(updated);
+            return;
+          } catch (err) {
+            if (err && err.isHttpError) {
+              setInlineError(form, err.message);
+              return;
+            }
+          }
+        }
         stopPaySheetTimers();
         const titleEl2 = document.getElementById('genericSheetTitle');
         const bodyEl2 = document.getElementById('genericSheetBody');
@@ -2726,7 +2860,7 @@
             <div>商品：${escapeHtml(order.productTitle)}（${escapeHtml(order.variantName)} × ${order.qty}）</div>
           </div>
           <div class="pay1688-sync-box">
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>接入真实收款通道或本机穿透后台核款后，本页 3 秒内自动弹出卡密</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>请复制下方订单信息发给客服加速核款发卡</span>
           </div>
           <button type="button" class="btn-gold" style="width:100%" id="copySelectedOrderSpecBtn">复制已选档位与单号发给客服</button>
         `;
@@ -2752,27 +2886,34 @@
   }
 
   function renderPayResultSheet(order) {
+    stopPaySheetTimers();
     const titleEl = document.getElementById('genericSheetTitle');
     const bodyEl = document.getElementById('genericSheetBody');
     const hasCred = Boolean(order.deliveryPayload);
     const isAwaiting = order.statusRaw === 'awaiting_verify';
 
     titleEl.textContent = hasCred
-      ? '已出库交付凭证'
+      ? '已收款 · 卡密已发放'
       : isAwaiting
-      ? '已提交付款说明'
-      : '已确认 · 等待人工履约';
+      ? '等待确认收款'
+      : '已核款 · 等待人工履约';
 
     bodyEl.innerHTML = `
       <div class="detail-block" style="background:${hasCred ? '#ECFDF5' : isAwaiting ? '#FFFBEB' : '#EFF6FF'};border-color:${hasCred ? '#A7F3D0' : isAwaiting ? '#FDE68A' : '#BFDBFE'};color:#18202C;">
-        <h5>${hasCred ? '✅ 已发放交付凭证' : isAwaiting ? '🕒 等待管理员核款' : '⏳ 已核款，等待人工履约'}</h5>
+        <h5>${hasCred ? '✅ 收款已确认 · 卡密已自动发放' : isAwaiting ? '🕒 正在核对收款（未到账绝不发卡）' : '⏳ 已核款，等待人工履约'}</h5>
         <div>当前状态：<strong>${escapeHtml(order.statusLabel)}</strong></div>
-        <div>订单号：${escapeHtml(order.orderNo)}</div>
+        <div>订单号：<strong>${escapeHtml(order.orderNo)}</strong> · 金额 <strong>¥${order.totalPrice.toFixed(2)}</strong></div>
       </div>
+      ${!hasCred && (isAwaiting || order.statusRaw === 'paid_processing') ? `
+        <div class="pay1688-sync-box">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>每 3 秒自动同步收款状态，到账后本页自动弹出卡密</span>
+          <button type="button" class="btn-sm btn-sm-outline" id="manualRefreshPayStateBtn">立即刷新</button>
+        </div>
+      ` : ''}
       ${hasCred ? `
         <div class="cred-box">
           <div class="cred-head">
-            <span>交付凭证</span>
+            <span>交付凭证 / 卡密</span>
             <button type="button" class="btn-sm btn-sm-primary" id="copyPayCredBtn">一键复制凭证</button>
           </div>
           <div class="cred-line">${escapeHtml(order.deliveryPayload)}</div>
@@ -2792,6 +2933,31 @@
         closeAllSheets();
         switchTab('orders');
       });
+    }
+
+    const pollOnce = async () => {
+      try {
+        const data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}`, { method: 'GET' });
+        const latest = normalizeOrder(data.order || data);
+        if (latest.deliveryPayload || latest.statusRaw !== order.statusRaw) {
+          await loadOrders();
+          renderPayResultSheet(latest);
+        }
+      } catch (_e) {
+        // ignore transient poll failure
+      }
+    };
+
+    const manualBtn = document.getElementById('manualRefreshPayStateBtn');
+    if (manualBtn) {
+      manualBtn.addEventListener('click', () => {
+        showToast('正在同步最新收款状态...');
+        pollOnce();
+      });
+    }
+
+    if (!hasCred && (isAwaiting || order.statusRaw === 'paid_processing')) {
+      payOrderPollTimer = setInterval(pollOnce, 3000);
     }
   }
 
