@@ -1,5 +1,5 @@
 window.__AIBUFF_DEMO_DATA__ = {
-  "generatedAt": "2027-01-02T11:32:53.039Z",
+  "generatedAt": "2027-01-02T11:43:15.964Z",
   "boardSyncedAt": "2027-01-02 19:24:21 BJT",
   "products": [
     {
@@ -48,7 +48,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 10,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 1,
@@ -169,7 +169,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 30,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 6,
@@ -265,7 +265,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 40,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 8,
@@ -336,7 +336,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 45,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 35,
@@ -409,7 +409,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 50,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 10,
@@ -482,7 +482,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 60,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 12,
@@ -580,7 +580,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 70,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 14,
@@ -678,7 +678,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 80,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 16,
@@ -799,7 +799,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 90,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 20,
@@ -920,7 +920,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 100,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 23,
@@ -1016,7 +1016,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 110,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 25,
@@ -1089,7 +1089,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 120,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 26,
@@ -1164,7 +1164,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 130,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 27,
@@ -1262,7 +1262,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 140,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 29,
@@ -1358,7 +1358,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 150,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 31,
@@ -1498,7 +1498,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 170,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 37,
@@ -1617,7 +1617,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 180,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 40,
@@ -1688,7 +1688,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 185,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 58,
@@ -1761,7 +1761,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 186,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 59,
@@ -1832,7 +1832,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 187,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 60,
@@ -1926,7 +1926,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 188,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 62,
@@ -2020,7 +2020,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 189,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 64,
@@ -2114,7 +2114,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 41,
@@ -2185,7 +2185,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 66,
@@ -2256,7 +2256,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 200,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 42,
@@ -2329,7 +2329,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 210,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 43,
@@ -2360,12 +2360,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 42,
       "slug": "gemini-pro-18m-wool",
       "name": "Gemini Pro 6-18个月官方活动长周期号",
-      "subtitle": "官方长期活动福利 · 18个月 Jio版 ¥128 / 6个月+ ¥88",
+      "subtitle": "官方长期活动福利 · 长周期成品号 · ¥110",
       "category": "gemini",
       "categoryLabel": "Google / Gemini",
       "tierGroup": "官方羊毛",
       "plainBadge": "🎁 长周期羊毛",
-      "plainDesc": "官方渠道长周期福利 · 折合月均低至¥7",
+      "plainDesc": "官方渠道长周期福利 · 性价比高",
       "sceneTags": [
         "官方羊毛",
         "薅羊毛",
@@ -2381,9 +2381,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "18个月羊毛",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 68,
+      "price": 110,
       "serviceFee": 0,
-      "priceText": "¥68 起（3个月体验 ¥68 / 6个月+ ¥88 / 18个月 Jio版 ¥128）",
+      "priceText": "¥110",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -2404,19 +2404,19 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 215,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 75,
           "productId": 42,
-          "name": "3个月官方活动体验版（¥68 · 不含反重力，适合低门槛尝鲜）",
-          "price": 68,
+          "name": "Gemini Pro 6-18个月官方活动长周期号（¥110 · 不含反重力）",
+          "price": 110,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
           "fulfillMode": "manual",
-          "warrantyDays": 1,
-          "warrantyDesc": "仅保首登成功，不含反重力与长期续订保障",
+          "warrantyDays": 7,
+          "warrantyDesc": "长周期官方活动成品，仅限Gemini使用，默认不含反重力",
           "codexSupport": "na",
           "codexLabel": "不适用",
           "antigravitySupport": "none",
@@ -2428,52 +2428,6 @@ window.__AIBUFF_DEMO_DATA__ = {
           "lockReleaseSeconds": 0,
           "stockDisplay": "现货 20+",
           "sortOrder": 10
-        },
-        {
-          "id": 76,
-          "productId": 42,
-          "name": "Pixel/Jio 最低6个月+活动版（¥88 · 仅Gemini使用，质保7天）",
-          "price": 88,
-          "serviceFee": 0,
-          "deliveryType": "account",
-          "deliveryLabel": "成品号",
-          "fulfillMode": "manual",
-          "warrantyDays": 7,
-          "warrantyDesc": "最低6个月+官方活动时长，仅限Gemini使用，质保7天",
-          "codexSupport": "na",
-          "codexLabel": "不适用",
-          "antigravitySupport": "none",
-          "antigravityLabel": "不含反重力",
-          "requiresTargetAccount": false,
-          "requiresManualConfirm": false,
-          "stockCount": 20,
-          "lockedCount": 0,
-          "lockReleaseSeconds": 0,
-          "stockDisplay": "现货 20+",
-          "sortOrder": 20
-        },
-        {
-          "id": 77,
-          "productId": 42,
-          "name": "Jio 18个月独享长周期活动版（¥128 · 折约¥7.1/月，不含反重力）",
-          "price": 128,
-          "serviceFee": 0,
-          "deliveryType": "account",
-          "deliveryLabel": "成品号",
-          "fulfillMode": "manual",
-          "warrantyDays": 1,
-          "warrantyDesc": "Jio渠道18个月活动独享成品（随机地区，保首登，官方活动条款随时变动）",
-          "codexSupport": "na",
-          "codexLabel": "不适用",
-          "antigravitySupport": "none",
-          "antigravityLabel": "不含反重力",
-          "requiresTargetAccount": false,
-          "requiresManualConfirm": false,
-          "stockCount": 20,
-          "lockedCount": 0,
-          "lockReleaseSeconds": 0,
-          "stockDisplay": "现货 20+",
-          "sortOrder": 30
         }
       ]
     },
@@ -2481,12 +2435,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 43,
       "slug": "gemini-plus-12m-wool",
       "name": "Gemini Plus 6-12个月官方活动福利",
-      "subtitle": "12个月自绑卡CDK激活链接 ¥35 / 6个月含反重力成品 ¥78",
+      "subtitle": "官方 6-12 个月活动福利成品号 · ¥140",
       "category": "gemini",
       "categoryLabel": "Google / Gemini",
       "tierGroup": "官方羊毛",
       "plainBadge": "🎁 年卡羊毛",
-      "plainDesc": "一年期官方活动链接 · 低门槛薅福利",
+      "plainDesc": "长周期官方活动福利 · 到手即用",
       "sceneTags": [
         "官方羊毛",
         "薅羊毛",
@@ -2502,9 +2456,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "12个月Plus",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 35,
+      "price": 140,
       "serviceFee": 0,
-      "priceText": "¥35 起（12个月CDK激活链接 ¥35 / 6个月成品 ¥78）",
+      "priceText": "¥140",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -2516,8 +2470,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "antigravitySupport": "partial",
       "antigravityLabel": "部分规格可用反重力",
       "warrantyDays": 1,
-      "warrantyDesc": "12个月CDK链接保24小时内绑定激活；6个月成品号质保12小时首登",
-      "boundaryDesc": "【官方羊毛专区】注意区分「12个月激活链接（需自备可用海外银行卡绑定生效）」与「6个月成品号（到手已带订阅，含反重力）」。",
+      "warrantyDesc": "6-12个月官方活动福利成品号，质保12小时首登",
+      "boundaryDesc": "【官方羊毛专区】Gemini Plus 6-12个月官方活动福利，到手含长周期会员，仅保首登，官方活动条款随时变动。",
       "qualityGrade": "常规",
       "badgeText": "官方羊毛 · 12个月",
       "requiresTargetAccount": false,
@@ -2525,36 +2479,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 218,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 78,
           "productId": 43,
-          "name": "12个月 Plus 专属激活链接 CDK（¥35 · 需自备海外卡绑定激活，保24h使用）",
-          "price": 35,
-          "serviceFee": 0,
-          "deliveryType": "service",
-          "deliveryLabel": "配套服务",
-          "fulfillMode": "manual",
-          "warrantyDays": 1,
-          "warrantyDesc": "质保24小时内激活链接有效；需买家自行准备符合条件的账号及绑卡环境",
-          "codexSupport": "na",
-          "codexLabel": "不适用",
-          "antigravitySupport": "partial",
-          "antigravityLabel": "按官方Plus权益可用反重力",
-          "requiresTargetAccount": false,
-          "requiresManualConfirm": false,
-          "stockCount": 20,
-          "lockedCount": 0,
-          "lockReleaseSeconds": 0,
-          "stockDisplay": "现货 20+",
-          "sortOrder": 10
-        },
-        {
-          "id": 79,
-          "productId": 43,
-          "name": "Gemini Plus 6个月成品号（¥78 · 到手含半年会员，支持反重力）",
-          "price": 78,
+          "name": "Gemini Plus 6-12个月官方活动福利（¥140）",
+          "price": 140,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2571,7 +2502,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "lockedCount": 0,
           "lockReleaseSeconds": 0,
           "stockDisplay": "现货 20+",
-          "sortOrder": 20
+          "sortOrder": 10
         }
       ]
     },
@@ -2621,7 +2552,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 220,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 44,
@@ -2652,7 +2583,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 44,
       "slug": "codex-edu-100-wool",
       "name": "Codex $100官方活动额度（2500积分神车）",
-      "subtitle": "官方教育专享1折活动福利 · 免账密直充本人号 ¥108",
+      "subtitle": "官方教育专享1折活动福利 · 免账密直充本人号 ¥120",
       "category": "openai",
       "categoryLabel": "OpenAI / Codex",
       "tierGroup": "官方羊毛",
@@ -2675,9 +2606,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "$100活动额度",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 108,
+      "price": 120,
       "serviceFee": 0,
-      "priceText": "¥108（免账密直充本人号 · 2500 积分官方活动）",
+      "priceText": "¥120（免账密直充本人号 · 2500 积分官方活动）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -2698,13 +2629,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 222,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 80,
           "productId": 44,
-          "name": "Codex $100 官方活动额度（2500积分 · 免密直充本人号 · 不过退）",
-          "price": 108,
+          "name": "Codex $100 官方活动额度（2500积分 · 免密直充本人号 · ¥120）",
+          "price": 120,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -2769,7 +2700,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 67,
@@ -2800,12 +2731,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 45,
       "slug": "notion-ai-3m-wool",
       "name": "Notion 商业版 3个月激活链接（含内置AI）",
-      "subtitle": "官方3个月商业版福利 · ¥15 体验全套 Notion AI",
+      "subtitle": "官方3个月商业版福利 · ¥55 体验全套 Notion AI",
       "category": "tools",
       "categoryLabel": "视频 / 设计 / 办公",
       "tierGroup": "官方羊毛",
-      "plainBadge": "🎁 15元羊毛",
-      "plainDesc": "一杯奶茶钱解锁 3 个月 Notion Business AI",
+      "plainBadge": "🎁 3月商业版",
+      "plainDesc": "超值解锁 3 个月 Notion Business AI",
       "sceneTags": [
         "官方羊毛",
         "薅羊毛",
@@ -2821,9 +2752,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "3个月商业版",
       "deliveryType": "service",
       "deliveryLabel": "配套服务",
-      "price": 15,
+      "price": 55,
       "serviceFee": 0,
-      "priceText": "¥15（3个月商业版单次激活链接）",
+      "priceText": "¥55（3个月商业版单次激活链接）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -2844,13 +2775,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 81,
           "productId": 45,
-          "name": "Notion Business 商业版 3个月激活链接（¥15 · 自带AI功能）",
-          "price": 15,
+          "name": "Notion Business 商业版 3个月激活链接（¥55 · 自带AI功能）",
+          "price": 55,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -2917,7 +2848,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 226,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 68,
@@ -2990,7 +2921,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 227,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 69,
@@ -3061,7 +2992,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 228,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 70,
@@ -3155,7 +3086,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 229,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 72,
@@ -3226,7 +3157,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 230,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 73,
@@ -3297,7 +3228,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 240,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 47,
@@ -3368,7 +3299,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 250,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 48,
@@ -3487,7 +3418,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 260,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 51,
@@ -3560,7 +3491,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 270,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 52,
@@ -3631,7 +3562,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 280,
-      "updatedAt": "2027-01-02T11:32:52.923Z",
+      "updatedAt": "2027-01-02T11:43:15.898Z",
       "variants": [
         {
           "id": 53,
