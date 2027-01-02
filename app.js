@@ -169,6 +169,11 @@
   const ALIPAY_DIRECT_URL = 'https://qr.alipay.com/tsx12521okq5ppdda40ha55';
   const WECHAT_QR_IMG_LOCAL = './assets/pay/wechat-qr.jpg';
   const ALIPAY_QR_IMG_LOCAL = './assets/pay/alipay-qr.png';
+  const FIXED_WECHAT_QR_LOCAL = {
+    '55.00': './assets/pay/fixed/wechat/55.00.jpg',
+    '94.00': './assets/pay/fixed/wechat/94.00.jpg',
+    '140.00': './assets/pay/fixed/wechat/140.00.jpg',
+  };
   let liveApiOnline = true;
 
   function getStoredGuestToken() {
@@ -2773,19 +2778,27 @@
       const aliDisplayQrImg = !isDefaultStaticAlipayUrl ? ALIPAY_QR_IMG_LOCAL : aliDynamicQrImg;
       const aliHref = isMobileDevice && !isWeChatBrowser ? aliSchemeUrl : (!isDefaultStaticAlipayUrl ? aliDirectUrl : aliDynamicScheme);
 
+      const localFixedWxQr = FIXED_WECHAT_QR_LOCAL[amountStr] || '';
+      const remoteFixedWxRel = (state.health.fixedWechatQrMap && state.health.fixedWechatQrMap[amountStr]) || '';
+      const remoteFixedWxQr = remoteFixedWxRel
+        ? (remoteFixedWxRel.startsWith('http') ? remoteFixedWxRel : `${LIVE_API_ORIGIN}${remoteFixedWxRel}`)
+        : '';
+      const wxDisplayQrImg = localFixedWxQr || remoteFixedWxQr || WECHAT_QR_IMG_LOCAL;
+      const isFixedWxQr = Boolean(localFixedWxQr || remoteFixedWxQr);
+
       const wxPanelHtml = `
         <div class="pay1688-panel is-wx">
           <div class="pay1688-panel-head">
             <span style="display:inline-flex;align-items:center;gap:6px;">${buildPayBrandSvg('wechat')} 微信扫一扫付款</span>
-            <span class="pay1688-live-pill"><span class="pay1688-live-dot"></span>到账同步发卡</span>
+            <span class="pay1688-live-pill"><span class="pay1688-live-dot"></span>${isFixedWxQr ? '定额免输 · 到账发卡' : '到账同步发卡'}</span>
           </div>
           <div class="pay1688-panel-body">
             <div class="pay1688-qr-frame">
-              <img src="${WECHAT_QR_IMG_LOCAL}" alt="微信收款码" />
-              <div class="pay1688-qr-cap">${isWeChatBrowser ? '长按二维码识别付款 · 一起吃青蛙（**舟）' : '微信扫一扫付款 · 一起吃青蛙（**舟）'}</div>
+              <img src="${escapeHtml(wxDisplayQrImg)}" onerror="this.onerror=null;this.src='${WECHAT_QR_IMG_LOCAL}';" alt="微信收款码" />
+              <div class="pay1688-qr-cap">${isFixedWxQr ? `已固定金额 ¥${amountStr}（免手输）· 一起吃青蛙（**舟）` : (isWeChatBrowser ? '长按二维码识别付款 · 一起吃青蛙（**舟）' : '微信扫一扫付款 · 一起吃青蛙（**舟）')}</div>
             </div>
             <div class="pay1688-steps">
-              <div><strong>①</strong> ${isWeChatBrowser ? '长按识别上方微信收款码直接付款' : '截屏/保存上方收款码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）</div>
+              <div><strong>①</strong> ${isFixedWxQr ? `${isWeChatBrowser ? '长按识别上方二维码' : '截屏/保存上方二维码用微信「扫一扫」'}，已固定金额 <strong>¥${amountStr}</strong>（无需手输）` : `${isWeChatBrowser ? '长按识别上方微信收款码直接付款' : '截屏/保存上方收款码，打开微信「扫一扫」付款'}（金额 <strong>¥${amountStr}</strong>）`}</div>
               <div><strong>②</strong> 付款备注请填订单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
               <div><strong>③</strong> 确认收到款项后，本页自动同步发放卡密</div>
             </div>
