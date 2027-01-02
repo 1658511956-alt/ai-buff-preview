@@ -1730,7 +1730,7 @@
               <div class="ed-row-price is-inquiry">另询</div>
             ` : `
               <div class="ed-row-price">
-                <span class="ed-price-yen">¥</span><span class="ed-price-num">${price.intPart}</span><span class="ed-price-dec">${price.decPart === '00' ? '' : `.${price.decPart}`}${p.hasMultiPrices ? '起' : ''}</span>
+                <span class="ed-price-yen">¥</span><span class="ed-price-num">${price.intPart}</span><span class="ed-price-dec">${price.decPart === '00' ? '' : `.${price.decPart}`}</span>
               </div>
             `}
             <span class="ed-sc-stock ${p.stockInfo.cls}">${escapeHtml(p.stockInfo.label)}</span>
@@ -1993,7 +1993,7 @@
     }
 
     titleEl.textContent = `${item.brandLabel} · ${item.plainBadge}`;
-    let selectedVariant = item.variants.length > 0 ? item.variants[0] : null;
+    let selectedVariant = item.minVariant || (item.variants.length > 0 ? item.variants[0] : null);
     let chartRange = '7d';
     let glossaryExpanded = false;
     let activeDetailTab = 'buy';
@@ -2085,14 +2085,7 @@
         `;
       }
 
-      let heroPriceNoteHtml = '';
-      if (!isInquiry && item.hasMultiPrices && minVariant) {
-        if (selectedVariant && selectedVariant.id !== minVariant.id && activePrice > minVariant.price) {
-          heroPriceNoteHtml = `<div class="hero-min-note">💡 列表起价 ¥${minVariant.price.toFixed(2)} 对应「${escapeHtml(minVariantName)}」，当前默认选中推荐规格</div>`;
-        } else if (selectedVariant && selectedVariant.id === minVariant.id) {
-          heroPriceNoteHtml = `<div class="hero-min-note">✓ 当前已选本品最低起价规格（共 ${item.variants.length} 档可选）</div>`;
-        }
-      }
+      const heroPriceNoteHtml = '';
 
       const buyCheckItems = [
         { ok: true, text: activeWarrantyDesc.includes('双保') ? `${item.warrantyBadge}·双保` : item.warrantyBadge },
@@ -2146,7 +2139,7 @@
                 </div>
               </div>
               <div class="hero-price-col">
-                <div class="hero-price-label">${isInquiry ? '报价方式' : '当前已选规格价'}</div>
+                <div class="hero-price-label">${isInquiry ? '报价方式' : '当前售价'}</div>
                 <div class="detail-hero-price">${isInquiry ? '按需另询' : `¥${priceStr}`}</div>
               </div>
             </div>
@@ -2160,39 +2153,6 @@
           </div>
 
           ${chartSectionHtml}
-
-          ${item.variants.length > 0 ? `
-            <div class="detail-buy-section">
-              <div class="detail-sec-head">
-                <span class="detail-sec-title">选择适合你的档位</span>
-                <span class="detail-sec-hint">切换自动同步价格</span>
-              </div>
-              <div class="variants-grid">
-                ${item.variants.map((v, vIdx) => {
-                  const isSel = selectedVariant && selectedVariant.id === v.id;
-                  const cleanName = cleanVariantDisplayName(v.name);
-                  const isLowest = minVariant && v.id === minVariant.id && item.hasMultiPrices;
-                  const isRecommended = vIdx === 0 && item.hasMultiPrices && !isLowest;
-                  return `
-                    <button type="button" class="variant-opt ${isSel ? 'active' : ''}" data-pick-variant="${v.id}">
-                      <div class="variant-opt-left">
-                        <span class="variant-radio ${isSel ? 'checked' : ''}" aria-hidden="true"></span>
-                        <div style="min-width:0;">
-                          <div class="variant-opt-name">
-                            <span>${escapeHtml(cleanName)}</span>
-                            ${isRecommended ? '<span class="variant-tag rec">推荐默认</span>' : ''}
-                            ${isLowest ? '<span class="variant-tag low">最低起价</span>' : ''}
-                          </div>
-                          <div class="variant-opt-sub">${escapeHtml(v.deliveryLabel)} · ${escapeHtml(v.warrantyDesc || '见说明')} · ${v.stockCount <= 0 ? '已售罄' : v.stockCount <= 3 ? `仅剩${v.stockCount}件` : v.stockCount <= 8 ? '余量紧张' : '现货充足'}</div>
-                        </div>
-                      </div>
-                      <div class="variant-opt-price">${v.price > 0 ? `¥${Number(v.price).toFixed(2)}` : '另询'}</div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
 
           <!-- 极简一行保障摘要（点击提交付款弹出独立「售前售后须知弹窗」） -->
           <div class="detail-notice-strip">
