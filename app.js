@@ -167,7 +167,7 @@
   const LIVE_API_ORIGIN = 'https://node.tailcf6b7c.ts.net';
   const LIVE_GUEST_TOKEN_KEY = 'ab_live_guest_token';
   const ALIPAY_DIRECT_URL = 'https://qr.alipay.com/tsx12521okq5ppdda40ha55';
-  const WECHAT_QR_IMG_LOCAL = './assets/pay/wechat-qr.jpg';
+  const WECHAT_QR_IMG_LOCAL = './assets/pay/wechat-qr.jpg?v=20270102-1920';
   const ALIPAY_QR_IMG_LOCAL = './assets/pay/alipay-qr.png';
   const FIXED_WECHAT_QR_LOCAL = {
     '55.00': './assets/pay/fixed/wechat/55.00.jpg',
