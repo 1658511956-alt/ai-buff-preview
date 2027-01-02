@@ -103,6 +103,26 @@
     }, 2600);
   }
 
+  const BUYER_CONTACT_STORAGE_KEY = 'ab_buyer_contact';
+
+  function getSavedBuyerContact() {
+    try {
+      return String(localStorage.getItem(BUYER_CONTACT_STORAGE_KEY) || '').trim();
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  function saveBuyerContact(val) {
+    const clean = String(val || '').trim();
+    try {
+      if (clean) localStorage.setItem(BUYER_CONTACT_STORAGE_KEY, clean);
+      else localStorage.removeItem(BUYER_CONTACT_STORAGE_KEY);
+    } catch (_e) {
+      // ignore private browsing quota errors
+    }
+  }
+
   function setInlineError(container, msg) {
     if (!container) return;
     let box = container.querySelector('.inline-error');
@@ -1976,7 +1996,7 @@
       const matched = item.variants.find((v) => String(v.id) === String(restoredDraft.variantId));
       if (matched) selectedVariant = matched;
     }
-    const defaultContact = state.user ? (state.user.contact || '') : '';
+    const defaultContact = (state.user && state.user.contact) || getSavedBuyerContact();
     const formState = {
       qty: restoredDraft ? Math.max(1, Number(restoredDraft.qty || 1)) : 1,
       contact: restoredDraft ? String(restoredDraft.contact || defaultContact) : defaultContact,
@@ -2426,6 +2446,16 @@
         };
         if (modalQtyInput) {
           modalQtyInput.addEventListener('input', () => updateModalTotals(modalQtyInput.value));
+        }
+        const modalContactInput = modalForm?.querySelector('input[name="contact"]');
+        if (modalContactInput) {
+          modalContactInput.addEventListener('input', () => {
+            formState.contact = modalContactInput.value;
+            saveBuyerContact(modalContactInput.value);
+          });
+          modalContactInput.addEventListener('change', () => {
+            saveBuyerContact(modalContactInput.value);
+          });
         }
 
         const closeThisModal = () => {
@@ -3417,7 +3447,7 @@
         </div>
         <div class="form-field">
           <label>下单预留联系方式（必填）</label>
-          <input type="text" class="form-input" name="contact" placeholder="微信号或邮箱" required />
+          <input type="text" class="form-input" name="contact" value="${escapeHtml(getSavedBuyerContact())}" placeholder="微信号或邮箱" required />
         </div>
         <button type="submit" class="btn-gold">立即查单并同步到本机</button>
       </form>
@@ -3434,6 +3464,7 @@
         setInlineError(form, '请输入下单预留的联系微信或邮箱');
         return;
       }
+      saveBuyerContact(contact);
       try {
         await apiFetch('/api/orders/lookup', {
           method: 'POST',
