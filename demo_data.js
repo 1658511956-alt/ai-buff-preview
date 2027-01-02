@@ -1,5 +1,5 @@
 window.__AIBUFF_DEMO_DATA__ = {
-  "generatedAt": "2027-01-02T11:57:52.074Z",
+  "generatedAt": "2027-01-02T11:59:23.293Z",
   "boardSyncedAt": "2027-01-02 19:44:40 BJT",
   "products": [
     {
@@ -48,7 +48,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 10,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 1,
@@ -169,7 +169,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 30,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 6,
@@ -265,7 +265,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 40,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 8,
@@ -336,7 +336,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 45,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 35,
@@ -409,7 +409,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 50,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 10,
@@ -482,7 +482,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 60,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 12,
@@ -580,7 +580,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 70,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 14,
@@ -678,7 +678,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 80,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 16,
@@ -799,7 +799,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 90,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 20,
@@ -920,7 +920,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 100,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 23,
@@ -1016,7 +1016,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 110,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 25,
@@ -1089,7 +1089,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 120,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 26,
@@ -1164,7 +1164,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 130,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 27,
@@ -1262,7 +1262,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 140,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 29,
@@ -1358,7 +1358,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 150,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 31,
@@ -1498,7 +1498,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 170,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 37,
@@ -1617,7 +1617,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 180,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 40,
@@ -1688,7 +1688,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 185,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 58,
@@ -1761,7 +1761,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 186,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 59,
@@ -1832,7 +1832,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 187,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 60,
@@ -1926,7 +1926,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 188,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 62,
@@ -2020,7 +2020,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 189,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 64,
@@ -2114,7 +2114,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 41,
@@ -2185,7 +2185,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 66,
@@ -2256,7 +2256,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 200,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 42,
@@ -2329,7 +2329,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 210,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 43,
@@ -2404,7 +2404,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 215,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 75,
@@ -2479,7 +2479,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 218,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 78,
@@ -2552,7 +2552,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 220,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 44,
@@ -2629,7 +2629,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 222,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 80,
@@ -2700,7 +2700,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 67,
@@ -2775,7 +2775,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 81,
@@ -2848,7 +2848,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 226,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 68,
@@ -2921,7 +2921,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 227,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 69,
@@ -2992,7 +2992,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 228,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 70,
@@ -3086,7 +3086,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 229,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 72,
@@ -3157,7 +3157,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 230,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 73,
@@ -3228,7 +3228,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 240,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 47,
@@ -3299,7 +3299,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 250,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 48,
@@ -3418,7 +3418,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 260,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 51,
@@ -3491,7 +3491,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 270,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 52,
@@ -3562,7 +3562,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 280,
-      "updatedAt": "2027-01-02T11:57:51.922Z",
+      "updatedAt": "2027-01-02T11:59:23.233Z",
       "variants": [
         {
           "id": 53,

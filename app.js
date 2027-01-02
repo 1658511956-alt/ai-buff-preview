@@ -1886,29 +1886,34 @@
     const useMedian = cfg.metric === 'median';
     const points = rawList
       .map((pt) => {
-        const val = useMedian && pt.median !== null && pt.median !== undefined && Number(pt.median) > 0
-          ? Number(pt.median)
-          : Number(pt.lowest || 0);
+        if (useMedian) {
+          if (pt.median === null || pt.median === undefined || Number(pt.median) <= 0) return null;
+          const val = Number(pt.median);
+          return {
+            label: String(pt.label || ''),
+            fullLabel: String(pt.fullLabel || pt.label || ''),
+            val,
+            lowest: Number(pt.lowest || val),
+            median: val,
+            shops: pt.shops !== null && pt.shops !== undefined ? Number(pt.shops) : null,
+          };
+        }
+        const val = Number(pt.lowest || 0);
         return {
           label: String(pt.label || ''),
           fullLabel: String(pt.fullLabel || pt.label || ''),
           val,
-          lowest: Number(pt.lowest || val),
+          lowest: val,
           median: pt.median !== null && pt.median !== undefined ? Number(pt.median) : null,
           shops: pt.shops !== null && pt.shops !== undefined ? Number(pt.shops) : null,
         };
       })
-      .filter((pt) => Number.isFinite(pt.val) && pt.val > 0);
+      .filter((pt) => pt && Number.isFinite(pt.val) && pt.val > 0);
 
     if (points.length < 2) return null;
-    const hasMixedMedianLowest = useMedian && points.some((p) => p.median === null);
     return {
       planName: plan.name || cfg.planId,
-      metricLabel: hasMixedMedianLowest
-        ? '全网日更行情'
-        : useMedian
-        ? '全网店铺中位价'
-        : '全网在售最低价',
+      metricLabel: useMedian ? '全网店铺中位价' : '全网在售最低价',
       effectiveRange,
       supportsLongRange,
       dateLabel: mt.dateLabel || '',
