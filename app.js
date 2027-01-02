@@ -190,7 +190,7 @@
 
   async function tryLiveBackendFetch(url, options = {}) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), options.timeoutMs || 5500) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), options.timeoutMs || 12000) : null;
     try {
       const headers = { ...(options.headers || {}) };
       const guestToken = getStoredGuestToken();
@@ -995,10 +995,15 @@
   }
 
   let payCountdownTimer = null;
+  let payOrderPollTimer = null;
   function stopPaySheetTimers() {
     if (payCountdownTimer) {
       clearInterval(payCountdownTimer);
       payCountdownTimer = null;
+    }
+    if (payOrderPollTimer) {
+      clearInterval(payOrderPollTimer);
+      payOrderPollTimer = null;
     }
   }
 
@@ -2913,20 +2918,24 @@
         setInlineError(form, '');
         const payNote = String(new FormData(form).get('payNote') || '').trim();
         if (!order.isOfflineFallback && !String(order.id).startsWith('preview-')) {
+          let data = null;
           try {
-            const data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/confirm-pay`, {
+            data = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/confirm-pay`, {
               method: 'POST',
               body: { payNote, payChannel }
             });
-            const updated = normalizeOrder(data.order || data);
-            await Promise.all([loadOrders().catch(() => {}), loadProducts().catch(() => {})]);
-            renderPayResultSheet(updated);
-            return;
           } catch (err) {
             if (err && err.isHttpError) {
               setInlineError(form, err.message);
               return;
             }
+            data = null;
+          }
+          if (data) {
+            const updated = normalizeOrder(data.order || data);
+            Promise.all([loadOrders().catch(() => {}), loadProducts().catch(() => {})]);
+            renderPayResultSheet(updated);
+            return;
           }
         }
         stopPaySheetTimers();
@@ -2987,7 +2996,7 @@
       </div>
       ${!hasCred && (isAwaiting || order.statusRaw === 'paid_processing') ? `
         <div class="pay1688-sync-box">
-          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>每 3 秒自动同步收款状态，到账后本页自动弹出卡密</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pay1688-live-dot" style="background:#2563EB;"></span>无需联系客服 · 每 3 秒自动同步，确认收款后本页直接亮出卡密</span>
           <button type="button" class="btn-sm btn-sm-outline" id="manualRefreshPayStateBtn">立即刷新</button>
         </div>
       ` : ''}
