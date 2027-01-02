@@ -2320,15 +2320,10 @@
                       <label>购买数量</label>
                       <input type="number" class="form-input" name="qty" min="1" max="20" value="${formState.qty}" required />
                     </div>
-                    <div class="form-field">
+                    <div class="form-field" style="margin-bottom:0;">
                       <label>联系微信 / 邮箱（必填）</label>
                       <input type="text" class="form-input" name="contact" value="${escapeHtml(formState.contact)}" placeholder="微信号或邮箱" required />
                     </div>
-                  </div>
-
-                  <div class="form-field" style="margin-bottom:0;">
-                    <label>${activeRequiresTarget ? '目标充值账号 / 邮箱（必填 · 请勿填写账号密码或验证码）' : '接收备注（选填 · 请勿填写账号密码或验证码）'}</label>
-                    <input type="text" class="form-input" name="targetAccount" value="${escapeHtml(formState.targetAccount)}" placeholder="${activeRequiresTarget ? '仅填账号或邮箱，请勿填密码/验证码' : '仅填备注或接收邮箱，切勿填密码'}" ${activeRequiresTarget ? 'required' : ''} />
                   </div>
                 </form>
               </div>
@@ -2533,15 +2528,6 @@
               modalForm.querySelector('input[name="contact"]')?.focus();
             }
             showToast('请先填写联系微信或邮箱');
-            return;
-          }
-          if (activeRequiresTarget && !formState.targetAccount.trim()) {
-            if (modalForm) {
-              setInlineError(modalForm, '该规格为本人号代充/服务，必须填写目标账号（请勿填密码）');
-              modalForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              modalForm.querySelector('input[name="targetAccount"]')?.focus();
-            }
-            showToast('请先填写目标充值账号');
             return;
           }
 
