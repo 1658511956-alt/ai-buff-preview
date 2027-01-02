@@ -2722,10 +2722,23 @@
         ? state.health.alipayUrl
         : ALIPAY_DIRECT_URL;
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
-      const aliSchemeUrl = aliDirectUrl.startsWith('alipays://')
-        ? aliDirectUrl
-        : `alipays://platformapi/startapp?saId=10000007&qrcode=${encodeURIComponent(aliDirectUrl)}`;
-      const aliHref = isMobileDevice && !isWeChatBrowser ? aliSchemeUrl : aliDirectUrl;
+      const aliPid = '2088032583195246';
+      const aliBizData = JSON.stringify({
+        s: 'money',
+        u: aliPid,
+        a: amountStr,
+        m: order.orderNo,
+      });
+      const aliDynamicScheme = `alipays://platformapi/startapp?appId=20000123&actionType=scan&biz_data=${encodeURIComponent(aliBizData)}`;
+      const aliDynamicQrImg = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(aliDynamicScheme)}`;
+      const isDefaultStaticAlipayUrl = !state.health.alipayUrl || state.health.alipayUrl === ALIPAY_DIRECT_URL;
+      const aliSchemeUrl = !isDefaultStaticAlipayUrl
+        ? (aliDirectUrl.startsWith('alipays://')
+          ? aliDirectUrl
+          : `alipays://platformapi/startapp?saId=10000007&qrcode=${encodeURIComponent(aliDirectUrl)}`)
+        : aliDynamicScheme;
+      const aliDisplayQrImg = !isDefaultStaticAlipayUrl ? ALIPAY_QR_IMG_LOCAL : aliDynamicQrImg;
+      const aliHref = isMobileDevice && !isWeChatBrowser ? aliSchemeUrl : (!isDefaultStaticAlipayUrl ? aliDirectUrl : aliDynamicScheme);
 
       const wxPanelHtml = `
         <div class="pay1688-panel is-wx">
@@ -2758,8 +2771,8 @@
               ${buildPayBrandSvg('alipay')} ${isMobileDevice ? `打开支付宝 App 直接付款 ¥${amountStr} ↗` : `电脑端请用手机支付宝扫下方收款码 ¥${amountStr}`}
             </a>
             <div class="pay1688-qr-frame" id="alipayQrFrameBox">
-              <img src="${ALIPAY_QR_IMG_LOCAL}" alt="支付宝收款码" />
-              <div class="pay1688-qr-cap">${isWeChatBrowser ? '微信内长按保存图片 → 打开支付宝扫一扫' : '打开支付宝「扫一扫」或截屏识别付款'}</div>
+              <img src="${escapeHtml(aliDisplayQrImg)}" onerror="this.onerror=null;this.src='${ALIPAY_QR_IMG_LOCAL}';" alt="支付宝收款码" />
+              <div class="pay1688-qr-cap">${isWeChatBrowser ? '微信内长按保存图片 → 打开支付宝扫一扫' : `已自动带入 ¥${amountStr} 与单号备注 · 支付宝扫一扫`}</div>
             </div>
             <div class="pay1688-steps">
               <div><strong>①</strong> ${isWeChatBrowser ? '微信限制直跳支付宝：点右上角「···」→「在浏览器打开」即可一键拉起支付宝，或保存上方码去支付宝扫一扫' : isMobileDevice ? '点击上方蓝色按钮直接唤醒支付宝 App 付款，未弹出时可扫上方收款码' : '请直接打开手机支付宝「扫一扫」上方收款码完成付款'}</div>
