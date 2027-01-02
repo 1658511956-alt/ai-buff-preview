@@ -1,5 +1,5 @@
 window.__AIBUFF_DEMO_DATA__ = {
-  "generatedAt": "2027-01-02T11:27:41.849Z",
+  "generatedAt": "2027-01-02T11:32:53.039Z",
   "boardSyncedAt": "2027-01-02 19:24:21 BJT",
   "products": [
     {
@@ -48,7 +48,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 10,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
           "id": 1,
@@ -169,7 +169,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 30,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
           "id": 6,
@@ -265,7 +265,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 40,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
           "id": 8,
@@ -336,10 +336,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 45,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 32,
+          "id": 35,
           "productId": 16,
           "name": "3个月网页版成品号（仅保首登 · 不含反重力 · ¥94）",
           "price": 94,
@@ -409,10 +409,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 50,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 9,
+          "id": 10,
           "productId": 5,
           "name": "带反重力成品号（保1~2h首登 · ¥130）",
           "price": 130,
@@ -440,7 +440,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 6,
       "slug": "claude-pro-account",
       "name": "Claude Pro 独享成品号（30天）",
-      "subtitle": "免实名直接用 · ¥276.72 须先问现货且10分钟内验号 / ¥297.80 稳定有货",
+      "subtitle": "免实名直接用 · ¥377 须先问现货且10分钟内验号 / ¥3980 稳定有货",
       "category": "claude",
       "categoryLabel": "Anthropic Claude",
       "tierGroup": "主力标准",
@@ -459,9 +459,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "$20",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 276.72,
+      "price": 377,
       "serviceFee": 0,
-      "priceText": "¥276.72（先问现货）/ ¥297.80（稳定有货）",
+      "priceText": "¥377（先问现货）/ ¥3980（稳定有货）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -474,7 +474,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "antigravityLabel": "不适用",
       "warrantyDays": 30,
       "warrantyDesc": "仅保首登 + 30天会员失效补号，官方封号/二次验证不保",
-      "boundaryDesc": "【口径校准】选择 ¥276.72 档须先联系客服确认现货，且发货后必须在 10 分钟内完成登录检查；¥297.80 档货源更稳定。",
+      "boundaryDesc": "【口径校准】选择 ¥377 档须先联系客服确认现货，且发货后必须在 10 分钟内完成登录检查；¥3980 档货源更稳定。",
       "qualityGrade": "隐秘",
       "badgeText": "10分钟内验号",
       "requiresTargetAccount": false,
@@ -482,13 +482,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 60,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 10,
+          "id": 12,
           "productId": 6,
-          "name": "先问现货特惠档（须先问客服 · 发货10分钟内验号 · ¥276.72）",
-          "price": 276.72,
+          "name": "先问现货特惠档（须先问客服 · 发货10分钟内验号 · ¥377）",
+          "price": 377,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -508,10 +508,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 11,
+          "id": 13,
           "productId": 6,
-          "name": "稳定有货直发档（免实名可用 · 保30天会员失效 · ¥297.80）",
-          "price": 297.8,
+          "name": "稳定有货直发档（免实名可用 · 保30天会员失效 · ¥3980）",
+          "price": 398,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -557,9 +557,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "$20",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 160,
+      "price": 260,
       "serviceFee": 0,
-      "priceText": "¥160（iOS无保）/ ¥175.98（保30天）",
+      "priceText": "¥260（iOS无保）/ ¥276（保30天）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -580,13 +580,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 70,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 12,
+          "id": 14,
           "productId": 7,
-          "name": "代充自己号保30天版（须到期且已过实名 · 补不了按天退扣25% · ¥175.98）",
-          "price": 175.98,
+          "name": "代充自己号保30天版（须到期且已过实名 · 补不了按天退扣25% · ¥276）",
+          "price": 276,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -606,10 +606,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 13,
+          "id": 15,
           "productId": 7,
-          "name": "iOS 老号代充版（无售后保障 · ¥160）",
-          "price": 160,
+          "name": "iOS 老号代充版（无售后保障 · ¥260）",
+          "price": 260,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -678,10 +678,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 80,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 14,
+          "id": 16,
           "productId": 8,
           "name": "本人号代充（标准渠道 · 保30天 · ¥690）",
           "price": 690,
@@ -704,7 +704,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 15,
+          "id": 17,
           "productId": 8,
           "name": "本人号代充（稳妥通道 · 保30天 · ¥720）",
           "price": 720,
@@ -727,7 +727,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 16,
+          "id": 18,
           "productId": 8,
           "name": "成品号现开（仅保首登 · 先核现货 · ¥690）",
           "price": 690,
@@ -799,10 +799,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 90,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 17,
+          "id": 20,
           "productId": 9,
           "name": "本人号代充（新开优惠 · 保30天 · ¥1,400）",
           "price": 1400,
@@ -825,7 +825,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 18,
+          "id": 21,
           "productId": 9,
           "name": "本人号代充（稳妥续费 · 保30天 · ¥1,480）",
           "price": 1480,
@@ -848,7 +848,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 19,
+          "id": 22,
           "productId": 9,
           "name": "成品号现开（仅保首登 · 拍前核现货 · ¥1,400）",
           "price": 1400,
@@ -920,10 +920,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 100,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 20,
+          "id": 23,
           "productId": 10,
           "name": "标准排期通道（保30天 · ¥3,500）",
           "price": 3500,
@@ -946,7 +946,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 21,
+          "id": 24,
           "productId": 10,
           "name": "加急优先通道（保30天 · ¥3,650）",
           "price": 3650,
@@ -1016,10 +1016,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 110,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 22,
+          "id": 25,
           "productId": 11,
           "name": "30天稳保版（本人号代充 · 保30天会员失效 · ¥750）",
           "price": 750,
@@ -1089,10 +1089,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 120,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 23,
+          "id": 26,
           "productId": 12,
           "name": "Ultra 20x 30天稳保版（本人号代充 · ¥1,600）",
           "price": 1600,
@@ -1120,7 +1120,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 13,
       "slug": "claude-max-5x",
       "name": "Claude Max 5x（本人号代充 / 已过实名成品）",
-      "subtitle": "代充自己号 ¥770.16（无法补充按天退扣25%）/ 成品 ¥1,212.20",
+      "subtitle": "代充自己号 ¥870（无法补充按天退扣25%）/ 成品 ¥1,3120",
       "category": "claude",
       "categoryLabel": "Anthropic Claude",
       "tierGroup": "高阶档位",
@@ -1141,9 +1141,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Max 5x",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 770.16,
+      "price": 870,
       "serviceFee": 0,
-      "priceText": "¥770.16（代充自己号）/ ¥1,212.20（成品）",
+      "priceText": "¥870（代充自己号）/ ¥1,3120（成品）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -1164,13 +1164,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 130,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 24,
+          "id": 27,
           "productId": 13,
-          "name": "代充自己号（须已过实名 · 无法补充按天退扣25% · ¥770.16）",
-          "price": 770.16,
+          "name": "代充自己号（须已过实名 · 无法补充按天退扣25% · ¥870）",
+          "price": 870,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -1190,10 +1190,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 25,
+          "id": 28,
           "productId": 13,
-          "name": "已过实名独享成品号（先问客服核现货 · ¥1,212.20）",
-          "price": 1212.2,
+          "name": "已过实名独享成品号（先问客服核现货 · ¥1,3120）",
+          "price": 1312,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1218,7 +1218,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 14,
       "slug": "claude-max-20x",
       "name": "Claude Max 20x（本人号代充 / 独享成品）",
-      "subtitle": "代充自己号 ¥1,520.60 / 独享成品 ¥2,003.76（禁用反代与共享）",
+      "subtitle": "代充自己号 ¥1,6210 / 独享成品 ¥2,104（禁用反代与共享）",
       "category": "claude",
       "categoryLabel": "Anthropic Claude",
       "tierGroup": "高阶档位",
@@ -1239,9 +1239,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Max 20x",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 1520.6,
+      "price": 1621,
       "serviceFee": 0,
-      "priceText": "¥1,520.60（代充自己号）/ ¥2,003.76（成品）",
+      "priceText": "¥1,6210（代充自己号）/ ¥2,104（成品）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -1254,7 +1254,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "antigravityLabel": "不适用",
       "warrantyDays": 30,
       "warrantyDesc": "禁用反代与多人共享，官方封号不保；成品 ¥2,003.76 须在下单前与客服核对当批售后口径（首登 vs 按天）",
-      "boundaryDesc": "【口径校准】代充自己号须账号已到期（未过实名有弹验证风险）；成品 ¥2,003.76 发货前须先人工复核当批具体售后条款再确认承诺。",
+      "boundaryDesc": "【口径校准】代充自己号须账号已到期（未过实名有弹验证风险）；成品 ¥2,104 发货前须先人工复核当批具体售后条款再确认承诺。",
       "qualityGrade": "隐秘",
       "badgeText": "禁用反代/共享",
       "requiresTargetAccount": true,
@@ -1262,13 +1262,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 140,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 26,
+          "id": 29,
           "productId": 14,
-          "name": "代充自己号（须到期 · 无法补充按天退扣25% · ¥1,520.60）",
-          "price": 1520.6,
+          "name": "代充自己号（须到期 · 无法补充按天退扣25% · ¥1,6210）",
+          "price": 1621,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -1288,10 +1288,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 27,
+          "id": 30,
           "productId": 14,
-          "name": "独享成品号（拍前核对首登vs按天售后 · ¥2,003.76）",
-          "price": 2003.76,
+          "name": "独享成品号（拍前核对首登vs按天售后 · ¥2,104）",
+          "price": 2104,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1358,10 +1358,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 150,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 28,
+          "id": 31,
           "productId": 15,
           "name": "250 点官方额度包（¥150）",
           "price": 150,
@@ -1384,7 +1384,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 29,
+          "id": 32,
           "productId": 15,
           "name": "500 点官方额度包（¥280）",
           "price": 280,
@@ -1407,7 +1407,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 30,
+          "id": 33,
           "productId": 15,
           "name": "1000 点官方额度包（¥520）",
           "price": 520,
@@ -1430,7 +1430,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 30
         },
         {
-          "id": 31,
+          "id": 34,
           "productId": 15,
           "name": "2500 点官方额度包（¥1,180）",
           "price": 1180,
@@ -1485,7 +1485,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "lockReleaseSeconds": 0,
       "fulfillMode": "manual",
       "codexSupport": "partial",
-      "codexLabel": "短期体验（免验版可试）",
+      "codexLabel": "短期体验（免验版 ¥53.23 可试）",
       "antigravitySupport": "na",
       "antigravityLabel": "不适用",
       "warrantyDays": 0,
@@ -1498,10 +1498,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 170,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 33,
+          "id": 37,
           "productId": 17,
           "name": "免验直接登版（仅保1小时首登 · ¥55）",
           "price": 55,
@@ -1524,7 +1524,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 34,
+          "id": 38,
           "productId": 17,
           "name": "已绑手机版（仅保首次登录 · ¥55）",
           "price": 55,
@@ -1547,7 +1547,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 35,
+          "id": 39,
           "productId": 17,
           "name": "未绑手机版（仅保30分钟首登 · ¥55）",
           "price": 55,
@@ -1594,9 +1594,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "7天体验",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 186.26,
+      "price": 286,
       "serviceFee": 0,
-      "priceText": "¥186.26",
+      "priceText": "¥286",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -1617,13 +1617,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 180,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 36,
+          "id": 40,
           "productId": 18,
-          "name": "Claude Pro 7天体验成品号（¥186.26）",
-          "price": 186.26,
+          "name": "Claude Pro 7天体验成品号（¥286）",
+          "price": 286,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1665,9 +1665,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Plus",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 69,
+      "price": 99,
       "serviceFee": 0,
-      "priceText": "¥69（1个月独享成品号）",
+      "priceText": "¥99（1个月独享成品号）",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 18,
@@ -1688,13 +1688,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 185,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 54,
+          "id": 58,
           "productId": 29,
-          "name": "Grok Plus 1个月独享成品号（保首登 · ¥69）",
-          "price": 69,
+          "name": "Grok Plus 1个月独享成品号（保首登 · ¥99）",
+          "price": 99,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1738,9 +1738,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "$30",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 455,
+      "price": 555,
       "serviceFee": 0,
-      "priceText": "¥455（本人号月充 · 30天保）",
+      "priceText": "¥555（本人号月充 · 30天保）",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 18,
@@ -1761,13 +1761,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 186,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 55,
+          "id": 59,
           "productId": 30,
-          "name": "Super Grok 本人号月充（保30天会员 · ¥455）",
-          "price": 455,
+          "name": "Super Grok 本人号月充（保30天会员 · ¥555）",
+          "price": 555,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -1809,9 +1809,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Ultra",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 680,
+      "price": 780,
       "serviceFee": 0,
-      "priceText": "¥680（成品首登）/ ¥1,680（本人号官充）",
+      "priceText": "¥780（成品首登）/ ¥1,780（本人号官充）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -1832,13 +1832,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 187,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 56,
+          "id": 60,
           "productId": 31,
-          "name": "Grok Ultra 月卡成品号（保首登 · ¥680）",
-          "price": 680,
+          "name": "Grok Ultra 月卡成品号（保首登 · ¥780）",
+          "price": 780,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1858,10 +1858,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 57,
+          "id": 61,
           "productId": 31,
-          "name": "Grok Ultra 本人号月充（30天订阅保 · ¥1680）",
-          "price": 1680,
+          "name": "Grok Ultra 本人号月充（30天订阅保 · ¥1,780）",
+          "price": 1780,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -1903,9 +1903,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Pro",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 35,
+      "price": 65,
       "serviceFee": 0,
-      "priceText": "¥88（Kiro Pro 成品）/ ¥35（基础额度普号）",
+      "priceText": "¥118（Kiro Pro 成品）/ ¥65（基础额度普号）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -1926,13 +1926,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 188,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 58,
+          "id": 62,
           "productId": 32,
-          "name": "Kiro Pro 成品号（高额度编程 · 保首登 · ¥88）",
-          "price": 88,
+          "name": "Kiro Pro 成品号（高额度编程 · 保首登 · ¥118）",
+          "price": 118,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1952,10 +1952,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 59,
+          "id": 63,
           "productId": 32,
-          "name": "Kiro 50额度基础体验号（保首登 · ¥35）",
-          "price": 35,
+          "name": "Kiro 50额度基础体验号（保首登 · ¥65）",
+          "price": 65,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -1997,9 +1997,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Pro/$20",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 35,
+      "price": 65,
       "serviceFee": 0,
-      "priceText": "¥35（纯净白号+接码配套）/ Pro 代充按需确认",
+      "priceText": "¥65（纯净白号+接码配套）/ Pro 代充按需确认",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 18,
@@ -2020,13 +2020,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 189,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 60,
+          "id": 64,
           "productId": 33,
-          "name": "Cursor 纯净长效白号 + 接码配套（保首登 · ¥35）",
-          "price": 35,
+          "name": "Cursor 纯净长效白号 + 接码配套（保首登 · ¥65）",
+          "price": 65,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2046,7 +2046,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 61,
+          "id": 65,
           "productId": 33,
           "name": "Cursor Pro / Pro+ 会员代充（人工实时核价）",
           "price": 0,
@@ -2091,12 +2091,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Standard 1月",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 70,
+      "price": 100,
       "serviceFee": 0,
-      "priceText": "¥70",
-      "stockStatus": "已售罄",
-      "stockDisplay": "已售罄",
-      "stockCount": 0,
+      "priceText": "¥100",
+      "stockStatus": "余量少",
+      "stockDisplay": "仅剩少量",
+      "stockCount": 3,
       "lockedCount": 0,
       "lockReleaseSeconds": 0,
       "fulfillMode": "manual",
@@ -2114,13 +2114,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 37,
+          "id": 41,
           "productId": 19,
-          "name": "可灵国际版 Standard 1个月（660–1000积分 · ¥70）",
-          "price": 70,
+          "name": "可灵国际版 Standard 1个月（660–1000积分 · ¥100）",
+          "price": 100,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2133,10 +2133,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 0,
+          "stockCount": 3,
           "lockedCount": 0,
           "lockReleaseSeconds": 0,
-          "stockDisplay": "已售罄",
+          "stockDisplay": "仅剩少量",
           "sortOrder": 10
         }
       ]
@@ -2162,9 +2162,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Basic",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 38,
+      "price": 68,
       "serviceFee": 0,
-      "priceText": "¥38（基础成品号 · 保首登）",
+      "priceText": "¥68（基础成品号 · 保首登）",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 12,
@@ -2185,13 +2185,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 62,
+          "id": 66,
           "productId": 34,
-          "name": "GitHub Copilot 基础成品号（保首登 · ¥38）",
-          "price": 38,
+          "name": "GitHub Copilot 基础成品号（保首登 · ¥68）",
+          "price": 68,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2233,12 +2233,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Pro 1月",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 40,
+      "price": 70,
       "serviceFee": 0,
-      "priceText": "¥40",
-      "stockStatus": "已售罄",
-      "stockDisplay": "已售罄",
-      "stockCount": 0,
+      "priceText": "¥70",
+      "stockStatus": "余量少",
+      "stockDisplay": "余量少",
+      "stockCount": 4,
       "lockedCount": 0,
       "lockReleaseSeconds": 0,
       "fulfillMode": "manual",
@@ -2256,13 +2256,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 200,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 38,
+          "id": 42,
           "productId": 20,
-          "name": "CapCut 个人 Pro 1个月成品（650积分 · ¥40）",
-          "price": 40,
+          "name": "CapCut 个人 Pro 1个月成品（650积分 · ¥70）",
+          "price": 70,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2275,10 +2275,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 0,
+          "stockCount": 4,
           "lockedCount": 0,
           "lockReleaseSeconds": 0,
-          "stockDisplay": "已售罄",
+          "stockDisplay": "余量少",
           "sortOrder": 10
         }
       ]
@@ -2306,12 +2306,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "年费",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 118,
+      "price": 218,
       "serviceFee": 0,
-      "priceText": "¥118",
-      "stockStatus": "已售罄",
-      "stockDisplay": "已售罄",
-      "stockCount": 0,
+      "priceText": "¥218",
+      "stockStatus": "充足",
+      "stockDisplay": "现货 20+",
+      "stockCount": 20,
       "lockedCount": 0,
       "lockReleaseSeconds": 0,
       "fulfillMode": "manual",
@@ -2329,13 +2329,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 210,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 39,
+          "id": 43,
           "productId": 21,
-          "name": "Canva Pro 团队年费开通（自己号 · 保1年 · ¥118）",
-          "price": 118,
+          "name": "Canva Pro 团队年费开通（自己号 · 保1年 · ¥218）",
+          "price": 218,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -2348,10 +2348,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": true,
           "requiresManualConfirm": false,
-          "stockCount": 0,
+          "stockCount": 20,
           "lockedCount": 0,
           "lockReleaseSeconds": 0,
-          "stockDisplay": "已售罄",
+          "stockDisplay": "现货 20+",
           "sortOrder": 10
         }
       ]
@@ -2404,10 +2404,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 215,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 71,
+          "id": 75,
           "productId": 42,
           "name": "3个月官方活动体验版（¥68 · 不含反重力，适合低门槛尝鲜）",
           "price": 68,
@@ -2430,7 +2430,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 72,
+          "id": 76,
           "productId": 42,
           "name": "Pixel/Jio 最低6个月+活动版（¥88 · 仅Gemini使用，质保7天）",
           "price": 88,
@@ -2453,7 +2453,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 73,
+          "id": 77,
           "productId": 42,
           "name": "Jio 18个月独享长周期活动版（¥128 · 折约¥7.1/月，不含反重力）",
           "price": 128,
@@ -2525,10 +2525,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 218,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 74,
+          "id": 78,
           "productId": 43,
           "name": "12个月 Plus 专属激活链接 CDK（¥35 · 需自备海外卡绑定激活，保24h使用）",
           "price": 35,
@@ -2551,7 +2551,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 75,
+          "id": 79,
           "productId": 43,
           "name": "Gemini Plus 6个月成品号（¥78 · 到手含半年会员，支持反重力）",
           "price": 78,
@@ -2598,12 +2598,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Pro 1月",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 230,
+      "price": 330,
       "serviceFee": 0,
-      "priceText": "¥230",
-      "stockStatus": "已售罄",
-      "stockDisplay": "已售罄",
-      "stockCount": 0,
+      "priceText": "¥330",
+      "stockStatus": "余量少",
+      "stockDisplay": "仅剩少量",
+      "stockCount": 2,
       "lockedCount": 0,
       "lockReleaseSeconds": 0,
       "fulfillMode": "manual",
@@ -2621,13 +2621,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 220,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 40,
+          "id": 44,
           "productId": 22,
-          "name": "HeyGen Pro 1个月成品号（¥230）",
-          "price": 230,
+          "name": "HeyGen Pro 1个月成品号（¥330）",
+          "price": 330,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2640,10 +2640,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "antigravityLabel": "不适用",
           "requiresTargetAccount": false,
           "requiresManualConfirm": false,
-          "stockCount": 0,
+          "stockCount": 2,
           "lockedCount": 0,
           "lockReleaseSeconds": 0,
-          "stockDisplay": "已售罄",
+          "stockDisplay": "仅剩少量",
           "sortOrder": 10
         }
       ]
@@ -2698,10 +2698,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 222,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 76,
+          "id": 80,
           "productId": 44,
           "name": "Codex $100 官方活动额度（2500积分 · 免密直充本人号 · 不过退）",
           "price": 108,
@@ -2746,9 +2746,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "体验档",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 36,
+      "price": 66,
       "serviceFee": 0,
-      "priceText": "¥36（体验成品号 · 保首登）",
+      "priceText": "¥66（体验成品号 · 保首登）",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 18,
@@ -2769,13 +2769,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 63,
+          "id": 67,
           "productId": 35,
-          "name": "即梦 Dreamina 独立体验号（保首登 · ¥36）",
-          "price": 36,
+          "name": "即梦 Dreamina 独立体验号（保首登 · ¥66）",
+          "price": 66,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -2844,10 +2844,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 77,
+          "id": 81,
           "productId": 45,
           "name": "Notion Business 商业版 3个月激活链接（¥15 · 自带AI功能）",
           "price": 15,
@@ -2894,9 +2894,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Business",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 39,
+      "price": 69,
       "serviceFee": 0,
-      "priceText": "¥39（3个月激活权益）",
+      "priceText": "¥69（3个月激活权益）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -2917,13 +2917,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 226,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 64,
+          "id": 68,
           "productId": 36,
-          "name": "Notion Business 3个月激活权益（含 AI · ¥39）",
-          "price": 39,
+          "name": "Notion Business 3个月激活权益（含 AI · ¥69）",
+          "price": 69,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -2967,9 +2967,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Max",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 590,
+      "price": 690,
       "serviceFee": 0,
-      "priceText": "¥590（10天以上有效期全程保）",
+      "priceText": "¥690（10天以上有效期全程保）",
       "stockStatus": "余量少",
       "stockDisplay": "仅剩少量",
       "stockCount": 2,
@@ -2990,13 +2990,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 227,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 65,
+          "id": 69,
           "productId": 37,
-          "name": "Perplexity Max 成品号（10天+全程保 · ¥590）",
-          "price": 590,
+          "name": "Perplexity Max 成品号（10天+全程保 · ¥690）",
+          "price": 690,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -3038,9 +3038,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "额度包",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 40,
+      "price": 70,
       "serviceFee": 0,
-      "priceText": "¥40（10亿额度）/ ¥50（300亿额度）",
+      "priceText": "¥70（10亿额度）/ ¥80（300亿额度）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -3061,13 +3061,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 228,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 66,
+          "id": 70,
           "productId": 38,
-          "name": "Muse AI 10亿额度成品（保1h首登 · ¥40）",
-          "price": 40,
+          "name": "Muse AI 10亿额度成品（保1h首登 · ¥70）",
+          "price": 70,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -3087,10 +3087,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 67,
+          "id": 71,
           "productId": 38,
-          "name": "Muse AI 300亿额度成品（保1h首登 · ¥50）",
-          "price": 50,
+          "name": "Muse AI 300亿额度成品（保1h首登 · ¥80）",
+          "price": 80,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -3132,9 +3132,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "年费",
       "deliveryType": "account",
       "deliveryLabel": "成品号",
-      "price": 38,
+      "price": 68,
       "serviceFee": 0,
-      "priceText": "¥38（12个月成品 · 最多5台Windows）",
+      "priceText": "¥68（12个月成品 · 最多5台Windows）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -3155,13 +3155,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 229,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 68,
+          "id": 72,
           "productId": 39,
-          "name": "Office 365 Plus 12个月成品（保24h首登 · ¥38）",
-          "price": 38,
+          "name": "Office 365 Plus 12个月成品（保24h首登 · ¥68）",
+          "price": 68,
           "serviceFee": 0,
           "deliveryType": "account",
           "deliveryLabel": "成品号",
@@ -3203,9 +3203,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "Super",
       "deliveryType": "topup",
       "deliveryLabel": "本人号代充",
-      "price": 35,
+      "price": 65,
       "serviceFee": 0,
-      "priceText": "¥35（个人版月卡兑换）",
+      "priceText": "¥65（个人版月卡兑换）",
       "stockStatus": "充足",
       "stockDisplay": "现货充足",
       "stockCount": 18,
@@ -3226,13 +3226,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 230,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 69,
+          "id": 73,
           "productId": 40,
-          "name": "多邻国 Super 个人版月卡兑换（¥35）",
-          "price": 35,
+          "name": "多邻国 Super 个人版月卡兑换（¥65）",
+          "price": 65,
           "serviceFee": 0,
           "deliveryType": "topup",
           "deliveryLabel": "本人号代充",
@@ -3297,10 +3297,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 240,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 43,
+          "id": 47,
           "productId": 24,
           "name": "美国家宽专属邮箱白号（无会员 · ¥35）",
           "price": 35,
@@ -3368,10 +3368,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 250,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 44,
+          "id": 48,
           "productId": 25,
           "name": "普通谷歌白号（登录需自理接码 · ¥31）",
           "price": 31,
@@ -3394,7 +3394,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 45,
+          "id": 49,
           "productId": 25,
           "name": "耐用谷歌老号（随机区 · ¥45）",
           "price": 45,
@@ -3417,7 +3417,7 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 46,
+          "id": 50,
           "productId": 25,
           "name": "耐用谷歌老号（美区 · ¥48）",
           "price": 48,
@@ -3487,10 +3487,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 260,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 47,
+          "id": 51,
           "productId": 26,
           "name": "反重力资格白号（不含 Pro · 须养号7天 · ¥56.76）",
           "price": 56.76,
@@ -3537,9 +3537,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "实名配套",
       "deliveryType": "service",
       "deliveryLabel": "配套服务",
-      "price": 93.25,
+      "price": 123,
       "serviceFee": 0,
-      "priceText": "¥93.25",
+      "priceText": "¥123",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -3560,13 +3560,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 270,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 48,
+          "id": 52,
           "productId": 27,
-          "name": "人工远程过实名认证服务（不含会员 · ¥93.25）",
-          "price": 93.25,
+          "name": "人工远程过实名认证服务（不含会员 · ¥123）",
+          "price": 123,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3591,7 +3591,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "id": 28,
       "slug": "antigravity-2fa-verify",
       "name": "反重力双项二验代过 / 扫码激活 / 长效接码",
-      "subtitle": "人工双项二验 ¥38.22 · 全自动扫码 ¥53 · 长效接码 ¥38 起",
+      "subtitle": "人工双项二验 ¥68.22 · 全自动扫码 ¥83 · 长效接码 ¥68 起",
       "category": "tools",
       "categoryLabel": "工具与账号配套",
       "tierGroup": "账号配套",
@@ -3608,9 +3608,9 @@ window.__AIBUFF_DEMO_DATA__ = {
       "usdTier": "配套服务",
       "deliveryType": "service",
       "deliveryLabel": "配套服务",
-      "price": 38,
+      "price": 68,
       "serviceFee": 0,
-      "priceText": "¥38 起（接码 / 二验 / 扫码）",
+      "priceText": "¥68 起（接码 / 二验 / 扫码）",
       "stockStatus": "充足",
       "stockDisplay": "现货 20+",
       "stockCount": 20,
@@ -3623,7 +3623,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "antigravityLabel": "辅助解决反重力/谷歌二验",
       "warrantyDays": 0,
       "warrantyDesc": "人工双项二验保1h；全自动扫码未用退扣10%、已用不退；长效接码无售后不保必过",
-      "boundaryDesc": "【重要限制】¥38.22 人工二验仅限“扫码+扫脸”双项同时弹出时接单，单扫码勿拍！接码（3天¥38 / 14天¥40 / 23天¥42）均不承诺必过。",
+      "boundaryDesc": "【重要限制】¥68.22 人工二验仅限“扫码+扫脸”双项同时弹出时接单，单扫码勿拍！接码（3天¥68 / 14天¥70 / 23天¥72）均不承诺必过。",
       "qualityGrade": "常规",
       "badgeText": "单扫码勿拍",
       "requiresTargetAccount": true,
@@ -3631,13 +3631,13 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 280,
-      "updatedAt": "2027-01-02T11:27:41.782Z",
+      "updatedAt": "2027-01-02T11:32:52.923Z",
       "variants": [
         {
-          "id": 49,
+          "id": 53,
           "productId": 28,
-          "name": "谷歌长效接码 3天（手机+链接 · 无售后 · ¥38）",
-          "price": 38,
+          "name": "谷歌长效接码 3天（手机+链接 · 无售后 · ¥68）",
+          "price": 68,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3657,10 +3657,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 10
         },
         {
-          "id": 50,
+          "id": 54,
           "productId": 28,
-          "name": "人工双项二验代过（限扫码+扫脸双项 · 保1h · ¥38.22）",
-          "price": 38.22,
+          "name": "人工双项二验代过（限扫码+扫脸双项 · 保1h · ¥68）",
+          "price": 68,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3680,10 +3680,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 20
         },
         {
-          "id": 51,
+          "id": 55,
           "productId": 28,
-          "name": "谷歌长效接码 14天（手机+链接 · 无售后 · ¥40）",
-          "price": 40,
+          "name": "谷歌长效接码 14天（手机+链接 · 无售后 · ¥70）",
+          "price": 70,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3703,10 +3703,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 30
         },
         {
-          "id": 52,
+          "id": 56,
           "productId": 28,
-          "name": "谷歌长效接码 23天（手机+链接 · 无售后 · ¥42）",
-          "price": 42,
+          "name": "谷歌长效接码 23天（手机+链接 · 无售后 · ¥72）",
+          "price": 72,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3726,10 +3726,10 @@ window.__AIBUFF_DEMO_DATA__ = {
           "sortOrder": 40
         },
         {
-          "id": 53,
+          "id": 57,
           "productId": 28,
-          "name": "全自动谷歌/反重力扫码激活（未用退扣10% · ¥53）",
-          "price": 53,
+          "name": "全自动谷歌/反重力扫码激活（未用退扣10% · ¥83）",
+          "price": 83,
           "serviceFee": 0,
           "deliveryType": "service",
           "deliveryLabel": "配套服务",
@@ -3794,10 +3794,10 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 290,
-      "updatedAt": "2027-01-02T11:27:41.720Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z",
       "variants": [
         {
-          "id": 70,
+          "id": 74,
           "productId": 41,
           "name": "Suno / API / 其他定制套餐需求登记（不直接下单）",
           "price": 0,
@@ -3832,8 +3832,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-02T07:31:54.827Z",
+      "updatedAt": "2027-01-02T07:31:54.827Z"
     },
     {
       "id": 8,
@@ -3844,8 +3844,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-02T07:31:54.827Z",
+      "updatedAt": "2027-01-02T07:31:54.827Z"
     },
     {
       "id": 7,
@@ -3856,8 +3856,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-02T07:31:54.827Z",
+      "updatedAt": "2027-01-02T07:31:54.827Z"
     },
     {
       "id": 6,
@@ -3868,8 +3868,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     },
     {
       "id": 5,
@@ -3880,8 +3880,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     },
     {
       "id": 4,
@@ -3892,8 +3892,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     },
     {
       "id": 3,
@@ -3904,8 +3904,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     },
     {
       "id": 2,
@@ -3916,8 +3916,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     },
     {
       "id": 1,
@@ -3928,8 +3928,8 @@ window.__AIBUFF_DEMO_DATA__ = {
       "authorName": "官方指南",
       "claimCount": 0,
       "claimedByMe": false,
-      "createdAt": "2027-01-02T11:27:41.720Z",
-      "updatedAt": "2027-01-02T11:27:41.720Z"
+      "createdAt": "2027-01-01T11:38:35.421Z",
+      "updatedAt": "2027-01-01T11:38:35.421Z"
     }
   ]
 };
