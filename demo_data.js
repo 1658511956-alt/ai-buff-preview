@@ -1,5 +1,5 @@
 window.__AIBUFF_DEMO_DATA__ = {
-  "generatedAt": "2027-01-02T11:59:23.293Z",
+  "generatedAt": "2027-01-02T12:00:20.986Z",
   "boardSyncedAt": "2027-01-02 19:44:40 BJT",
   "products": [
     {
@@ -48,7 +48,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 10,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 1,
@@ -169,7 +169,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 30,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 6,
@@ -265,7 +265,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 40,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 8,
@@ -336,7 +336,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 45,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 35,
@@ -409,7 +409,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 50,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 10,
@@ -482,7 +482,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 60,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 12,
@@ -580,7 +580,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 70,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 14,
@@ -678,7 +678,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 80,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 16,
@@ -799,7 +799,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 90,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 20,
@@ -920,7 +920,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 100,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 23,
@@ -1016,7 +1016,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 110,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 25,
@@ -1089,7 +1089,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 120,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 26,
@@ -1164,7 +1164,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 130,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 27,
@@ -1262,7 +1262,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 140,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 29,
@@ -1358,7 +1358,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 150,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 31,
@@ -1498,7 +1498,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 170,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 37,
@@ -1617,7 +1617,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 180,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 40,
@@ -1688,7 +1688,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 185,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 58,
@@ -1761,7 +1761,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 186,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 59,
@@ -1832,7 +1832,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 187,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 60,
@@ -1926,7 +1926,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 188,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 62,
@@ -2020,7 +2020,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 189,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 64,
@@ -2114,7 +2114,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 41,
@@ -2185,7 +2185,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 190,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 66,
@@ -2256,7 +2256,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 200,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 42,
@@ -2329,7 +2329,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 210,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 43,
@@ -2404,7 +2404,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 215,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 75,
@@ -2479,7 +2479,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 218,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 78,
@@ -2552,7 +2552,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 220,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 44,
@@ -2629,7 +2629,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 222,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 80,
@@ -2700,7 +2700,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 67,
@@ -2728,81 +2728,6 @@ window.__AIBUFF_DEMO_DATA__ = {
       ]
     },
     {
-      "id": 45,
-      "slug": "notion-ai-3m-wool",
-      "name": "Notion 商业版 3个月激活链接（含内置AI）",
-      "subtitle": "福利活动价 · 3个月商业版激活链接 · 无质保 · ¥55",
-      "category": "tools",
-      "categoryLabel": "视频 / 设计 / 办公",
-      "tierGroup": "官方羊毛",
-      "plainBadge": "🎁 福利活动价",
-      "plainDesc": "超值解锁 3 个月 Notion AI · 无质保特惠",
-      "sceneTags": [
-        "官方羊毛",
-        "薅羊毛",
-        "日常聊天"
-      ],
-      "scene_tags": [
-        "官方羊毛",
-        "薅羊毛",
-        "日常聊天"
-      ],
-      "warrantyBadge": "无质保",
-      "warranty_badge": "无质保",
-      "usdTier": "3个月商业版",
-      "deliveryType": "service",
-      "deliveryLabel": "配套服务",
-      "price": 55,
-      "serviceFee": 0,
-      "priceText": "¥55（3个月商业版激活链接 · 无质保）",
-      "stockStatus": "充足",
-      "stockDisplay": "现货 20+",
-      "stockCount": 20,
-      "lockedCount": 0,
-      "lockReleaseSeconds": 0,
-      "fulfillMode": "manual",
-      "codexSupport": "na",
-      "codexLabel": "不适用",
-      "antigravitySupport": "na",
-      "antigravityLabel": "不适用",
-      "warrantyDays": 0,
-      "warrantyDesc": "无质保（福利活动特惠价，激活链接一经发出不退不换，不包后续官方活动政策变动）",
-      "boundaryDesc": "【福利活动价 · 无质保】适合日常用 Notion 写文档/知识库且想用内置 AI 的用户；本品无质保，激活链接一经发出不支持退换。",
-      "qualityGrade": "常规",
-      "badgeText": "福利活动 · 无质保",
-      "requiresTargetAccount": false,
-      "requiresManualConfirm": false,
-      "hasInstantKeys": false,
-      "isActive": true,
-      "sortOrder": 225,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
-      "variants": [
-        {
-          "id": 81,
-          "productId": 45,
-          "name": "Notion Business 商业版 3个月激活链接（¥55 · 无质保）",
-          "price": 55,
-          "serviceFee": 0,
-          "deliveryType": "service",
-          "deliveryLabel": "配套服务",
-          "fulfillMode": "manual",
-          "warrantyDays": 0,
-          "warrantyDesc": "无质保（福利活动特惠价，激活链接一经发出不退不换）",
-          "codexSupport": "na",
-          "codexLabel": "不适用",
-          "antigravitySupport": "na",
-          "antigravityLabel": "不适用",
-          "requiresTargetAccount": false,
-          "requiresManualConfirm": false,
-          "stockCount": 20,
-          "lockedCount": 0,
-          "lockReleaseSeconds": 0,
-          "stockDisplay": "现货 20+",
-          "sortOrder": 10
-        }
-      ]
-    },
-    {
       "id": 36,
       "slug": "notion-business-3m",
       "name": "Notion Business 商业版（3个月含 AI）",
@@ -2813,10 +2738,12 @@ window.__AIBUFF_DEMO_DATA__ = {
       "plainBadge": "AI 知识库",
       "plainDesc": "3个月商业版含AI整理·办公神器",
       "sceneTags": [
+        "官方羊毛",
         "日常聊天",
         "配套辅助"
       ],
       "scene_tags": [
+        "官方羊毛",
         "日常聊天",
         "配套辅助"
       ],
@@ -2848,7 +2775,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 226,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 68,
@@ -2921,7 +2848,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 227,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 69,
@@ -2992,7 +2919,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 228,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 70,
@@ -3086,7 +3013,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 229,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 72,
@@ -3157,7 +3084,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 230,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 73,
@@ -3228,7 +3155,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 240,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 47,
@@ -3299,7 +3226,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 250,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 48,
@@ -3418,7 +3345,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 260,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 51,
@@ -3491,7 +3418,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 270,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 52,
@@ -3562,7 +3489,7 @@ window.__AIBUFF_DEMO_DATA__ = {
       "hasInstantKeys": false,
       "isActive": true,
       "sortOrder": 280,
-      "updatedAt": "2027-01-02T11:59:23.233Z",
+      "updatedAt": "2027-01-02T12:00:20.925Z",
       "variants": [
         {
           "id": 53,
