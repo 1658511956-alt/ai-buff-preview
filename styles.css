@@ -5330,6 +5330,62 @@ body.is-scroll-locked {
   box-shadow: 0 6px 16px rgba(7, 193, 96, 0.22);
 }
 
+.wx-ali-guide-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 18px 20px 28px;
+  color: #FFFFFF;
+}
+
+.wx-ali-guide-arrow {
+  align-self: flex-end;
+  margin-right: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FDE68A;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-ali-guide-card {
+  width: min(100%, 340px);
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 18px;
+  padding: 18px 16px 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  text-align: left;
+}
+
+.wx-ali-guide-card h4 {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #0F172A;
+}
+
+.wx-ali-guide-card p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.wx-ali-guide-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .pay1688-steps {
   text-align: left;
   background: #F8FAFC;

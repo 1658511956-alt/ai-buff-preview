@@ -2700,6 +2700,11 @@
       const aliDirectUrl = (state.health.alipayUrl && !/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(state.health.alipayUrl))
         ? state.health.alipayUrl
         : ALIPAY_DIRECT_URL;
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
+      const aliSchemeUrl = aliDirectUrl.startsWith('alipays://')
+        ? aliDirectUrl
+        : `alipays://platformapi/startapp?saId=10000007&qrcode=${encodeURIComponent(aliDirectUrl)}`;
+      const aliHref = isMobileDevice && !isWeChatBrowser ? aliSchemeUrl : aliDirectUrl;
 
       const wxPanelHtml = `
         <div class="pay1688-panel is-wx">
@@ -2728,15 +2733,15 @@
             <span class="pay1688-live-pill"><span class="pay1688-live-dot"></span>支持直接跳转</span>
           </div>
           <div class="pay1688-panel-body">
-            <button type="button" class="pay1688-jump-btn is-ali" id="alipayDirectJumpBtn">
-              ${buildPayBrandSvg('alipay')} 打开支付宝 App 直接付款 ¥${amountStr} ↗
-            </button>
-            <div class="pay1688-qr-frame">
+            <a href="${escapeHtml(aliHref)}" ${!isMobileDevice ? 'target="_blank" rel="noopener noreferrer"' : ''} class="pay1688-jump-btn is-ali" id="alipayDirectJumpBtn" style="text-decoration:none;">
+              ${buildPayBrandSvg('alipay')} ${isMobileDevice ? `打开支付宝 App 直接付款 ¥${amountStr} ↗` : `电脑端请用手机支付宝扫下方收款码 ¥${amountStr}`}
+            </a>
+            <div class="pay1688-qr-frame" id="alipayQrFrameBox">
               <img src="${ALIPAY_QR_IMG_LOCAL}" alt="支付宝收款码" />
-              <div class="pay1688-qr-cap">打开支付宝「扫一扫」或截屏识别付款</div>
+              <div class="pay1688-qr-cap">${isWeChatBrowser ? '微信内长按保存图片 → 打开支付宝扫一扫' : '打开支付宝「扫一扫」或截屏识别付款'}</div>
             </div>
             <div class="pay1688-steps">
-              <div><strong>①</strong> ${isWeChatBrowser ? '微信内可直接保存上方码用支付宝扫一扫，或点右上角「···」用浏览器打开一键直跳' : '手机端可直接点上方蓝色按钮跳支付宝，或使用支付宝扫一扫上方收款码'}</div>
+              <div><strong>①</strong> ${isWeChatBrowser ? '微信限制直跳支付宝：点右上角「···」→「在浏览器打开」即可一键拉起支付宝，或保存上方码去支付宝扫一扫' : isMobileDevice ? '点击上方蓝色按钮直接唤醒支付宝 App 付款，未弹出时可扫上方收款码' : '请直接打开手机支付宝「扫一扫」上方收款码完成付款'}</div>
               <div><strong>②</strong> 付款金额 <strong>¥${amountStr}</strong>，备注单号 <strong>${escapeHtml(order.orderNo)}</strong></div>
               <div><strong>③</strong> 确认收款后本页自动同步发放卡密</div>
             </div>
@@ -2806,14 +2811,60 @@
         copyNoBtn.addEventListener('click', () => copyText(order.orderNo, '订单号已复制'));
       }
 
+      const showWeChatAlipayGuide = () => {
+        const old = document.getElementById('wxAliGuideOverlay');
+        if (old) old.remove();
+        const mask = document.createElement('div');
+        mask.id = 'wxAliGuideOverlay';
+        mask.className = 'wx-ali-guide-mask';
+        mask.innerHTML = `
+          <div class="wx-ali-guide-arrow">点右上角「···」→「在浏览器打开」即可直跳支付宝 ↗</div>
+          <div class="wx-ali-guide-card">
+            <h4>微信内限制直跳支付宝</h4>
+            <p>
+              <strong>方式一（推荐一键直跳）：</strong>点右上角 <strong>「···」</strong> → 选择 <strong>「在默认浏览器打开」</strong>，再点蓝色按钮即可直接拉起支付宝 App。<br/>
+              <strong>方式二（微信内直接付）：</strong>关闭此提示，长按下方支付宝收款码保存图片，打开支付宝「扫一扫」选相册付款，或切换上面的「微信支付」直接长按识别。
+            </p>
+            <div class="wx-ali-guide-actions">
+              <button type="button" class="btn-gold" id="wxAliCopyLinkBtn">复制支付宝付款链接（粘贴到浏览器打开）</button>
+              <button type="button" class="btn-secondary" id="wxAliCloseGuideBtn">返回查看收款码</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(mask);
+        mask.addEventListener('click', (ev) => {
+          if (ev.target === mask) mask.remove();
+        });
+        document.getElementById('wxAliCloseGuideBtn')?.addEventListener('click', () => {
+          mask.remove();
+          document.getElementById('alipayQrFrameBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        document.getElementById('wxAliCopyLinkBtn')?.addEventListener('click', () => {
+          copyText(aliDirectUrl, '已复制支付宝付款链接，在手机浏览器粘贴打开即可拉起支付宝');
+        });
+      };
+
       const aliJumpBtn = document.getElementById('alipayDirectJumpBtn');
       if (aliJumpBtn) {
-        aliJumpBtn.addEventListener('click', () => {
+        aliJumpBtn.addEventListener('click', (e) => {
           if (isWeChatBrowser) {
-            showToast('微信内限制直跳支付宝，请长按保存下方收款码用支付宝扫一扫，或右上角用浏览器打开');
-          } else {
-            window.location.href = aliDirectUrl;
+            e.preventDefault();
+            showWeChatAlipayGuide();
+            return;
           }
+          if (!isMobileDevice) {
+            e.preventDefault();
+            document.getElementById('alipayQrFrameBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('电脑端请直接用手机支付宝扫下方二维码付款');
+            return;
+          }
+          // Mobile browser: let <a href="alipays://..."> trigger natively; fallback to https universal link if still visible
+          const startedAt = Date.now();
+          setTimeout(() => {
+            if (!document.hidden && Date.now() - startedAt < 2400) {
+              window.location.href = aliDirectUrl;
+            }
+          }, 1600);
         });
       }
 
